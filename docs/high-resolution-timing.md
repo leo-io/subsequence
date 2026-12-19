@@ -60,7 +60,9 @@ planned wake, a tempo change, a pause or a stop wakes it at once.
   The tempo is estimated from 24 ticks a beat. At `ppqn=24` this is the old
   loop, one pulse per tick.
 - **Ableton Link**: `sync(1 / wake_ppqn)`, one sync per cell, not one per
-  pulse. Due pulses inside a cell are timed from Link's tempo.
+  pulse. If the opening bar falls between sync points, the first cell
+  lasts only until the next sync point. Due pulses inside a cell are timed
+  from Link's tempo.
 - **Stall recovery**: a clock held up for more than a beat carries on from
   where it stopped instead of bursting. This threshold is counted in beats,
   not pulses.
@@ -81,9 +83,11 @@ Every rule below gives at 24 PPQN exactly the numbers it always did.
 | Export | Each event's *absolute* pulse goes to an absolute tick, half rounding up, before any delta is taken. Rounding therefore never accumulates along a track. |
 
 When a file is written coarser than it was played, a note that would start
-and end on the same tick ends one tick later. A stable sort keeps the order
-of events that share a tick. Every track ends at the tick where playback
-stopped.
+and end on the same tick ends one tick later. A repeated note on the same
+channel and device waits for that release. Several rapid repetitions can
+therefore extend past their rounded positions. A stable sort keeps the
+release before the next attack on a shared tick. All tracks end together
+at the later of the playback stop and the last exported event.
 
 ## Migration
 

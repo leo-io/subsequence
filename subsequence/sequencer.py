@@ -1104,8 +1104,8 @@ class Sequencer:
 		# The file states its own tick rate, export_ppqn, which need not be the
 		# internal resolution.  Every event's ABSOLUTE pulse becomes an absolute
 		# tick before any delta is taken, so rounding to a coarser rate cannot
-		# accumulate along a track: each event is within half a tick of where it
-		# played, however long the piece.
+		# accumulate along a track. Short notes and their retriggers may need
+		# extra ticks to preserve their order.
 		ticks_per_beat = self.export_ppqn
 		mid.ticks_per_beat = ticks_per_beat
 
@@ -1147,6 +1147,7 @@ class Sequencer:
 		unsorted: typing.Set[int] = set()
 		last_tick = [0 for _ in tracks]
 
+		released: typing.Dict[typing.Tuple[int, int, int], int] = {}
 		# The tick each sounding note started on, per track, so a note a coarser
 		# file would squeeze to nothing can be given one tick back (below).
 		started: typing.Dict[typing.Tuple[int, int, int], int] = {}
@@ -1162,16 +1163,21 @@ class Sequencer:
 			index = track_of.get(device, 0)
 
 			if message.type == 'note_on' and message.velocity > 0:
-				started[(index, message.channel, message.note)] = tick
+				# A retrigger must follow a release extended to the next tick.
+				key = (index, message.channel, message.note)
+				tick = max(tick, released.get(key, 0))
+				started[key] = tick
 
 			elif message.type == 'note_off' or message.type == 'note_on':
-				began = started.pop((index, message.channel, message.note), None)
+				key = (index, message.channel, message.note)
+				began = started.pop(key, None)
 
 				# Written coarser than it was played, a note shorter than a tick
 				# would start and stop on the same tick, and a DAW drops it or
 				# leaves it hanging.  It ends one tick later instead.
 				if began is not None and tick <= began:
 					tick = began + 1
+					released[key] = tick
 
 			if tick < last_tick[index]:
 				unsorted.add(index)
@@ -1629,7 +1635,8 @@ class Sequencer:
 				# plays back at the external tempo, not the constructor BPM.
 				# Integer rounding above already filters tick jitter.
 				if self.recording and new_bpm != self.current_bpm and new_bpm > 0:
-					self._record_event(self.pulse_count, mido.MetaMessage('set_tempo', tempo=mido.bpm2tempo(new_bpm)))
+					pulse = self.pulse_count if self._transport_held else self._next_tick_pulse
+					self._record_event(pulse, mido.MetaMessage('set_tempo', tempo=mido.bpm2tempo(new_bpm)))
 
 				self.current_bpm = new_bpm
 
@@ -1993,6 +2000,7 @@ class Sequencer:
 		async with self.pattern_lock:
 			counter = next(self._reschedule_counter)
 			heapq.heappush(self.reschedule_queue, (scheduled_pattern.next_reschedule_pulse, counter, scheduled_pattern))
+			self._wake(before=next_reschedule_pulse)
 
 
 	async def schedule_callback_repeating (self, callback: typing.Callable[[int], typing.Any], interval_beats: float, start_pulse: int = 0, reschedule_lookahead: float = 1) -> None:
@@ -2034,6 +2042,7 @@ class Sequencer:
 		async with self.callback_lock:
 			counter = next(self._callback_counter)
 			heapq.heappush(self.callback_queue, (scheduled_callback.next_fire_pulse, counter, scheduled_callback))
+			self._wake(before=initial_fire_pulse)
 
 
 	async def schedule_callback_sequence (
@@ -2081,6 +2090,7 @@ class Sequencer:
 		async with self.callback_lock:
 			counter = next(self._callback_counter)
 			heapq.heappush(self.callback_sequence_queue, (scheduled.next_fire_pulse, counter, scheduled))
+			self._wake(before=scheduled.next_fire_pulse)
 
 
 	async def play (self) -> None:
@@ -2462,21 +2472,9 @@ class Sequencer:
 		return self._paused
 
 
-	async def _hold_while_paused (self, next_pulse_time: float) -> float:
+	async def _hold_while_paused (self) -> None:
 
-		"""Block until resumed, and return *next_pulse_time* rebased past the pause.
-
-		The clock loop's inner ``while current_time >= next_pulse_time`` catches
-		up every overdue pulse in one pass, so a pause that left the deadline
-		where it was would fire the whole held span as a burst on resume - 480
-		pulses for a ten-second pause at 120 BPM.  Shifting the deadline by the
-		measured hold carries the remainder of the interrupted pulse across it
-		and puts the next pulse a proper interval after the resume instant.
-
-		``start_time`` is deliberately not shifted: it is read in exactly one
-		place (to seed this deadline), so an accumulated offset here is the
-		whole of the bookkeeping.
-		"""
+		"""Hold playback and shift the current anchor by the time spent paused."""
 
 		held_from = time.perf_counter()
 
@@ -2497,11 +2495,14 @@ class Sequencer:
 
 		held_for = time.perf_counter() - held_from
 		self._paused_seconds += held_for
+		# A tempo change during the hold may have moved both parts of
+		# the anchor. Shift its updated time, keeping it paired with its pulse.
+		self._anchor_time += held_for
 
 		# A stop() during the pause ends the loop; it sends its own transport
 		# message and there is nothing to continue.
 		if not self.running:
-			return next_pulse_time + held_for
+			return
 
 		# A knob turned while the transport was held queued every value it
 		# passed through; send where it now stands, not its whole journey.
@@ -2511,8 +2512,6 @@ class Sequencer:
 			self._send_clock_message("continue")
 
 		await self.events.emit_async("resume")
-
-		return next_pulse_time + held_for
 
 
 	# ------------------------------------------------------------------
@@ -3154,7 +3153,7 @@ class Sequencer:
 			# without that the clock would play every pulse the pause spanned,
 			# in one burst.
 			if self._paused:
-				self._anchor_time = await self._hold_while_paused(self._anchor_time)
+				await self._hold_while_paused()
 
 				if not self.running:
 					# Reachable: stop() while paused clears running, which is
@@ -3386,7 +3385,10 @@ class Sequencer:
 
 		cell_pulses = self._wake_pulses
 		cell_period = 1.0 / self.wake_ppqn
-		sounded_beat = beat_origin		# cell 0 belongs to the bar line itself
+		# Link syncs to absolute multiples of the period. A bar between
+		# them starts with a partial cell, e.g. beat 3.5 to 3.6 at five
+		# wakes per beat. Round only to the internal grid.
+		first_end = cell_pulses - round(beat_origin * self.pulses_per_beat) % cell_pulses
 		cell_start = 0
 
 		while self.running:
@@ -3397,7 +3399,7 @@ class Sequencer:
 				# Record the change so a recorded session's .mid plays back
 				# at the Link session tempo (mirrors the external-clock path).
 				if self.recording:
-					self._record_event(self.pulse_count, mido.MetaMessage('set_tempo', tempo=mido.bpm2tempo(link_bpm)))
+					self._record_event(cell_start, mido.MetaMessage('set_tempo', tempo=mido.bpm2tempo(link_bpm)))
 				self.current_bpm = link_bpm
 				self.seconds_per_beat = 60.0 / self.current_bpm
 				self.seconds_per_pulse = self.seconds_per_beat / self.pulses_per_beat
@@ -3405,7 +3407,7 @@ class Sequencer:
 
 			# The cell's first pulse plays on the lattice point, whatever is
 			# due; the rest of the cell plays at its share of it.
-			cell_end = cell_start + cell_pulses
+			cell_end = first_end if cell_start == 0 else cell_start + cell_pulses
 			cell_time = time.perf_counter()
 
 			await self._play_point(cell_start, pulses_per_bar)
@@ -3437,8 +3439,8 @@ class Sequencer:
 
 			# How far the session moved while we were away.  One cell is the
 			# ordinary case; anything more was missed while we were busy.
-			missed = int(round((beat - sounded_beat) * self.wake_ppqn)) - 1
-			sounded_beat = beat
+			expected = beat_origin + cell_end / self.pulses_per_beat
+			missed = round((beat - expected) * self.wake_ppqn)
 			cell_start = cell_end
 
 			if missed * cell_pulses > _CATCH_UP_BEATS * self.pulses_per_beat:

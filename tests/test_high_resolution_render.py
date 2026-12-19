@@ -224,3 +224,22 @@ def test_controller_changes_keep_their_beats_at_960 (patch_midi: None, tmp_path:
 	steps = sorted(set(ticks))
 	assert steps[0] == 0
 	assert all(b - a == mid.ticks_per_beat // 24 for a, b in zip(steps, steps[1:]))
+
+
+def test_coarse_export_keeps_short_retriggers_in_order (patch_midi: None, tmp_path: pathlib.Path) -> None:
+
+	composition = subsequence.Composition(output_device="Dummy MIDI", export_ppqn=24)
+
+	@composition.pattern(channel=1, beats=4)
+	def line (p: typing.Any) -> None:
+
+		for pulse in (0, 2, 4):
+			p.note(60, beat=pulse / p.ppqn, duration=1 / p.ppqn)
+		p.note(62, beat=6 / p.ppqn, duration=0.25)
+
+	(timeline,) = _absolute(_render(composition, tmp_path, 1))
+	assert [(tick, msg.type) for tick, msg in timeline if getattr(msg, "note", None) == 60] == [
+		(0, "note_on"), (1, "note_off"), (1, "note_on"),
+		(2, "note_off"), (2, "note_on"), (3, "note_off"),
+	]
+	assert [tick for tick, msg in timeline if getattr(msg, "note", None) == 62] == [0, 6]

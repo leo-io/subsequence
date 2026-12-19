@@ -262,3 +262,46 @@ def test_jumping_to_each_due_pulse_records_what_visiting_every_pulse_does (patch
 	jumped = recording(False)
 
 	assert jumped == recording(True)
+
+
+@pytest.mark.asyncio
+async def test_tempo_change_while_paused_keeps_the_next_deadline (patch_midi: None) -> None:
+
+	sequencer = _idle(960, 120)
+	sequencer.running = True
+	sequencer.pulse_count = 481
+	sequencer._anchor_time = time.perf_counter() - 0.25
+	deadline = sequencer._pulse_time(481)
+
+	def change_tempo () -> None:
+
+		sequencer.set_bpm(125)
+		sequencer.resume()
+
+	sequencer.pause()
+	asyncio.get_running_loop().call_soon(change_tempo)
+	await asyncio.wait_for(sequencer._hold_while_paused(), timeout=1)
+	assert sequencer.current_bpm == 125
+	assert sequencer._pulse_time(481) - deadline == pytest.approx(sequencer._paused_seconds, abs=1e-6)
+
+
+@pytest.mark.parametrize("kind", ["sequence", "repeating", "rebuild"])
+@pytest.mark.asyncio
+async def test_new_work_wakes_a_clock_waiting_past_it (patch_midi: None, kind: str) -> None:
+
+	sequencer = _idle(960, 120, wake_ppqn=2)
+	wait = asyncio.create_task(sequencer._sleep_until(time.perf_counter() + 5, 480))
+	await asyncio.sleep(0)
+
+	if kind == "sequence":
+		await sequencer.schedule_callback_sequence(lambda pulse: None, 96, 0)
+	elif kind == "repeating":
+		await sequencer.schedule_callback_repeating(lambda pulse: None, 1, 96, 0)
+	else:
+		pattern = subsequence.pattern.Pattern(channel=0, length=0.1, reschedule_lookahead=0)
+		await sequencer.schedule_pattern_repeating(pattern, 0)
+
+	assert await asyncio.wait_for(wait, timeout=1)
+	assert sequencer._next_due_pulse(3840, 480) == 0  # opening beat
+	sequencer.pulse_count = 1
+	assert sequencer._next_due_pulse(3840, 480) == 96

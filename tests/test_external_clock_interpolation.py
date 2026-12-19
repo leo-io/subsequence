@@ -200,3 +200,23 @@ async def test_stop_and_continue_hold_and_resume_at_960 (patch_midi: None) -> No
 
 	assert held <= 12 * 40
 	assert held < resumed <= held + 7 * 40, (held, resumed)
+
+
+@pytest.mark.asyncio
+async def test_recorded_tempo_lands_on_the_measured_tick (patch_midi: None) -> None:
+
+	sequencer = _follower(960)
+	sequencer.recording = True
+	sequencer.running = True
+	sequencer._midi_input_queue = asyncio.Queue()
+	for index in range(24):
+		sequencer._midi_input_queue.put_nowait((0, mido.Message("clock"), index * TICK_SECONDS))
+
+	def finish (pulse: int) -> None:
+
+		sequencer.running = False
+
+	await sequencer.schedule_callback_sequence(finish, 23 * 40, 0)
+	await asyncio.wait_for(sequencer._run_loop_external_clock(3840), timeout=1)
+	assert sequencer.current_bpm == 125
+	assert sequencer.recorded_events[-1][0] == 23 * 40

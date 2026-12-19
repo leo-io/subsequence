@@ -340,3 +340,29 @@ def test_the_aalink_floor_is_at_least_two () -> None:
 	major, minor = (int(part) for part in pinned.group(1).split(".")[:2])
 
 	assert (major, minor) >= (0, 2), f"the floor is aalink {pinned.group(1)}"
+
+
+@pytest.mark.asyncio
+async def test_partial_first_cell_and_tempo_follow_link_boundaries (patch_midi: None) -> None:
+
+	session = FakeLinkSession(quantum=3.5)
+	sequencer = subsequence.sequencer.Sequencer(
+		output_device_name="Dummy MIDI", initial_bpm=120, time_signature=(7, 8), wake_ppqn=5, record=True,
+	)
+	sequencer.running = True
+	sequencer.active_notes.add((0, 0, 60))
+	heard = []
+
+	async def counted () -> None:
+
+		heard.append((sequencer.pulse_count, session.beat))
+		sequencer.pulse_count += 1
+		session.tempo = 100
+		if len(heard) == 3:
+			sequencer.active_notes.clear()
+
+	sequencer._advance_pulse = counted  # type: ignore[method-assign]
+	await sequencer._run_loop_link_clock(session, pulses_per_bar=3360)
+	assert [pulse for pulse, _ in heard] == [0, 96, 288]
+	assert [beat for _, beat in heard] == pytest.approx([3.5, 3.6, 3.8])
+	assert sequencer.recorded_events[-1][0] == 96
