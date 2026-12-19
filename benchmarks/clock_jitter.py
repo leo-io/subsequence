@@ -1,12 +1,16 @@
 """MIDI clock jitter benchmark.
 
 Runs the sequencer timing loop for a configurable number of bars and measures
-the deviation of each pulse from its ideal scheduled time.
+how late each wake of the clock is against its ideal scheduled time.  At 24
+PPQN the clock wakes on every pulse; at a finer resolution it wakes only when
+something is due, at least ``wake_ppqn`` (24) times a beat, so the samples are
+wakes, not pulses.
 
 Usage:
     python benchmarks/clock_jitter.py [--bpm BPM] [--bars N] [--no-spin-wait]
                                       [--device DEVICE_NAME] [--compare]
                                       [--sweep START:STOP:STEP] [--default-loop]
+                                      [--ppqn N]
 
 Options:
     --bpm BPM           Tempo in BPM (default: 120)
@@ -20,6 +24,9 @@ Options:
                         single tempo can look clean while its neighbours do not.
     --default-loop      Run on asyncio's default event loop instead of the one
                         Composition.play() uses, to compare the two.
+    --ppqn N            Internal resolution to run the clock at.  Left out, the
+                        sequencer's own default is used, so the script also
+                        runs against versions that predate the option.
 """
 
 import argparse
@@ -27,6 +34,7 @@ import asyncio
 import logging
 import statistics
 import sys
+import time
 import typing
 
 # Suppress sequencer logging during benchmark — we want clean output.
@@ -36,8 +44,10 @@ import subsequence.sequencer
 
 # ---------------------------------------------------------------------------
 
-PPQN      = 24   # MIDI quarter note = 24 pulses
 BEATS_PER_BAR = 4
+
+# What the last run measured besides jitter, for the report.
+_LAST_RUN: typing.Dict[str, float] = {}
 
 
 def _run_benchmark (
@@ -46,14 +56,15 @@ def _run_benchmark (
 	spin_wait: bool,
 	device_name: typing.Optional[str],
 	default_loop: bool = False,
+	ppqn: typing.Optional[int] = None,
 ) -> typing.List[float]:
 
-	"""Run the sequencer for *bars* bars and return per-pulse jitter (seconds)."""
+	"""Run the sequencer for *bars* bars and return per-wake jitter (seconds)."""
 
 	jitter_log: typing.List[float] = []
 	seconds_per_bar = (60.0 / bpm) * BEATS_PER_BAR
 	total_seconds = seconds_per_bar * bars
-	pulses = bars * BEATS_PER_BAR * PPQN
+	resolution = {"ppqn": ppqn} if ppqn is not None else {}
 
 	async def _run () -> None:
 
@@ -62,7 +73,9 @@ def _run_benchmark (
 			initial_bpm = bpm,
 			spin_wait = spin_wait,
 			_jitter_log = jitter_log,
+			**resolution,
 		)
+		cpu_began = time.process_time()
 		await seq.start()
 
 		# Use shield so that the timeout does NOT cancel seq.task — we want
@@ -80,6 +93,10 @@ def _run_benchmark (
 			except (asyncio.TimeoutError, asyncio.CancelledError):
 				seq.task.cancel()
 
+		_LAST_RUN["cpu_seconds"] = time.process_time() - cpu_began
+		_LAST_RUN["pulses"] = seq.pulse_count
+		_LAST_RUN["ppqn"] = getattr(seq, "pulses_per_beat", 24)
+
 		if seq.midi_out:
 			seq.midi_out.close()
 			seq.midi_out = None
@@ -89,8 +106,7 @@ def _run_benchmark (
 	else:
 		subsequence.sequencer.run(_run())
 
-	# Trim to the expected pulse count in case of minor over/under-run.
-	return jitter_log[:pulses]
+	return jitter_log
 
 
 def _print_report (
@@ -118,17 +134,23 @@ def _print_report (
 	# Non-accumulating drift: difference between first and last jitter samples.
 	drift_ms  = ms[-1] - ms[0] if len(ms) > 1 else 0.0
 
-	ppqn = PPQN
+	ppqn = int(_LAST_RUN.get("ppqn", 24))
 	seconds_per_pulse = 60.0 / bpm / ppqn
 	pulse_interval_ms = seconds_per_pulse * 1000
+	beats = _LAST_RUN.get("pulses", 0) / ppqn
+	missed = sum(1 for value in ms if value > 1.0)
 
 	mode = "spin-wait ON" if spin_wait else "spin-wait OFF"
 	header = f"  {label}  " if label else ""
 
 	print(f"\nClock Jitter Benchmark{header}— {bars} bars at {bpm:.0f} BPM ({mode})")
 	print(f"{'─' * 62}")
-	print(f"  Pulses measured : {len(ms)}")
+	print(f"  Wakes measured  : {len(ms)}")
 	print(f"  Pulse interval  : {pulse_interval_ms:.3f} ms  ({ppqn} PPQN)")
+	if beats:
+		print(f"  Wakes per beat  : {len(ms) / beats:>8.2f}")
+	print(f"  CPU time        : {_LAST_RUN.get('cpu_seconds', 0.0):>8.3f} s")
+	print(f"  Late over 1 ms  : {missed:>8d}")
 	print(f"{'─' * 62}")
 	print(f"  Mean jitter     : {mean_ms:>8.3f} ms")
 	print(f"  Median jitter   : {median_ms:>8.3f} ms")
@@ -136,7 +158,7 @@ def _print_report (
 	print(f"  P95 jitter      : {p95_ms:>8.3f} ms")
 	print(f"  P99 jitter      : {p99_ms:>8.3f} ms")
 	print(f"  Max jitter      : {max_ms:>8.3f} ms")
-	print(f"  Clock drift     : {drift_ms:>+8.3f} ms  (non-accumulating)")
+	print(f"  Last - first    : {drift_ms:>+8.3f} ms  (lateness does not accumulate)")
 	print(f"{'─' * 62}")
 
 	# Qualitative rating.
@@ -161,6 +183,7 @@ def _run_sweep (
 	spin_wait: bool,
 	device_name: typing.Optional[str],
 	default_loop: bool,
+	ppqn: typing.Optional[int] = None,
 ) -> None:
 
 	"""Measure each tempo in START:STOP:STEP and print one line per tempo."""
@@ -184,7 +207,7 @@ def _run_sweep (
 
 	while bpm <= stop + 1e-9:
 
-		ms = sorted(j * 1000 for j in _run_benchmark(bpm, bars, spin_wait, device_name, default_loop))
+		ms = sorted(j * 1000 for j in _run_benchmark(bpm, bars, spin_wait, device_name, default_loop, ppqn))
 
 		if not ms:
 			print(f"  {bpm:>5.0f}  no jitter data collected")
@@ -207,23 +230,24 @@ def main () -> None:
 	parser.add_argument("--compare",      action="store_true",       help="Run both modes and compare")
 	parser.add_argument("--sweep",        type=str,   default=None,  help="Measure every tempo in START:STOP:STEP")
 	parser.add_argument("--default-loop", action="store_true",       help="Use asyncio's default event loop")
+	parser.add_argument("--ppqn",         type=int,   default=None,  help="Internal resolution (default: the sequencer's)")
 	args = parser.parse_args()
 
 	if args.sweep:
-		_run_sweep(args.sweep, args.bars, not args.no_spin_wait, args.device, args.default_loop)
+		_run_sweep(args.sweep, args.bars, not args.no_spin_wait, args.device, args.default_loop, args.ppqn)
 
 	elif args.compare:
 		print("\nRunning with spin-wait ON ...")
-		spin_jitter = _run_benchmark(args.bpm, args.bars, spin_wait=True, device_name=args.device, default_loop=args.default_loop)
+		spin_jitter = _run_benchmark(args.bpm, args.bars, spin_wait=True, device_name=args.device, default_loop=args.default_loop, ppqn=args.ppqn)
 		_print_report(spin_jitter, args.bpm, args.bars, spin_wait=True, label="[spin-wait ON]")
 
 		print("Running with spin-wait OFF ...")
-		pure_jitter = _run_benchmark(args.bpm, args.bars, spin_wait=False, device_name=args.device, default_loop=args.default_loop)
+		pure_jitter = _run_benchmark(args.bpm, args.bars, spin_wait=False, device_name=args.device, default_loop=args.default_loop, ppqn=args.ppqn)
 		_print_report(pure_jitter, args.bpm, args.bars, spin_wait=False, label="[spin-wait OFF]")
 
 	else:
 		spin = not args.no_spin_wait
-		jitter = _run_benchmark(args.bpm, args.bars, spin_wait=spin, device_name=args.device, default_loop=args.default_loop)
+		jitter = _run_benchmark(args.bpm, args.bars, spin_wait=spin, device_name=args.device, default_loop=args.default_loop, ppqn=args.ppqn)
 		_print_report(jitter, args.bpm, args.bars, spin_wait=spin)
 
 
