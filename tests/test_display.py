@@ -14,7 +14,7 @@ def _make_composition (patch_midi: None) -> subsequence.Composition:
 
 	"""Create a minimal composition for display testing."""
 
-	return subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="E")
+	return subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="E", ppqn=24)
 
 
 def test_format_status_minimal (patch_midi: None) -> None:
@@ -90,7 +90,7 @@ def test_format_status_no_key (patch_midi: None) -> None:
 
 	"""Status line should omit key when none is configured."""
 
-	comp = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	comp = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 	display = subsequence.display.Display(comp)
 
 	status = display._format_status()
@@ -452,7 +452,7 @@ def _make_drum_pattern () -> subsequence.pattern.Pattern:
 
 	"""Create a 4-beat drum pattern with kick and snare hits."""
 
-	pat = subsequence.pattern.Pattern(channel=9, length=4)
+	pat = subsequence.pattern.Pattern(channel=9, length=4, pulses_per_beat=24)
 	# Kick at steps 0 and 8 (pulses 0 and 48 in 96-pulse bar).
 	pat.add_note(position=0,  pitch=36, velocity=120, duration=6)
 	pat.add_note(position=48, pitch=36, velocity=100, duration=6)
@@ -465,7 +465,7 @@ def _make_pitched_pattern () -> subsequence.pattern.Pattern:
 
 	"""Create a 4-beat pitched pattern with notes at various steps."""
 
-	pat = subsequence.pattern.Pattern(channel=5, length=4)
+	pat = subsequence.pattern.Pattern(channel=5, length=4, pulses_per_beat=24)
 	# E1 at steps 0, 8, 12 (pulses 0, 48, 72).
 	pat.add_note(position=0,  pitch=28, velocity=100, duration=12)
 	pat.add_note(position=48, pitch=28, velocity=80,  duration=12)
@@ -752,7 +752,7 @@ def test_grid_sustain_single_note (patch_midi: None, monkeypatch: pytest.MonkeyP
 
 	comp = _make_composition(patch_midi)
 
-	pat = subsequence.pattern.Pattern(channel=5, length=4)
+	pat = subsequence.pattern.Pattern(channel=5, length=4, pulses_per_beat=24)
 	# One note at pulse 0, duration 18 pulses (= 3 slots of 6 pulses each).
 	pat.add_note(position=0, pitch=60, velocity=100, duration=18)
 	pat._drum_note_map = None  # type: ignore[attr-defined]
@@ -783,7 +783,7 @@ def test_grid_sustain_short_note (patch_midi: None, monkeypatch: pytest.MonkeyPa
 
 	comp = _make_composition(patch_midi)
 
-	pat = subsequence.pattern.Pattern(channel=9, length=4)
+	pat = subsequence.pattern.Pattern(channel=9, length=4, pulses_per_beat=24)
 	# Short drum hit: 3 pulses (half a slot at 6 pps).
 	pat.add_note(position=0, pitch=36, velocity=120, duration=3)
 	pat._drum_note_map = {"kick_1": 36}  # type: ignore[attr-defined]
@@ -812,7 +812,7 @@ def test_grid_sustain_does_not_overwrite_attack (patch_midi: None, monkeypatch: 
 
 	comp = _make_composition(patch_midi)
 
-	pat = subsequence.pattern.Pattern(channel=5, length=4)
+	pat = subsequence.pattern.Pattern(channel=5, length=4, pulses_per_beat=24)
 	# Note A at pulse 0, sustains through 4 slots (24 pulses).
 	pat.add_note(position=0,  pitch=60, velocity=100, duration=24)
 	# Note B attacks at pulse 12 (slot 2) — should NOT be overwritten by A's sustain.
@@ -843,7 +843,7 @@ def test_grid_pitched_summary_sustain (patch_midi: None, monkeypatch: pytest.Mon
 
 	comp = _make_composition(patch_midi)
 
-	pat = subsequence.pattern.Pattern(channel=5, length=4)
+	pat = subsequence.pattern.Pattern(channel=5, length=4, pulses_per_beat=24)
 	# Legato note spanning 3 slots.
 	pat.add_note(position=0, pitch=60, velocity=100, duration=18)
 	pat._drum_note_map = None  # type: ignore[attr-defined]
@@ -932,7 +932,7 @@ def test_grid_scale_on_grid_dot_between_grid_space (patch_midi: None, monkeypatc
 	comp = _make_composition(patch_midi)
 
 	# Pattern with a single note at pulse 0 — most positions are empty.
-	pat = subsequence.pattern.Pattern(channel=5, length=4)
+	pat = subsequence.pattern.Pattern(channel=5, length=4, pulses_per_beat=24)
 	pat.add_note(position=0, pitch=60, velocity=100, duration=3)  # short note, no sustain
 	pat._drum_note_map = None  # type: ignore[attr-defined]
 	pat._default_grid = 16  # type: ignore[attr-defined]
@@ -974,7 +974,7 @@ def test_grid_scale_sustain_fills_between_grid (patch_midi: None, monkeypatch: p
 
 	comp = _make_composition(patch_midi)
 
-	pat = subsequence.pattern.Pattern(channel=5, length=4)
+	pat = subsequence.pattern.Pattern(channel=5, length=4, pulses_per_beat=24)
 	# Note spanning 4 grid slots = 8 visual columns at scale=2.
 	# At 96 pulses / 16 steps = 6 pulses per step, 4 steps = 24 pulses.
 	pat.add_note(position=0, pitch=60, velocity=100, duration=24)
@@ -1096,7 +1096,7 @@ def test_grid_scale_uniform_spacing (patch_midi: None, monkeypatch: pytest.Monke
 
 	# Notes at steps 0, 8, 12 with 1-pulse durations, so no ">" sustain
 	# markers can appear in the between-grid cells.
-	pat = subsequence.pattern.Pattern(channel=5, length=4)
+	pat = subsequence.pattern.Pattern(channel=5, length=4, pulses_per_beat=24)
 	pat.add_note(position=0,  pitch=28, velocity=100, duration=1)
 	pat.add_note(position=48, pitch=28, velocity=80,  duration=1)
 	pat.add_note(position=72, pitch=28, velocity=60,  duration=1)

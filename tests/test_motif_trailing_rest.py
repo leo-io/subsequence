@@ -27,7 +27,7 @@ def _builder (cycle: int = 0, length: float = 4.0) -> subsequence.pattern_builde
 
 	"""A standalone builder over a fresh pattern."""
 
-	pattern = subsequence.pattern.Pattern(channel = 0, length = length)
+	pattern = subsequence.pattern.Pattern(channel = 0, length = length, pulses_per_beat = 24)
 
 	return subsequence.pattern_builder.PatternBuilder(
 		pattern = pattern,

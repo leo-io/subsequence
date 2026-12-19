@@ -8,7 +8,7 @@ def test_seq_rhythm () -> None:
 
 	"""Test p.seq() with fixed pitch (rhythm mode)."""
 	
-	pattern = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern, cycle=0, drum_note_map={"k": 36})
 	
 	# 4 beats: Hit at 0, 1, 2, 3
@@ -29,7 +29,7 @@ def test_seq_melody () -> None:
 
 	"""Test p.seq() with symbols as pitches."""
 	
-	pattern = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern, cycle=0)
 	
 	# 4 beats: 60, 62, 64, 65

@@ -27,7 +27,7 @@ def _builder (
 	"""A Pattern/PatternBuilder pair for unit-level builder tests."""
 
 	default_grid = round(length / subsequence.constants.durations.SIXTEENTH)
-	pattern = subsequence.pattern.Pattern(channel=0, length=length)
+	pattern = subsequence.pattern.Pattern(channel=0, length=length, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern=pattern,
 		cycle=cycle,
@@ -77,7 +77,7 @@ def test_resolve_length_uses_beats_per_bar () -> None:
 
 
 def test_set_target_bpm_respects_time_signature (patch_midi: None) -> None:
-	seq = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120, time_signature=(3, 4))
+	seq = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120, time_signature=(3, 4), ppqn=24)
 
 	seq.set_target_bpm(140, bars=2)
 
@@ -172,7 +172,7 @@ def test_sysex_emits_event_with_payload () -> None:
 # ── H1: each layer() gets a distinct, stable name (no collision) ─────────────
 
 def test_layer_patterns_get_distinct_names (patch_midi: None) -> None:
-	comp = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	comp = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	def kick (p: typing.Any) -> None: ...
 	def hats (p: typing.Any) -> None: ...

@@ -142,7 +142,7 @@ def test_melody_adopts_composition_key_and_scale () -> None:
 	"""A state built bare adopts p.key/p.scale on first use; explicit args win."""
 
 	def build (state: subsequence.MelodicState) -> None:
-		pattern = subsequence.pattern.Pattern(channel=0, length=4)
+		pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 		builder = subsequence.pattern_builder.PatternBuilder(
 			pattern=pattern, cycle=0, key="E", scale="phrygian", rng=random.Random(1),
 		)
@@ -347,7 +347,7 @@ def _builder (harmony: typing.Any = None, length: float = 8.0, seed: int = 1) ->
 
 	"""A standalone builder over a fresh pattern."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=length)
+	pattern = subsequence.pattern.Pattern(channel=0, length=length, pulses_per_beat=24)
 
 	return subsequence.pattern_builder.PatternBuilder(
 		pattern=pattern, cycle=0, key="A", scale="minor", rng=random.Random(seed), harmony=harmony,
@@ -435,7 +435,7 @@ def test_sketch_f_hook_generates_develops_and_places (tmp_path: pathlib.Path, pa
 
 	import mido
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=480, key="A", scale="minor", seed=42)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=480, key="A", scale="minor", seed=42, ppqn=24)
 	composition.harmony(progression=["Am", "F", "C", "G"])
 	composition.form([("verse", 8)])
 

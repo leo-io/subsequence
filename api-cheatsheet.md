@@ -55,7 +55,7 @@ The top-level controller for a musical piece.
 
 | Method | Description |
 |---|---|
-| `__init__(output_device, bpm, time_signature, key, scale, seed, record, record_filename, zero_indexed_channels, latency_ms) -> None` | Initialise a new composition. |
+| `__init__(output_device, bpm, time_signature, key, scale, seed, record, record_filename, zero_indexed_channels, latency_ms, ppqn, export_ppqn, control_ppqn, wake_ppqn) -> None` | Initialise a new composition. |
 | `bar_beats *(property)*` | How many beats (quarter notes) one bar lasts: ``beats × 4 / unit``, so 3.0 in 6/8. |
 | `builder_bar *(property)*` | Current bar index used by pattern builders. |
 | `cc_forward(cc, output, channel, output_channel, mode, input_device, output_device) -> None` | Forward an incoming MIDI CC to the MIDI output in real-time. |
@@ -99,6 +99,7 @@ The top-level controller for a musical piece.
 | `phrase_part(channel, part, root, bars, beats, velocity, fit, device, mirrors) -> None` | Declare a part that plays each section's bound Motif/Phrase. |
 | `pin_chord(bar, chord) -> None` | Force the chord sounding at a bar - fiat over live generation. |
 | `play() -> None` | Start the composition. |
+| `ppqn *(property)*` | The internal timing resolution, in pulses per quarter note: 960 unless ``Composition(ppqn=)`` chose another. |
 | `render(bars, filename, max_minutes) -> None` | Render the composition to a MIDI file without real-time playback. |
 | `request_cadence(cadence, bar) -> None` | Ask the live engine to approach a cadence arriving at a bar. |
 | `reroll(name, seed) -> None` | Deal a named stream a fresh deterministic seed to try a new variation, or give it back one you noted. |
@@ -192,6 +193,7 @@ The musician's 'palette' for creating musical content.
 | `pitch_bend_ramp(start, end, beat_start, beat_end, resolution, shape) -> subsequence.pattern_builder.PatternBuilder` | Interpolate pitch bend over a beat range. |
 | `placed() -> List[subsequence.pattern.PlacedNote]` | Read back every note placed on this pattern so far. |
 | `portamento(time, shape, resolution, bend_range, wrap) -> subsequence.pattern_builder.PatternBuilder` | Glide between all consecutive notes using pitch bend. |
+| `ppqn *(property)*` | The composition's timing resolution, in pulses per quarter note: 960 by default. |
 | `program_change(program, beat, bank_msb, bank_lsb) -> subsequence.pattern_builder.PatternBuilder` | Send a Program Change message, optionally preceded by bank select. |
 | `progression(source, harmonic_rhythm, key, seed, rng) -> subsequence.progressions.Progression` | Realise a chord progression across the pattern, returning it to place yourself. |
 | `randomize(timing, velocity, seed, rng) -> PatternBuilder` | Add random variations to note timing and velocity. |
@@ -219,7 +221,7 @@ The musician's 'palette' for creating musical content.
 | `stream_seed *(property)*` | The seed this pattern's random stream comes from, or None when the composition is unseeded. |
 | `stretch(factor) -> PatternBuilder` | Stretch the pattern in time, scaling note positions and durations. |
 | `strum(chord_obj, root, velocity, sustain, duration, inversion, count, spacing, direction, legato, detached, beat) -> PatternBuilder` | Play a chord with a small time offset between each note (strum effect). |
-| `swing(percent, grid, strength) -> PatternBuilder` | Apply swing feel to all notes in the pattern, in steps of a whole pulse (a 24th of a beat). |
+| `swing(percent, grid, strength) -> PatternBuilder` | Apply swing feel to all notes in the pattern, in steps of a whole pulse (a 960th of a beat by default). |
 | `sysex(data, beat) -> subsequence.pattern_builder.PatternBuilder` | Send a System Exclusive (SysEx) message at a beat position. |
 | `thin(pitch, strategy, amount, grid, seed, rng) -> subsequence.pattern_builder.PatternBuilder` | Remove notes from the pattern based on their rhythmic position. |
 | `thue_morse(pitch, velocity, duration, pitch_b, velocity_b, no_overlap, probability, offset, seed, rng) -> subsequence.pattern_builder.PatternBuilder` | Place notes using the Thue-Morse aperiodic binary sequence. |

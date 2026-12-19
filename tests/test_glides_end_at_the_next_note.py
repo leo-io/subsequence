@@ -20,7 +20,7 @@ def _glided (build: typing.Callable[[subsequence.pattern_builder.PatternBuilder]
 
 	"""Pitch-wheel events as (pulse, value), in the order they were laid."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pattern, cycle=0, default_grid=16)
 	build(builder)
 	builder._finish_build()

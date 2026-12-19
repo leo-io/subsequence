@@ -52,6 +52,7 @@ def _follower () -> subsequence.sequencer.Sequencer:
 		initial_bpm = 120,
 		input_device_name = "Input A",
 		clock_follow = True,
+		ppqn = 24,
 	)
 
 
@@ -93,7 +94,7 @@ def _sixteen_beat_scale () -> subsequence.pattern.Pattern:
 	without counting pulses.
 	"""
 
-	pattern = subsequence.pattern.Pattern(channel = 0, length = 16.0, device = 0)
+	pattern = subsequence.pattern.Pattern(channel = 0, length = 16.0, device = 0, pulses_per_beat = 24)
 
 	for beat in range(16):
 		pattern.add_note(position = beat * PPQN, pitch = 60 + beat, velocity = 100, duration = 6)
@@ -132,7 +133,7 @@ async def test_a_stop_releases_what_is_sounding (patch_midi_multi: typing.Dict[s
 	try:
 		await _send(sequencer, "start")
 
-		pattern = subsequence.pattern.Pattern(channel = 0, length = 16.0, device = 0)
+		pattern = subsequence.pattern.Pattern(channel = 0, length = 16.0, device = 0, pulses_per_beat = 24)
 		pattern.add_note(position = 0, pitch = 60, velocity = 100, duration = 8 * PPQN)
 		await sequencer.schedule_pattern_repeating(pattern, 0)
 
@@ -293,7 +294,7 @@ async def test_a_start_releases_what_is_sounding (patch_midi_multi: typing.Dict[
 	try:
 		await _send(sequencer, "start")
 
-		pattern = subsequence.pattern.Pattern(channel = 0, length = 16.0, device = 0)
+		pattern = subsequence.pattern.Pattern(channel = 0, length = 16.0, device = 0, pulses_per_beat = 24)
 		pattern.add_note(position = 0, pitch = 60, velocity = 100, duration = 8 * PPQN)
 		await sequencer.schedule_pattern_repeating(pattern, 0)
 

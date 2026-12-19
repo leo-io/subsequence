@@ -21,7 +21,7 @@ def test_on_section_hears_the_section_a_jump_lands_on_before_anything_is_built_t
 
 	"""Jumped to c from a: c is announced ahead of its first build, and the form then carries on to a and b."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 	_looping_form(composition)
 	log: typing.List[typing.Tuple[str, str]] = []
 	composition.on_section(lambda info: log.append(("section", info.name if info else "end")))
@@ -50,7 +50,7 @@ def test_a_jump_lifts_the_mutes_a_transition_made_for_the_boundary_it_skipped (p
 
 	"""Hats muted in b's last bar for the approach to c; a jump back to a on that bar's downbeat brings them straight back."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 	_looping_form(composition)
 	composition.transition(before="c", mute=["hats"])
 
@@ -77,7 +77,7 @@ def test_a_jump_lifts_the_mutes_a_transition_made_for_the_boundary_it_skipped (p
 	for message in mido.MidiFile(path).tracks[0]:
 		now += message.time
 		if message.type == "note_on" and message.velocity > 0:
-			bars[message.note].add(now // 1920)
+			bars[message.note].add(now // (4 * mido.MidiFile(path).ticks_per_beat))
 
 	assert sorted(bars[60]) == list(range(14))
 	assert sorted(bars[42]) == [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13]
@@ -87,7 +87,7 @@ def test_a_jump_from_another_thread_is_announced_on_the_clock_s_loop (patch_midi
 
 	"""The live-coding server and OSC call form_jump off the loop; on_section still runs on the loop's thread."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 	_looping_form(composition)
 	heard: typing.List[typing.Tuple[bool, str]] = []
 	done = threading.Event()
@@ -120,7 +120,7 @@ def test_a_jump_before_play_announces_nothing_itself (patch_midi: None) -> None:
 
 	"""play() announces the section it starts in, so a jump made first is not announced twice."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 	_looping_form(composition)
 	heard: typing.List[str] = []
 	composition.on_section(lambda info: heard.append(info.name))

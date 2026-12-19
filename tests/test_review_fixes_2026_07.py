@@ -49,7 +49,7 @@ def _builder (
 	"""A Pattern/PatternBuilder pair for unit-level builder tests."""
 
 	default_grid = round(length / subsequence.constants.durations.SIXTEENTH)
-	pattern = subsequence.pattern.Pattern(channel=0, length=length)
+	pattern = subsequence.pattern.Pattern(channel=0, length=length, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern=pattern,
 		cycle=0,
@@ -150,7 +150,7 @@ def test_add_note_beats_subpulse_duration_clamps_to_one_pulse () -> None:
 
 	"""A positive duration shorter than one pulse stores a 1-pulse note."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 
 	pattern.add_note_beats(0.0, 60, 100, duration_beats=0.001)
 
@@ -526,10 +526,11 @@ async def test_named_drone_mirrors_use_their_own_drum_maps (patch_midi: None) ->
 
 	"""A named drone sounds the mirror's own note; a map lacking the name stays silent."""
 
-	sequencer = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120)
+	sequencer = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120, ppqn=24)
 	pattern = subsequence.pattern.Pattern(
 		channel=0, length=4, device=0,
 		mirrors=[(1, 5, {"kick": 50}), (2, 6, {"snare": 40})],
+		pulses_per_beat=24,
 	)
 	pattern.raw_note_events.append(subsequence.pattern.RawNoteEvent(
 		pulse=0, message_type="note_on", pitch=36, velocity=100, origin="kick",
@@ -551,8 +552,8 @@ async def test_onset_bend_priority_beats_note_push_order (patch_midi: None) -> N
 
 	"""A priority=-1 CcEvent pops before a pulse-0 note_on even though notes push first."""
 
-	sequencer = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120)
-	pattern = subsequence.pattern.Pattern(channel=0, length=4, device=0)
+	sequencer = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120, ppqn=24)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, device=0, pulses_per_beat=24)
 	pattern.add_note(position=0, pitch=60, velocity=100, duration=12)
 	pattern.cc_events.append(subsequence.pattern.CcEvent(
 		pulse=0, message_type="pitchwheel", value=1234, priority=-1,
@@ -585,7 +586,7 @@ async def test_stop_pattern_notes_defers_note_off_on_fast_device (patch_midi: No
 
 	"""_stop_pattern_notes routes through compensation — a fast device's note_off is deferred."""
 
-	sequencer = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120)
+	sequencer = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120, ppqn=24)
 	sequencer._event_loop = asyncio.get_running_loop()
 
 	spy = conftest.SpyMidiOut()
@@ -595,7 +596,7 @@ async def test_stop_pattern_notes_defers_note_off_on_fast_device (patch_midi: No
 	# note_off cannot fire during the test.
 	sequencer.add_output_device("slow", conftest.SpyMidiOut(), latency_ms=5000)
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4, device=0)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, device=0, pulses_per_beat=24)
 	sequencer.active_notes.add((0, 0, 60))
 
 	await sequencer._stop_pattern_notes(pattern)
@@ -647,7 +648,7 @@ async def test_link_tempo_change_recorded_as_set_tempo (patch_midi: None) -> Non
 
 	"""The Link loop records a set_tempo meta event when the session tempo differs."""
 
-	sequencer = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120)
+	sequencer = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120, ppqn=24)
 	sequencer.recording = True
 	sequencer.running = True
 
@@ -759,7 +760,7 @@ def test_start_harmonic_clock_is_idempotent (patch_midi: None, monkeypatch: pyte
 
 	monkeypatch.setattr(subsequence.composition, "schedule_harmonic_clock", fake_clock)
 
-	comp = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	comp = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 
 	asyncio.run(comp._start_harmonic_clock())
 	assert comp._harmonic_clock_started is True
@@ -773,7 +774,7 @@ def test_harmony_before_play_does_not_start_clock (patch_midi: None) -> None:
 
 	"""harmony() before play() leaves clock startup to _run() (no loop yet)."""
 
-	comp = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	comp = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 
 	comp.harmony(progression=subsequence.progression(["Am", "F", "C", "G"]))
 

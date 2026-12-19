@@ -90,7 +90,7 @@ class PatternMidiMixin:
 		worse.  A note taken away is no matter.
 		"""
 
-		total_pulses = subsequence.constants.pulses.beats_to_pulses(self._pattern.length)
+		total_pulses = subsequence.constants.pulses.beats_to_pulses(self._pattern.length, self._pattern.pulses_per_beat)
 		as_before = total_pulses + first
 
 		if not self._grooves_applied or self._groove_chain_broken or not self._as_the_groove_left_them():
@@ -102,7 +102,7 @@ class PatternMidiMixin:
 
 		for template, strength, origin in self._grooves_applied:
 			next_time, _ = subsequence.groove._grooved_pulse(
-				next_time, template, subsequence.constants.MIDI_QUARTER_NOTE, strength, origin + total_pulses,
+				next_time, template, self._pattern.pulses_per_beat, strength, origin + total_pulses,
 			)
 
 		return total_pulses + next_time
@@ -145,6 +145,12 @@ class PatternMidiMixin:
 		bends via :meth:`_generate_bend_events`.  ``event_fn`` receives the pulse
 		position and the linearly-interpolated (then eased) value, and is
 		responsible for creating and appending the event.
+
+		*resolution* counts **control steps**, not pulses: one step is
+		``ppqn / control_ppqn`` pulses, a twenty-fourth of a beat by default.
+		So a ramp sends as many messages at 960 PPQN as it did at 24 - a finer
+		resolution only places them more exactly - and a DIN-MIDI cable is not
+		flooded by a piece that raised its ``ppqn``.
 		"""
 
 		span = pulse_end - pulse_start
@@ -153,8 +159,9 @@ class PatternMidiMixin:
 			return
 
 		if resolution < 1:
-			raise ValueError("resolution must be at least 1 pulse")
+			raise ValueError("resolution must be at least 1 control step")
 
+		step = resolution * self._pattern.control_pulses
 		easing_fn = subsequence.easing.get_easing(shape)
 		pulse = pulse_start
 
@@ -163,12 +170,12 @@ class PatternMidiMixin:
 			eased_t = easing_fn(t)
 			interpolated = start + (end - start) * eased_t
 			event_fn(pulse, interpolated)
-			pulse += resolution
+			pulse += step
 
-		# The loop lands on pulse_end only when resolution divides the span —
+		# The loop lands on pulse_end only when the step divides the span —
 		# otherwise emit the target explicitly, so a ramp always reaches the
 		# value it was asked to reach.
-		if span % resolution != 0:
+		if span % step != 0:
 			event_fn(pulse_end, start + (end - start) * easing_fn(1.0))
 
 	def _ramp_pulses (
@@ -201,7 +208,7 @@ class PatternMidiMixin:
 			beat_start = self._wrapped_beat(beat_start)
 			beat_end = beat_start + span
 
-			cycle = subsequence.constants.pulses.beats_to_pulses(self._pattern.length)
+			cycle = subsequence.constants.pulses.beats_to_pulses(self._pattern.length, self._pattern.pulses_per_beat)
 			place = event_fn
 
 			def fold (pulse: int, value: float) -> None:
@@ -210,8 +217,8 @@ class PatternMidiMixin:
 
 			event_fn = fold
 
-		pulse_start = subsequence.constants.pulses.beats_to_pulses(beat_start)
-		pulse_end = subsequence.constants.pulses.beats_to_pulses(beat_end)
+		pulse_start = subsequence.constants.pulses.beats_to_pulses(beat_start, self._pattern.pulses_per_beat)
+		pulse_end = subsequence.constants.pulses.beats_to_pulses(beat_end, self._pattern.pulses_per_beat)
 
 		self._ramp_pulse_span(pulse_start, pulse_end, start, end, shape, resolution, event_fn)
 
@@ -272,7 +279,9 @@ class PatternMidiMixin:
 			end: Ending CC value (0–127).
 			beat_start: Beat position to begin the ramp.
 			beat_end: Beat position to end the ramp. Defaults to pattern length.
-			resolution: Pulses between CC messages (1 = every pulse, ~20ms at 120 BPM).
+			resolution: Control steps between CC messages (1 = every step, a
+				twenty-fourth of a beat or ~21 ms at 120 BPM with the default
+				``control_ppqn=24``, whatever the composition's ``ppqn``).
 				Higher values (e.g. 2 or 4) reduce MIDI traffic density but may sound
 				stepped at slow tempos.
 			shape: Easing curve - a name string (e.g. ``"exponential"``) or any
@@ -341,7 +350,8 @@ class PatternMidiMixin:
 			end: Ending pitch bend (-1.0 to 1.0).
 			beat_start: Beat position to begin the ramp.
 			beat_end: Beat position to end the ramp. Defaults to pattern length.
-			resolution: Pulses between pitch bend messages (1 = every pulse).
+			resolution: Control steps between pitch bend messages (1 = every
+				step, a twenty-fourth of a beat by default).
 				Higher values (e.g. 2 or 4) reduce MIDI traffic density but may sound
 				stepped at slow tempos.
 			shape: Easing curve - a name string (e.g. ``"ease_out"``) or any
@@ -639,9 +649,9 @@ class PatternMidiMixin:
 		MIDI channel, which is outside this builder entirely.
 
 		Bandwidth note: with ``fine=True`` (default) every step emits two
-		CCs.  Default ``resolution=4`` is one update every four pulses
-		(~83 ms at 120 BPM, where one pulse is ~21 ms), which keeps the bus
-		lightly loaded.  Increase
+		CCs.  Default ``resolution=4`` is one update every four control steps
+		(~83 ms at 120 BPM, where one step is ~21 ms with the default
+		``control_ppqn=24``), which keeps the bus lightly loaded.  Increase
 		``resolution`` (e.g. ``8``) on slow DIN-MIDI links if you hear
 		other messages getting delayed.
 
@@ -654,7 +664,7 @@ class PatternMidiMixin:
 			end: Ending value.
 			beat_start: Beat position to begin the ramp.
 			beat_end: Beat position to end the ramp.  Defaults to pattern length.
-			resolution: Pulses between Data Entry messages (default 4).
+			resolution: Control steps between Data Entry messages (default 4).
 			shape: Easing curve - string name or callable [0, 1] → [0, 1].
 			fine: If True (default), use full 14-bit Data Entry MSB+LSB.
 			null_reset: If True (default), append the null sentinel at the
@@ -667,7 +677,7 @@ class PatternMidiMixin:
 		if beat_end is None:
 			beat_end = self._pattern.length
 
-		pulse_end = subsequence.constants.pulses.beats_to_pulses(beat_end)
+		pulse_end = subsequence.constants.pulses.beats_to_pulses(beat_end, self._pattern.pulses_per_beat)
 
 		kind = "nrpn"
 
@@ -721,7 +731,7 @@ class PatternMidiMixin:
 		if beat_end is None:
 			beat_end = self._pattern.length
 
-		pulse_end = subsequence.constants.pulses.beats_to_pulses(beat_end)
+		pulse_end = subsequence.constants.pulses.beats_to_pulses(beat_end, self._pattern.pulses_per_beat)
 
 		kind = "rpn"
 
@@ -931,10 +941,10 @@ class PatternMidiMixin:
 			end: Ending float value.
 			beat_start: Beat position to begin the ramp (default 0.0).
 			beat_end: Beat position to end the ramp. Defaults to pattern length.
-			resolution: Pulses between OSC messages (default 4 - approximately
-				6 messages per beat at 120 BPM, which is smooth for fader
-				automation while keeping UDP traffic light). Use ``resolution=1``
-				for pulse-level precision.
+			resolution: Control steps between OSC messages (default 4 -
+				6 messages per beat with the default ``control_ppqn=24``, which
+				is smooth for fader automation while keeping UDP traffic light).
+				Use ``resolution=1`` for a message every control step.
 			shape: Easing curve - a name string (e.g. ``"ease_in"``) or any
 			       callable that maps [0, 1] → [0, 1]. Defaults to ``"linear"``.
 			       See :mod:`subsequence.easing` for available shapes.
@@ -989,7 +999,7 @@ class PatternMidiMixin:
 			end_value: Normalised bend at the end of the ramp (-1.0 to 1.0).
 			pulse_start: Absolute pulse position to start the ramp.
 			pulse_end: Absolute pulse position to end the ramp.
-			resolution: Number of pulses between consecutive events.
+			resolution: Control steps between consecutive events.
 			shape: Easing curve name or callable.
 		"""
 
@@ -1038,7 +1048,8 @@ class PatternMidiMixin:
 				resets the pitch wheel they share.
 			shape: Easing curve - a name string (e.g. ``"ease_in"``) or any
 			       callable mapping [0, 1] → [0, 1].  Defaults to ``"linear"``.
-			resolution: Pulses between pitch bend messages.
+			resolution: Control steps between pitch bend messages (a step is
+				a twenty-fourth of a beat by default).
 
 		Example:
 			```python
@@ -1145,7 +1156,8 @@ class PatternMidiMixin:
 			time: Fraction of each note's duration used for the glide
 				(default 0.15 - last 15% of the note).
 			shape: Easing curve.  Defaults to ``"linear"``.
-			resolution: Pulses between pitch bend messages.
+			resolution: Control steps between pitch bend messages (a step is
+				a twenty-fourth of a beat by default).
 			bend_range: Instrument's pitch wheel range in semitones
 				(default 2.0 - standard ±2 st).  Pairs with intervals larger
 				than this value are skipped.  Pass ``None`` to disable range
@@ -1289,7 +1301,8 @@ class PatternMidiMixin:
 				early to half a step late.  Mutually exclusive with *notes*.
 			time: Fraction of the preceding note's duration used for the glide.
 			shape: Easing curve.  Defaults to ``"linear"``.
-			resolution: Pulses between pitch bend messages.
+			resolution: Control steps between pitch bend messages (a step is
+				a twenty-fourth of a beat by default).
 			bend_range: Instrument's pitch wheel range in semitones
 				(default 2.0).  Pairs with larger intervals are skipped.
 				Pass ``None`` to disable range checking.
@@ -1376,10 +1389,10 @@ class PatternMidiMixin:
 			# bounds add to less than a step, so neighbouring steps never claim
 			# the same note.
 			step_beats = self._pattern.length / self._default_grid
-			step_pulses = step_beats * subsequence.constants.MIDI_QUARTER_NOTE
+			step_pulses = step_beats * self._pattern.pulses_per_beat
 
 			for s in (steps or []):
-				straight = subsequence.constants.pulses.beats_to_pulses(s * step_beats)
+				straight = subsequence.constants.pulses.beats_to_pulses(s * step_beats, self._pattern.pulses_per_beat)
 				near = [pos for pos in sorted_positions if -0.25 * step_pulses <= pos - straight <= 0.5 * step_pulses]
 
 				if near:
@@ -1461,7 +1474,7 @@ class PatternMidiMixin:
 		"""Refuse a glide's bad arguments at the call that wrote them, not when the build finishes."""
 
 		if resolution < 1:
-			raise ValueError("resolution must be at least 1 pulse")
+			raise ValueError("resolution must be at least 1 control step")
 
 		subsequence.easing.get_easing(shape)
 

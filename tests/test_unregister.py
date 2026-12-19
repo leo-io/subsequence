@@ -28,7 +28,7 @@ def _running_pattern_stub (
 
 	"""Minimal stand-in for a running pattern with the fields unregister() touches."""
 
-	pat = subsequence.pattern.Pattern(channel=channel, length=4, device=device, mirrors=mirrors)
+	pat = subsequence.pattern.Pattern(channel=channel, length=4, device=device, mirrors=mirrors, pulses_per_beat=24)
 	pat._muted = False
 	pat._tweaks = {}
 	pat._cycle_count = 0
@@ -42,7 +42,7 @@ def test_unregister_sets_removed_flag (patch_midi: None) -> None:
 
 	"""unregister() sets pattern._removed = True."""
 
-	composition = subsequence.Composition(bpm=120)
+	composition = subsequence.Composition(bpm=120, ppqn=24)
 	pattern = _running_pattern_stub()
 	composition._running_patterns["drums"] = pattern
 
@@ -55,7 +55,7 @@ def test_unregister_removes_from_running_patterns (patch_midi: None) -> None:
 
 	"""After unregister(), the name is gone from _running_patterns."""
 
-	composition = subsequence.Composition(bpm=120)
+	composition = subsequence.Composition(bpm=120, ppqn=24)
 	composition._running_patterns["drums"] = _running_pattern_stub()
 
 	composition.unregister("drums")
@@ -67,7 +67,7 @@ def test_unregister_unknown_pattern_is_silent (patch_midi: None, caplog: pytest.
 
 	"""unregister() on a non-existent name is a debug-log no-op."""
 
-	composition = subsequence.Composition(bpm=120)
+	composition = subsequence.Composition(bpm=120, ppqn=24)
 
 	with caplog.at_level(logging.DEBUG):
 		composition.unregister("not_running")
@@ -79,7 +79,7 @@ def test_unregister_idempotent (patch_midi: None) -> None:
 
 	"""Calling unregister() twice on the same name doesn't crash."""
 
-	composition = subsequence.Composition(bpm=120)
+	composition = subsequence.Composition(bpm=120, ppqn=24)
 	composition._running_patterns["drums"] = _running_pattern_stub()
 
 	composition.unregister("drums")
@@ -100,8 +100,8 @@ async def test_reschedule_loop_skips_removed_patterns (patch_midi: None) -> None
 	pump the reschedule loop, verify the queue is empty after.
 	"""
 
-	sequencer = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120)
-	pattern = subsequence.pattern.Pattern(channel=0, length=4, device=0)
+	sequencer = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120, ppqn=24)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, device=0, pulses_per_beat=24)
 
 	# Schedule the pattern so it lives in reschedule_queue.
 	await sequencer.schedule_pattern_repeating(pattern, start_pulse=0)
@@ -126,13 +126,13 @@ async def test_unregister_stops_active_notes_on_primary (patch_midi: None) -> No
 
 	"""unregister() sends note_off for the pattern's notes on its primary destination."""
 
-	sequencer = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120)
+	sequencer = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120, ppqn=24)
 
 	# Inject a SpyMidiOut so we can inspect outgoing messages.
 	spy = conftest.SpyMidiOut()
 	sequencer.midi_out = spy
 
-	pattern = subsequence.pattern.Pattern(channel=5, length=4, device=0)
+	pattern = subsequence.pattern.Pattern(channel=5, length=4, device=0, pulses_per_beat=24)
 
 	# Simulate a sounding note: (device=0, channel=5, note=60).
 	sequencer.active_notes.add((0, 5, 60))
@@ -154,7 +154,7 @@ async def test_unregister_stops_active_notes_on_mirrors (patch_midi: None) -> No
 
 	"""Pattern with mirrors: note_offs go to every (device, channel) destination."""
 
-	sequencer = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120)
+	sequencer = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120, ppqn=24)
 
 	spy0 = conftest.SpyMidiOut()
 	spy1 = conftest.SpyMidiOut()
@@ -162,7 +162,7 @@ async def test_unregister_stops_active_notes_on_mirrors (patch_midi: None) -> No
 	sequencer._output_devices.add("Secondary", spy1)
 
 	# Pattern primary (device=0, channel=2), mirror (device=1, channel=7).
-	pattern = subsequence.pattern.Pattern(channel=2, length=4, device=0, mirrors=[(1, 7)])
+	pattern = subsequence.pattern.Pattern(channel=2, length=4, device=0, mirrors=[(1, 7)], pulses_per_beat=24)
 
 	# Sounding notes on each destination.
 	sequencer.active_notes.add((0, 2, 60))
@@ -193,8 +193,8 @@ async def test_unregister_with_no_active_notes_does_not_crash (patch_midi: None)
 
 	"""Calling _stop_pattern_notes on a pattern with no sounding notes is a no-op."""
 
-	sequencer = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120)
-	pattern = subsequence.pattern.Pattern(channel=0, length=4, device=0)
+	sequencer = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120, ppqn=24)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, device=0, pulses_per_beat=24)
 
 	await sequencer._stop_pattern_notes(pattern)
 
@@ -208,7 +208,7 @@ def test_live_info_excludes_unregistered_pattern (patch_midi: None) -> None:
 
 	"""composition.live_info() doesn't list patterns that have been unregistered."""
 
-	composition = subsequence.Composition(bpm=120)
+	composition = subsequence.Composition(bpm=120, ppqn=24)
 	composition._running_patterns["keeper"] = _running_pattern_stub(channel=0)
 	composition._running_patterns["goner"] = _running_pattern_stub(channel=1)
 

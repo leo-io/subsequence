@@ -52,7 +52,7 @@ def _acid (build: typing.Callable[[typing.Any], None], tmp_path: pathlib.Path, n
 
 	"""Render the acid line with *build* doing the rest of the pattern's work."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 
 	@composition.pattern(channel=2, beats=4)
 	def acid (p: typing.Any) -> None:
@@ -154,12 +154,12 @@ def test_a_glide_s_bad_arguments_are_refused_at_the_call () -> None:
 
 	"""A glide is laid when the build finishes, but a mistake in how it was asked for is still refused where it was written."""
 
-	builder = subsequence.pattern_builder.PatternBuilder(pattern=subsequence.pattern.Pattern(channel=0, length=4), cycle=0)
+	builder = subsequence.pattern_builder.PatternBuilder(pattern=subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24), cycle=0)
 
 	with pytest.raises(ValueError):
 		builder.slide(notes=[1], shape="wobble")
 
-	with pytest.raises(ValueError, match="resolution must be at least 1 pulse"):
+	with pytest.raises(ValueError, match="resolution must be at least 1 control step"):
 		builder.portamento(resolution=0)
 
 	assert builder._pending_glides == []
@@ -169,7 +169,7 @@ def test_a_slide_by_step_says_once_when_no_note_falls_on_any_of_its_steps (caplo
 
 	"""Steps 1 and 5 of a part that plays on 0, 4, 8 and 12: nothing slides, and it is said."""
 
-	builder = subsequence.pattern_builder.PatternBuilder(pattern=subsequence.pattern.Pattern(channel=0, length=4), cycle=0, default_grid=16)
+	builder = subsequence.pattern_builder.PatternBuilder(pattern=subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24), cycle=0, default_grid=16)
 	builder.sequence(steps=[0, 4, 8, 12], pitches=[40, 42, 40, 43])
 
 	with caplog.at_level(logging.WARNING, logger="subsequence.pattern_midi"):
@@ -184,7 +184,7 @@ def test_a_triggered_one_shot_slides_too (patch_midi: None, monkeypatch: pytest.
 
 	"""trigger() finishes its build as a pattern's rebuild does, so a one-shot's slide is laid."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 	scheduled: typing.List[subsequence.pattern.Pattern] = []
 
 	monkeypatch.setattr(composition, "_schedule_one_shot", lambda pattern, start_pulse: scheduled.append(pattern))
@@ -212,7 +212,7 @@ class _HandBuilt (subsequence.pattern.Pattern):
 
 	def __init__ (self, build: typing.Callable[[subsequence.pattern_builder.PatternBuilder], None]) -> None:
 
-		super().__init__(channel=0, length=4)
+		super().__init__(channel=0, length=4, pulses_per_beat=24)
 		self._build_with = build
 		self.on_reschedule()
 
@@ -230,7 +230,7 @@ async def _queued_bends (pattern: subsequence.pattern.Pattern, start_pulse: int 
 
 	"""Schedule *pattern* on a bare sequencer and return the (pulse, value) of every pitch bend it queued."""
 
-	seq = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120)
+	seq = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120, ppqn=24)
 	await seq.schedule_pattern(pattern, start_pulse)
 
 	notes = [event for event in seq.event_queue if event.message_type == "note_on"]
@@ -281,7 +281,7 @@ def test_the_engine_leaves_nothing_for_the_sequencer_to_finish (patch_midi: None
 
 	"""A decorated pattern's build is finished by the engine, so its pattern holds no unfinished build."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 
 	@composition.pattern(channel=1, beats=4)
 	def lead (p: typing.Any) -> None:
@@ -299,7 +299,7 @@ def test_a_failed_build_leaves_nothing_to_lay (patch_midi: None) -> None:
 
 	"""A builder that raises after asking for a glide is emptied, deferred work included, so the sequencer lays nothing against it."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 
 	@composition.pattern(channel=1, beats=4)
 	def lead (p: typing.Any) -> None:

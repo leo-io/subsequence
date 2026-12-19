@@ -14,7 +14,7 @@ import subsequence.pattern_builder
 
 def _builder () -> typing.Tuple[subsequence.pattern.Pattern, subsequence.pattern_builder.PatternBuilder]:
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 
 	return pattern, subsequence.pattern_builder.PatternBuilder(pattern=pattern, cycle=0, default_grid=16)
 

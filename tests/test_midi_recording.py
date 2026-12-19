@@ -17,7 +17,7 @@ def test_record_event_appends_message (patch_midi: None) -> None:
 
 	"""_record_event stores (pulse, message) when recording is enabled."""
 
-	seq = subsequence.sequencer.Sequencer(record=True)
+	seq = subsequence.sequencer.Sequencer(record=True, ppqn=24, export_ppqn=480)
 	initial_count = len(seq.recorded_events)
 	msg = mido.Message('note_on', channel=0, note=60, velocity=100)
 	seq._record_event(48, msg)
@@ -30,7 +30,7 @@ def test_record_event_skipped_when_not_recording (patch_midi: None) -> None:
 
 	"""_record_event does nothing when recording is disabled."""
 
-	seq = subsequence.sequencer.Sequencer(record=False)
+	seq = subsequence.sequencer.Sequencer(record=False, ppqn=24, export_ppqn=480)
 	msg = mido.Message('note_on', channel=0, note=60, velocity=100)
 	seq._record_event(48, msg)
 
@@ -45,7 +45,7 @@ def test_set_bpm_records_tempo_event (patch_midi: None) -> None:
 
 	"""set_bpm appends a set_tempo MetaMessage when recording."""
 
-	seq = subsequence.sequencer.Sequencer(record=True)
+	seq = subsequence.sequencer.Sequencer(record=True, ppqn=24, export_ppqn=480)
 	seq.recorded_events.clear()  # discard the initial set_bpm event from __init__
 
 	seq.set_bpm(140)
@@ -61,7 +61,7 @@ def test_set_bpm_does_not_record_when_not_recording (patch_midi: None) -> None:
 
 	"""set_bpm does not append anything when recording is disabled."""
 
-	seq = subsequence.sequencer.Sequencer(record=False)
+	seq = subsequence.sequencer.Sequencer(record=False, ppqn=24, export_ppqn=480)
 	seq.set_bpm(140)
 
 	assert len(seq.recorded_events) == 0
@@ -71,7 +71,7 @@ def test_initial_bpm_is_recorded_on_construction (patch_midi: None) -> None:
 
 	"""The initial BPM is stored as the first recorded event."""
 
-	seq = subsequence.sequencer.Sequencer(record=True, initial_bpm=110)
+	seq = subsequence.sequencer.Sequencer(record=True, initial_bpm=110, ppqn=24, export_ppqn=480)
 
 	assert len(seq.recorded_events) >= 1
 	_, msg, _ = seq.recorded_events[0]
@@ -86,7 +86,7 @@ def test_initial_bpm_is_recorded_on_construction (patch_midi: None) -> None:
 
 def test_save_recording_creates_valid_midi_file (tmp_path: pathlib.Path, patch_midi: None) -> None:
 
-	"""save_recording writes a Type 1 MIDI file with the recorded events."""
+	"""save_recording writes a Type 1 MIDI file with the recorded events, at 960 ticks a beat by default."""
 
 	filename = str(tmp_path / "test.mid")
 	seq = subsequence.sequencer.Sequencer(record=True, record_filename=filename)
@@ -100,7 +100,7 @@ def test_save_recording_creates_valid_midi_file (tmp_path: pathlib.Path, patch_m
 
 	mid = mido.MidiFile(filename)
 	assert mid.type == 1
-	assert mid.ticks_per_beat == 480
+	assert mid.ticks_per_beat == 960
 
 	note_events   = [m for m in mid.tracks[0] if not isinstance(m, mido.MetaMessage)]
 	tempo_events  = [m for m in mid.tracks[0] if isinstance(m, mido.MetaMessage) and m.type == 'set_tempo']
@@ -114,7 +114,7 @@ def test_save_recording_delta_ticks_are_correct (tmp_path: pathlib.Path, patch_m
 	"""Events at known pulses produce the expected delta tick values (1 pulse = 20 ticks)."""
 
 	filename = str(tmp_path / "ticks.mid")
-	seq = subsequence.sequencer.Sequencer(record=True, record_filename=filename)
+	seq = subsequence.sequencer.Sequencer(record=True, record_filename=filename, ppqn=24, export_ppqn=480)
 	seq.recorded_events.clear()  # start from blank
 
 	# Pulse 0 and pulse 24 (= one beat at 24 PPQN = 480 ticks at 20× scale)
@@ -134,7 +134,7 @@ def test_save_recording_skips_when_no_events (tmp_path: pathlib.Path, patch_midi
 	"""save_recording does nothing when recorded_events is empty."""
 
 	filename = str(tmp_path / "empty.mid")
-	seq = subsequence.sequencer.Sequencer(record=True, record_filename=filename)
+	seq = subsequence.sequencer.Sequencer(record=True, record_filename=filename, ppqn=24, export_ppqn=480)
 	seq.recorded_events.clear()
 	seq.save_recording()
 
@@ -146,7 +146,7 @@ def test_save_recording_skips_when_not_recording (tmp_path: pathlib.Path, patch_
 	"""save_recording does nothing when self.recording is False, even with events present."""
 
 	filename = str(tmp_path / "disabled.mid")
-	seq = subsequence.sequencer.Sequencer(record=False, record_filename=filename)
+	seq = subsequence.sequencer.Sequencer(record=False, record_filename=filename, ppqn=24, export_ppqn=480)
 
 	# Bypass the _record_event guard to inject a synthetic event
 	seq.recorded_events.append((0.0, mido.Message('note_on', channel=0, note=60, velocity=100), 0))
@@ -160,7 +160,7 @@ def test_save_recording_generates_timestamp_filename (tmp_path: pathlib.Path, pa
 	"""save_recording uses a timestamped filename when record_filename is not set."""
 
 	monkeypatch.chdir(tmp_path)  # write into tmp_path so the file is cleaned up
-	seq = subsequence.sequencer.Sequencer(record=True)  # no record_filename
+	seq = subsequence.sequencer.Sequencer(record=True, ppqn=24, export_ppqn=480)  # no record_filename
 	seq.save_recording()
 
 	mid_files = list(tmp_path.glob("session_*.mid"))
@@ -175,7 +175,7 @@ def test_composition_record_passed_to_sequencer (patch_midi: None) -> None:
 
 	"""Composition(record=True, record_filename=...) passes both params to Sequencer."""
 
-	composition = subsequence.Composition(record=True, record_filename="session.mid")
+	composition = subsequence.Composition(record=True, record_filename="session.mid", ppqn=24, export_ppqn=480)
 	assert composition._sequencer.recording is True
 	assert composition._sequencer.record_filename == "session.mid"
 
@@ -184,7 +184,7 @@ def test_composition_record_defaults_to_off (patch_midi: None) -> None:
 
 	"""Composition() with no record arg creates a non-recording sequencer."""
 
-	composition = subsequence.Composition()
+	composition = subsequence.Composition(ppqn=24, export_ppqn=480)
 	assert composition._sequencer.recording is False
 
 
@@ -252,7 +252,7 @@ def test_a_render_opens_with_its_metre_and_tempo (tmp_path: pathlib.Path, patch_
 
 	assert _opening(timeline) == [("time_signature", (3, 4)), ("set_tempo", 96.0)]
 	assert opening_indices and max(opening_indices) < first_note_index
-	assert onsets == [0, 1440]
+	assert onsets == [0, 2880]		# a bar of 3/4 at the default 960 ticks a beat
 
 
 def test_record_true_opens_with_one_tempo_not_two (tmp_path: pathlib.Path, patch_midi: None) -> None:
@@ -268,7 +268,7 @@ def test_the_opening_states_the_tempo_playback_starts_at (tmp_path: pathlib.Path
 
 	"""A tempo set after construction and before playback is the one the file opens with, once."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=96, record=True)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=96, record=True, ppqn=24, export_ppqn=480)
 
 	@composition.pattern(channel=1, bars=1)
 	def downbeats (p: typing.Any) -> None:
@@ -285,7 +285,7 @@ def test_a_tempo_change_during_the_render_is_written_where_it_happens (tmp_path:
 
 	"""The opening does not swallow later changes: a set_bpm on the second cycle lands after tick 0."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=96)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=96, ppqn=24, export_ppqn=480)
 
 	@composition.pattern(channel=1, bars=1)
 	def speeds_up (p: typing.Any) -> None:
@@ -303,9 +303,10 @@ def test_a_tempo_change_during_the_render_is_written_where_it_happens (tmp_path:
 
 
 @pytest.mark.parametrize("time_signature, bar_ticks", [
-	pytest.param((7, 8), 1680, id="7/8"),
-	pytest.param((6, 8), 1440, id="6/8"),
-	pytest.param((2, 2), 1920, id="2/2"),
+	# At the default 960 ticks a beat: 3.5, 3 and 4 beats.
+	pytest.param((7, 8), 3360, id="7/8"),
+	pytest.param((6, 8), 2880, id="6/8"),
+	pytest.param((2, 2), 3840, id="2/2"),
 ])
 def test_a_metre_is_written_as_declared_with_bar_lines_where_the_notes_are (tmp_path: pathlib.Path, patch_midi: None, time_signature: typing.Tuple[int, int], bar_ticks: int) -> None:
 
@@ -330,7 +331,7 @@ def _file (tmp_path: pathlib.Path, bars: int, build: typing.Callable[[typing.Any
 
 	"""Render a one-bar pattern built by *build* for *bars* bars; return the timeline and the file's length in ticks."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 
 	@composition.pattern(channel=1, beats=4)
 	def part (p: typing.Any) -> None:
@@ -395,7 +396,7 @@ async def test_a_release_sent_outside_the_queue_reaches_the_recording (patch_mid
 
 	"""stop(), pause() and unregister() release notes straight to the port; each release is recorded at the pulse it happened on."""
 
-	seq = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", record=True)
+	seq = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", record=True, ppqn=24, export_ppqn=480)
 	seq.recorded_events.clear()
 
 	class Drone:
@@ -421,7 +422,7 @@ async def test_a_release_is_not_recorded_when_nothing_is_recording (patch_midi: 
 
 	"""Live playback without record=True keeps no events, released notes included."""
 
-	seq = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI")
+	seq = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", ppqn=24, export_ppqn=480)
 	seq.active_notes = {(0, 2, 36)}
 	seq.pulse_count = 48
 
@@ -451,7 +452,7 @@ async def test_a_note_no_message_can_carry_does_not_stop_the_others_being_releas
 
 	"""Note 140 fails to send and never sounds; stop() and pause() still release the valid note beside it, and record that release."""
 
-	seq = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", record=True)
+	seq = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", record=True, ppqn=24, export_ppqn=480)
 	seq.recorded_events.clear()
 
 	await _sounded_at_pulse_zero(seq, [(140, 0), (64, 0)])
@@ -471,7 +472,7 @@ async def test_unregistering_a_part_with_a_note_no_message_can_carry_releases_it
 
 	"""The unregister pass skips the note that never sounded and releases the one that did."""
 
-	seq = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", record=True)
+	seq = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", record=True, ppqn=24, export_ppqn=480)
 	seq.recorded_events.clear()
 
 	class Part:
@@ -527,7 +528,7 @@ def test_recording_a_release_no_message_can_carry_is_logged_not_raised (patch_mi
 
 	"""The release pass must finish whatever it meets: a note number out of range is logged and skipped."""
 
-	seq = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", record=True)
+	seq = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", record=True, ppqn=24, export_ppqn=480)
 	seq.recorded_events.clear()
 	seq.pulse_count = 24
 

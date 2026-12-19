@@ -47,7 +47,7 @@ def _live () -> subsequence.Composition:
 
 	"""A composition as watch() leaves it: saves hot-swap running patterns."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 	composition._is_live = True
 
 	return composition
@@ -182,7 +182,7 @@ def test_unmirror_releases_a_drone_held_on_the_mirror (patch_midi: None, tmp_pat
 
 	"""A mirror taken away while it holds a drone releases it as the next cycle starts, where it used to ring on."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 
 	def part (p: typing.Any) -> None:
 		if p.cycle == 0:
@@ -200,7 +200,7 @@ def test_a_save_that_changes_a_phrase_part_applies_it_as_for_every_other_declara
 
 	"""phrase_part() saved with a two-bar cycle and a mirror: both are heard from its next cycle, as pattern(), layer() and chords() are (#2961)."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24, export_ppqn=480)
 	composition._is_live = True
 	composition.section_motifs("verse", subsequence.motif([1, 2, 3, 4, 5, 6, 7, 8]), part="lead")
 	composition.form([("verse", 16)], loop=True)
@@ -226,7 +226,7 @@ async def test_a_reloaded_source_s_phrase_part_takes_its_new_length_and_mirrors 
 
 	"""Through load_patterns(), the path watch() takes: the running phrase part is re-declared, not duplicated."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24, export_ppqn=480)
 	source = (
 		"composition.section_motifs('verse', subsequence.motif([1, 2, 3, 4]), part='lead')\n"
 		"composition.phrase_part(channel=4, part='lead', beats={beats}{mirrors})\n"

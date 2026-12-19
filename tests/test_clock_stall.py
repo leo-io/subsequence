@@ -47,7 +47,9 @@ async def _pulses_across_a_stall (seconds: float) -> int:
 		await asyncio.sleep(0)
 		await asyncio.sleep(0.03)
 
-		return sequencer.pulse_count - at_stall
+		# In twenty-fourths of a beat, the unit the bounds below are written in,
+		# whatever the resolution the clock runs at.
+		return int((sequencer.pulse_count - at_stall) * 24 // sequencer.pulses_per_beat)
 
 	finally:
 		await sequencer.stop()

@@ -27,7 +27,7 @@ def _composition () -> subsequence.Composition:
 
 	"""A composition whose sequencer is parked, ready to graduate patterns."""
 
-	return subsequence.Composition(bpm = 120, output_device = "Dummy MIDI")
+	return subsequence.Composition(bpm = 120, output_device = "Dummy MIDI", ppqn = 24)
 
 
 def _pending (composition: subsequence.Composition, source: str) -> typing.Any:

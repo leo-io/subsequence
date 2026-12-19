@@ -8,7 +8,7 @@ def test_legato_uniform_gap () -> None:
 	"""Test legato transform with uniform note spacing."""
 
 	# 4-beat pattern (96 pulses)
-	pat = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pat = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pat, cycle=0)
 
 	# Notes at beat 0 and 2 (pulses 0 and 48)
@@ -29,7 +29,7 @@ def test_legato_varying_gaps () -> None:
 	"""Test legato transform with irregular spacing."""
 
 	# 4-beat pattern (96 pulses)
-	pat = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pat = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pat, cycle=0)
 
 	# Notes at 0, 1.0 (24), 3.0 (72)
@@ -51,7 +51,7 @@ def test_legato_ratio () -> None:
 
 	"""Test legato with a ratio < 1.0."""
 
-	pat = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pat = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pat, cycle=0)
 
 	# Notes at 0 and 2.0 (48)
@@ -70,7 +70,7 @@ def test_legato_single_note () -> None:
 
 	"""Test legato with a single note (should fill pattern)."""
 
-	pat = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pat = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pat, cycle=0)
 
 	# Note at beat 1.0 (24)
@@ -86,7 +86,7 @@ def test_legato_empty () -> None:
 
 	"""Test legato on empty pattern (no-op)."""
 
-	pat = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pat = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pat, cycle=0)
 
 	builder.legato()
@@ -97,7 +97,7 @@ def test_legato_minimum_duration () -> None:
 
 	"""Ensure duration is at least 1 pulse."""
 
-	pat = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pat = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pat, cycle=0)
 
 	# Notes at 0 and 0 + epsilon (simulate tight spacing or tiny ratio)

@@ -47,6 +47,7 @@ import subsequence.declarations
 import subsequence.easing
 import subsequence.intervals
 import subsequence.sequence_utils
+import subsequence.timebase
 
 
 _DEFAULT_VELOCITY = subsequence.constants.velocity.DEFAULT_VELOCITY
@@ -304,6 +305,13 @@ def _is_a_named_scale (intervals: typing.Sequence[int]) -> bool:
 	)
 
 
+# The resolution the fold above compares at.  A motif belongs to no composition,
+# so it has no resolution of its own, and the fold only ever catches an onset
+# within float noise of the length, which is the same onset at any resolution.
+# The legacy rate keeps every existing motif folding exactly as before.
+_FOLD_PPQN = subsequence.timebase.LEGACY_PPQN
+
+
 def _folded_onset (beat: float, length: float) -> float:
 
 	"""*beat*, or 0 if it would place on the motif's length: that is the next downbeat (#3455).
@@ -317,7 +325,7 @@ def _folded_onset (beat: float, length: float) -> float:
 	moves.
 	"""
 
-	if length > 0 and subsequence.constants.pulses.beats_to_pulses(beat) >= subsequence.constants.pulses.beats_to_pulses(length):
+	if length > 0 and subsequence.constants.pulses.beats_to_pulses(beat, _FOLD_PPQN) >= subsequence.constants.pulses.beats_to_pulses(length, _FOLD_PPQN):
 		return 0.0
 
 	return beat

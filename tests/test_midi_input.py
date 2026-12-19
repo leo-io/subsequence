@@ -22,7 +22,8 @@ def test_sequencer_accepts_input_device (patch_midi: None) -> None:
 		output_device_name="Dummy MIDI",
 		initial_bpm=120,
 		input_device_name="Dummy MIDI",
-		clock_follow=True
+		clock_follow=True,
+		ppqn=24,
 	)
 
 	assert seq.input_device_name == "Dummy MIDI"
@@ -47,6 +48,7 @@ async def test_a_clock_input_that_will_not_open_is_refused (patch_midi: None, mo
 		initial_bpm = 120,
 		input_device_name = "Dummy MIDI",
 		clock_follow = True,
+		ppqn = 24,
 	)
 
 	try:
@@ -73,7 +75,7 @@ async def test_an_additional_clock_input_that_will_not_open_is_refused (patch_mi
 	monkeypatch.setattr(mido, "get_input_names", lambda: ["Keys", "Clock"])
 	monkeypatch.setattr(mido, "open_input", _clock_will_not_open)
 
-	composition = subsequence.Composition(output_device = "Dummy MIDI", bpm = 120)
+	composition = subsequence.Composition(output_device = "Dummy MIDI", bpm = 120, ppqn = 24)
 	composition.midi_input("Keys")
 	composition.midi_input("Clock", clock_follow = True)
 
@@ -90,7 +92,8 @@ def test_clock_follow_without_input_raises (patch_midi: None) -> None:
 		subsequence.sequencer.Sequencer(
 			output_device_name="Dummy MIDI",
 			initial_bpm=120,
-			clock_follow=True
+			clock_follow=True,
+			ppqn=24,
 		)
 
 
@@ -100,7 +103,8 @@ def test_sequencer_no_input_by_default (patch_midi: None) -> None:
 
 	seq = subsequence.sequencer.Sequencer(
 		output_device_name="Dummy MIDI",
-		initial_bpm=120
+		initial_bpm=120,
+		ppqn=24,
 	)
 
 	assert seq.input_device_name is None
@@ -116,7 +120,8 @@ async def test_sequencer_opens_input_port (patch_midi: None) -> None:
 	seq = subsequence.sequencer.Sequencer(
 		output_device_name="Dummy MIDI",
 		initial_bpm=120,
-		input_device_name="Dummy MIDI"
+		input_device_name="Dummy MIDI",
+		ppqn=24,
 	)
 
 	await seq.start()
@@ -164,7 +169,8 @@ async def test_clock_follow_advances_pulses (patch_midi: None) -> None:
 		output_device_name="Dummy MIDI",
 		initial_bpm=120,
 		input_device_name="Dummy MIDI",
-		clock_follow=True
+		clock_follow=True,
+		ppqn=24,
 	)
 
 	await seq.start()
@@ -192,7 +198,8 @@ async def test_clock_follow_waits_for_start (patch_midi: None) -> None:
 		output_device_name="Dummy MIDI",
 		initial_bpm=120,
 		input_device_name="Dummy MIDI",
-		clock_follow=True
+		clock_follow=True,
+		ppqn=24,
 	)
 
 	await seq.start()
@@ -227,7 +234,8 @@ async def test_transport_start_resets_position (patch_midi: None) -> None:
 		output_device_name="Dummy MIDI",
 		initial_bpm=120,
 		input_device_name="Dummy MIDI",
-		clock_follow=True
+		clock_follow=True,
+		ppqn=24,
 	)
 
 	await seq.start()
@@ -267,7 +275,8 @@ async def test_transport_stop_holds_the_position (patch_midi: None) -> None:
 		output_device_name="Dummy MIDI",
 		initial_bpm=120,
 		input_device_name="Dummy MIDI",
-		clock_follow=True
+		clock_follow=True,
+		ppqn=24,
 	)
 
 	await seq.start()
@@ -311,7 +320,8 @@ async def test_transport_continue_resumes (patch_midi: None) -> None:
 		output_device_name="Dummy MIDI",
 		initial_bpm=120,
 		input_device_name="Dummy MIDI",
-		clock_follow=True
+		clock_follow=True,
+		ppqn=24,
 	)
 
 	await seq.start()
@@ -352,7 +362,8 @@ def test_bpm_estimation (patch_midi: None) -> None:
 		output_device_name="Dummy MIDI",
 		initial_bpm=120,
 		input_device_name="Dummy MIDI",
-		clock_follow=True
+		clock_follow=True,
+		ppqn=24,
 	)
 
 	# Simulate 120 BPM: 24 ticks per beat, 0.5s per beat → ~0.02083s per tick.
@@ -379,7 +390,8 @@ async def test_set_bpm_noop_in_clock_follow (patch_midi: None) -> None:
 		output_device_name="Dummy MIDI",
 		initial_bpm=120,
 		input_device_name="Dummy MIDI",
-		clock_follow=True
+		clock_follow=True,
+		ppqn=24,
 	)
 
 	# Before start, set_bpm works (needed for initial setup).
@@ -404,7 +416,7 @@ def test_composition_midi_input_method (patch_midi: None) -> None:
 
 	"""midi_input() should store the input device name and clock_follow flag."""
 
-	comp = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	comp = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	comp.midi_input(device="Dummy MIDI", clock_follow=True)
 
@@ -416,7 +428,7 @@ def test_composition_midi_input_default_no_clock (patch_midi: None) -> None:
 
 	"""midi_input() without clock_follow should default to False."""
 
-	comp = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	comp = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	comp.midi_input(device="Dummy MIDI")
 
@@ -428,7 +440,7 @@ def test_live_info_includes_input_fields (patch_midi: None) -> None:
 
 	"""live_info() should include input_device and clock_follow."""
 
-	comp = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	comp = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	info = comp.live_info()
 
@@ -440,7 +452,7 @@ def test_live_info_with_midi_input (patch_midi: None) -> None:
 
 	"""live_info() should reflect midi_input() configuration."""
 
-	comp = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	comp = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 	comp.midi_input(device="Dummy MIDI", clock_follow=True)
 
 	info = comp.live_info()

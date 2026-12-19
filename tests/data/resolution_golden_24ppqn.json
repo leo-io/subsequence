@@ -1,0 +1,7450 @@
+{
+"bars": 6,
+"events": [
+[
+0.0,
+"MetaMessage('time_signature', numerator=4, denominator=4, clocks_per_click=24, notated_32nd_notes_per_beat=8, time=0)",
+-1
+],
+[
+0.0,
+"MetaMessage('set_tempo', tempo=508475, time=0)",
+-1
+],
+[
+0.0,
+"MetaMessage('set_tempo', tempo=508470, time=0)",
+-1
+],
+[
+0.0,
+"control_change channel=1 control=74 value=20 time=0",
+0
+],
+[
+0.0,
+"note_on channel=9 note=36 velocity=93 time=0",
+0
+],
+[
+0.0,
+"note_on channel=9 note=42 velocity=74 time=0",
+0
+],
+[
+0.0,
+"note_on channel=1 note=38 velocity=100 time=0",
+0
+],
+[
+0.0,
+"note_on channel=2 note=62 velocity=90 time=0",
+0
+],
+[
+0.0,
+"note_on channel=2 note=65 velocity=90 time=0",
+0
+],
+[
+0.0,
+"note_on channel=2 note=74 velocity=86 time=0",
+0
+],
+[
+1.0,
+"MetaMessage('set_tempo', tempo=508455, time=0)",
+-1
+],
+[
+1.0,
+"control_change channel=1 control=74 value=21 time=0",
+0
+],
+[
+1.0,
+"note_on channel=2 note=69 velocity=90 time=0",
+0
+],
+[
+2.0,
+"MetaMessage('set_tempo', tempo=508431, time=0)",
+-1
+],
+[
+2.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+2.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+2.0,
+"control_change channel=1 control=74 value=22 time=0",
+0
+],
+[
+3.0,
+"MetaMessage('set_tempo', tempo=508397, time=0)",
+-1
+],
+[
+3.0,
+"control_change channel=1 control=74 value=24 time=0",
+0
+],
+[
+4.0,
+"MetaMessage('set_tempo', tempo=508354, time=0)",
+-1
+],
+[
+4.0,
+"control_change channel=1 control=74 value=25 time=0",
+0
+],
+[
+5.0,
+"MetaMessage('set_tempo', tempo=508302, time=0)",
+-1
+],
+[
+5.0,
+"control_change channel=1 control=74 value=26 time=0",
+0
+],
+[
+6.0,
+"MetaMessage('set_tempo', tempo=508240, time=0)",
+-1
+],
+[
+6.0,
+"control_change channel=1 control=74 value=28 time=0",
+0
+],
+[
+7.0,
+"MetaMessage('set_tempo', tempo=508169, time=0)",
+-1
+],
+[
+7.0,
+"control_change channel=1 control=74 value=29 time=0",
+0
+],
+[
+8.0,
+"MetaMessage('set_tempo', tempo=508090, time=0)",
+-1
+],
+[
+8.0,
+"note_off channel=2 note=74 velocity=0 time=0",
+0
+],
+[
+8.0,
+"control_change channel=1 control=74 value=30 time=0",
+0
+],
+[
+8.0,
+"note_on channel=2 note=77 velocity=87 time=0",
+0
+],
+[
+9.0,
+"MetaMessage('set_tempo', tempo=508001, time=0)",
+-1
+],
+[
+9.0,
+"control_change channel=1 control=74 value=31 time=0",
+0
+],
+[
+10.0,
+"MetaMessage('set_tempo', tempo=507904, time=0)",
+-1
+],
+[
+10.0,
+"control_change channel=1 control=74 value=32 time=0",
+0
+],
+[
+11.0,
+"MetaMessage('set_tempo', tempo=507798, time=0)",
+-1
+],
+[
+11.0,
+"control_change channel=1 control=74 value=34 time=0",
+0
+],
+[
+12.0,
+"MetaMessage('set_tempo', tempo=507684, time=0)",
+-1
+],
+[
+12.0,
+"control_change channel=1 control=74 value=35 time=0",
+0
+],
+[
+13.0,
+"MetaMessage('set_tempo', tempo=507561, time=0)",
+-1
+],
+[
+13.0,
+"control_change channel=1 control=74 value=36 time=0",
+0
+],
+[
+14.0,
+"MetaMessage('set_tempo', tempo=507430, time=0)",
+-1
+],
+[
+14.0,
+"control_change channel=1 control=74 value=38 time=0",
+0
+],
+[
+15.0,
+"MetaMessage('set_tempo', tempo=507290, time=0)",
+-1
+],
+[
+15.0,
+"control_change channel=1 control=74 value=39 time=0",
+0
+],
+[
+16.0,
+"MetaMessage('set_tempo', tempo=507143, time=0)",
+-1
+],
+[
+16.0,
+"note_off channel=1 note=38 velocity=0 time=0",
+0
+],
+[
+16.0,
+"note_off channel=2 note=77 velocity=0 time=0",
+0
+],
+[
+16.0,
+"control_change channel=1 control=74 value=40 time=0",
+0
+],
+[
+16.0,
+"note_on channel=2 note=81 velocity=74 time=0",
+0
+],
+[
+17.0,
+"MetaMessage('set_tempo', tempo=506988, time=0)",
+-1
+],
+[
+17.0,
+"control_change channel=1 control=74 value=41 time=0",
+0
+],
+[
+18.0,
+"MetaMessage('set_tempo', tempo=506825, time=0)",
+-1
+],
+[
+18.0,
+"control_change channel=1 control=74 value=42 time=0",
+0
+],
+[
+18.0,
+"note_on channel=9 note=42 velocity=57 time=0",
+0
+],
+[
+19.0,
+"MetaMessage('set_tempo', tempo=506654, time=0)",
+-1
+],
+[
+19.0,
+"control_change channel=1 control=74 value=44 time=0",
+0
+],
+[
+19.0,
+"note_on channel=1 note=45 velocity=100 time=0",
+0
+],
+[
+20.0,
+"MetaMessage('set_tempo', tempo=506475, time=0)",
+-1
+],
+[
+20.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+20.0,
+"control_change channel=1 control=74 value=45 time=0",
+0
+],
+[
+21.0,
+"MetaMessage('set_tempo', tempo=506289, time=0)",
+-1
+],
+[
+21.0,
+"control_change channel=1 control=74 value=46 time=0",
+0
+],
+[
+22.0,
+"MetaMessage('set_tempo', tempo=506096, time=0)",
+-1
+],
+[
+22.0,
+"control_change channel=1 control=74 value=48 time=0",
+0
+],
+[
+23.0,
+"MetaMessage('set_tempo', tempo=505896, time=0)",
+-1
+],
+[
+23.0,
+"control_change channel=1 control=74 value=49 time=0",
+0
+],
+[
+24.0,
+"MetaMessage('set_tempo', tempo=505688, time=0)",
+-1
+],
+[
+24.0,
+"note_off channel=2 note=62 velocity=0 time=0",
+0
+],
+[
+24.0,
+"note_off channel=2 note=65 velocity=0 time=0",
+0
+],
+[
+24.0,
+"note_off channel=2 note=81 velocity=0 time=0",
+0
+],
+[
+24.0,
+"control_change channel=1 control=74 value=50 time=0",
+0
+],
+[
+24.0,
+"note_on channel=9 note=36 velocity=105 time=0",
+0
+],
+[
+24.0,
+"note_on channel=9 note=38 velocity=112 time=0",
+0
+],
+[
+24.0,
+"note_on channel=9 note=42 velocity=84 time=0",
+0
+],
+[
+24.0,
+"note_on channel=2 note=86 velocity=77 time=0",
+0
+],
+[
+25.0,
+"MetaMessage('set_tempo', tempo=505473, time=0)",
+-1
+],
+[
+25.0,
+"note_off channel=2 note=69 velocity=0 time=0",
+0
+],
+[
+25.0,
+"control_change channel=1 control=74 value=51 time=0",
+0
+],
+[
+26.0,
+"MetaMessage('set_tempo', tempo=505252, time=0)",
+-1
+],
+[
+26.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+26.0,
+"note_off channel=9 note=38 velocity=0 time=0",
+0
+],
+[
+26.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+26.0,
+"control_change channel=1 control=74 value=52 time=0",
+0
+],
+[
+27.0,
+"MetaMessage('set_tempo', tempo=505023, time=0)",
+-1
+],
+[
+27.0,
+"control_change channel=1 control=74 value=54 time=0",
+0
+],
+[
+28.0,
+"MetaMessage('set_tempo', tempo=504788, time=0)",
+-1
+],
+[
+28.0,
+"control_change channel=1 control=74 value=55 time=0",
+0
+],
+[
+29.0,
+"MetaMessage('set_tempo', tempo=504547, time=0)",
+-1
+],
+[
+29.0,
+"control_change channel=1 control=74 value=56 time=0",
+0
+],
+[
+30.0,
+"MetaMessage('set_tempo', tempo=504299, time=0)",
+-1
+],
+[
+30.0,
+"control_change channel=1 control=74 value=58 time=0",
+0
+],
+[
+31.0,
+"MetaMessage('set_tempo', tempo=504045, time=0)",
+-1
+],
+[
+31.0,
+"control_change channel=1 control=74 value=59 time=0",
+0
+],
+[
+31.0,
+"note_on channel=9 note=42 velocity=60 time=0",
+0
+],
+[
+32.0,
+"MetaMessage('set_tempo', tempo=503784, time=0)",
+-1
+],
+[
+32.0,
+"note_off channel=2 note=86 velocity=0 time=0",
+0
+],
+[
+32.0,
+"control_change channel=1 control=74 value=60 time=0",
+0
+],
+[
+32.0,
+"note_on channel=2 note=89 velocity=93 time=0",
+0
+],
+[
+33.0,
+"MetaMessage('set_tempo', tempo=503518, time=0)",
+-1
+],
+[
+33.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+33.0,
+"note_off channel=1 note=45 velocity=0 time=0",
+0
+],
+[
+33.0,
+"control_change channel=1 control=74 value=61 time=0",
+0
+],
+[
+34.0,
+"MetaMessage('set_tempo', tempo=503246, time=0)",
+-1
+],
+[
+34.0,
+"control_change channel=1 control=74 value=62 time=0",
+0
+],
+[
+35.0,
+"MetaMessage('set_tempo', tempo=502968, time=0)",
+-1
+],
+[
+35.0,
+"control_change channel=1 control=74 value=64 time=0",
+0
+],
+[
+36.0,
+"MetaMessage('set_tempo', tempo=502684, time=0)",
+-1
+],
+[
+36.0,
+"control_change channel=1 control=74 value=65 time=0",
+0
+],
+[
+36.0,
+"note_on channel=9 note=42 velocity=50 time=0",
+0
+],
+[
+36.0,
+"note_on channel=1 note=50 velocity=100 time=0",
+0
+],
+[
+37.0,
+"MetaMessage('set_tempo', tempo=502394, time=0)",
+-1
+],
+[
+37.0,
+"control_change channel=1 control=74 value=66 time=0",
+0
+],
+[
+38.0,
+"MetaMessage('set_tempo', tempo=502099, time=0)",
+-1
+],
+[
+38.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+38.0,
+"control_change channel=1 control=74 value=68 time=0",
+0
+],
+[
+39.0,
+"MetaMessage('set_tempo', tempo=501799, time=0)",
+-1
+],
+[
+39.0,
+"control_change channel=1 control=74 value=69 time=0",
+0
+],
+[
+40.0,
+"MetaMessage('set_tempo', tempo=501494, time=0)",
+-1
+],
+[
+40.0,
+"note_off channel=2 note=89 velocity=0 time=0",
+0
+],
+[
+40.0,
+"control_change channel=1 control=74 value=70 time=0",
+0
+],
+[
+40.0,
+"note_on channel=2 note=74 velocity=86 time=0",
+0
+],
+[
+41.0,
+"MetaMessage('set_tempo', tempo=501183, time=0)",
+-1
+],
+[
+41.0,
+"control_change channel=1 control=74 value=71 time=0",
+0
+],
+[
+42.0,
+"MetaMessage('set_tempo', tempo=500868, time=0)",
+-1
+],
+[
+42.0,
+"control_change channel=1 control=74 value=72 time=0",
+0
+],
+[
+43.0,
+"MetaMessage('set_tempo', tempo=500548, time=0)",
+-1
+],
+[
+43.0,
+"control_change channel=1 control=74 value=74 time=0",
+0
+],
+[
+43.0,
+"note_on channel=9 note=42 velocity=75 time=0",
+0
+],
+[
+44.0,
+"MetaMessage('set_tempo', tempo=500222, time=0)",
+-1
+],
+[
+44.0,
+"control_change channel=1 control=74 value=75 time=0",
+0
+],
+[
+45.0,
+"MetaMessage('set_tempo', tempo=499893, time=0)",
+-1
+],
+[
+45.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+45.0,
+"control_change channel=1 control=74 value=76 time=0",
+0
+],
+[
+46.0,
+"MetaMessage('set_tempo', tempo=499559, time=0)",
+-1
+],
+[
+46.0,
+"control_change channel=1 control=74 value=78 time=0",
+0
+],
+[
+47.0,
+"MetaMessage('set_tempo', tempo=499220, time=0)",
+-1
+],
+[
+47.0,
+"control_change channel=1 control=74 value=79 time=0",
+0
+],
+[
+48.0,
+"MetaMessage('set_tempo', tempo=498877, time=0)",
+-1
+],
+[
+48.0,
+"note_off channel=2 note=74 velocity=0 time=0",
+0
+],
+[
+48.0,
+"control_change channel=1 control=74 value=80 time=0",
+0
+],
+[
+48.0,
+"pitchwheel channel=2 pitch=0 time=0",
+0
+],
+[
+48.0,
+"note_on channel=9 note=36 velocity=103 time=0",
+0
+],
+[
+48.0,
+"note_on channel=2 note=77 velocity=82 time=0",
+0
+],
+[
+49.0,
+"MetaMessage('set_tempo', tempo=498530, time=0)",
+-1
+],
+[
+49.0,
+"control_change channel=1 control=74 value=81 time=0",
+0
+],
+[
+49.0,
+"pitchwheel channel=2 pitch=68 time=0",
+0
+],
+[
+50.0,
+"MetaMessage('set_tempo', tempo=498179, time=0)",
+-1
+],
+[
+50.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+50.0,
+"control_change channel=1 control=74 value=82 time=0",
+0
+],
+[
+50.0,
+"pitchwheel channel=2 pitch=137 time=0",
+0
+],
+[
+51.0,
+"MetaMessage('set_tempo', tempo=497824, time=0)",
+-1
+],
+[
+51.0,
+"note_off channel=1 note=50 velocity=0 time=0",
+0
+],
+[
+51.0,
+"control_change channel=1 control=74 value=84 time=0",
+0
+],
+[
+51.0,
+"pitchwheel channel=2 pitch=205 time=0",
+0
+],
+[
+52.0,
+"MetaMessage('set_tempo', tempo=497465, time=0)",
+-1
+],
+[
+52.0,
+"control_change channel=1 control=74 value=85 time=0",
+0
+],
+[
+52.0,
+"pitchwheel channel=2 pitch=273 time=0",
+0
+],
+[
+53.0,
+"MetaMessage('set_tempo', tempo=497103, time=0)",
+-1
+],
+[
+53.0,
+"control_change channel=1 control=74 value=86 time=0",
+0
+],
+[
+53.0,
+"pitchwheel channel=2 pitch=341 time=0",
+0
+],
+[
+54.0,
+"MetaMessage('set_tempo', tempo=496737, time=0)",
+-1
+],
+[
+54.0,
+"control_change channel=1 control=74 value=88 time=0",
+0
+],
+[
+54.0,
+"pitchwheel channel=2 pitch=410 time=0",
+0
+],
+[
+54.0,
+"note_on channel=1 note=38 velocity=100 time=0",
+0
+],
+[
+55.0,
+"MetaMessage('set_tempo', tempo=496367, time=0)",
+-1
+],
+[
+55.0,
+"control_change channel=1 control=74 value=89 time=0",
+0
+],
+[
+55.0,
+"pitchwheel channel=2 pitch=478 time=0",
+0
+],
+[
+55.0,
+"note_on channel=9 note=42 velocity=79 time=0",
+0
+],
+[
+56.0,
+"MetaMessage('set_tempo', tempo=495995, time=0)",
+-1
+],
+[
+56.0,
+"note_off channel=2 note=77 velocity=0 time=0",
+0
+],
+[
+56.0,
+"control_change channel=1 control=74 value=90 time=0",
+0
+],
+[
+56.0,
+"pitchwheel channel=2 pitch=546 time=0",
+0
+],
+[
+56.0,
+"note_on channel=2 note=81 velocity=90 time=0",
+0
+],
+[
+57.0,
+"MetaMessage('set_tempo', tempo=495619, time=0)",
+-1
+],
+[
+57.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+57.0,
+"control_change channel=1 control=74 value=91 time=0",
+0
+],
+[
+57.0,
+"pitchwheel channel=2 pitch=614 time=0",
+0
+],
+[
+58.0,
+"MetaMessage('set_tempo', tempo=495239, time=0)",
+-1
+],
+[
+58.0,
+"control_change channel=1 control=74 value=92 time=0",
+0
+],
+[
+58.0,
+"pitchwheel channel=2 pitch=683 time=0",
+0
+],
+[
+59.0,
+"MetaMessage('set_tempo', tempo=494857, time=0)",
+-1
+],
+[
+59.0,
+"control_change channel=1 control=74 value=94 time=0",
+0
+],
+[
+59.0,
+"pitchwheel channel=2 pitch=751 time=0",
+0
+],
+[
+60.0,
+"MetaMessage('set_tempo', tempo=494472, time=0)",
+-1
+],
+[
+60.0,
+"control_change channel=1 control=74 value=95 time=0",
+0
+],
+[
+60.0,
+"pitchwheel channel=2 pitch=819 time=0",
+0
+],
+[
+60.0,
+"note_on channel=9 note=42 velocity=76 time=0",
+0
+],
+[
+61.0,
+"MetaMessage('set_tempo', tempo=494084, time=0)",
+-1
+],
+[
+61.0,
+"control_change channel=1 control=74 value=96 time=0",
+0
+],
+[
+61.0,
+"pitchwheel channel=2 pitch=887 time=0",
+0
+],
+[
+62.0,
+"MetaMessage('set_tempo', tempo=493694, time=0)",
+-1
+],
+[
+62.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+62.0,
+"control_change channel=1 control=74 value=98 time=0",
+0
+],
+[
+62.0,
+"pitchwheel channel=2 pitch=956 time=0",
+0
+],
+[
+63.0,
+"MetaMessage('set_tempo', tempo=493301, time=0)",
+-1
+],
+[
+63.0,
+"control_change channel=1 control=74 value=99 time=0",
+0
+],
+[
+63.0,
+"pitchwheel channel=2 pitch=1024 time=0",
+0
+],
+[
+64.0,
+"MetaMessage('set_tempo', tempo=492905, time=0)",
+-1
+],
+[
+64.0,
+"note_off channel=2 note=81 velocity=0 time=0",
+0
+],
+[
+64.0,
+"control_change channel=1 control=74 value=100 time=0",
+0
+],
+[
+64.0,
+"pitchwheel channel=2 pitch=1092 time=0",
+0
+],
+[
+64.0,
+"note_on channel=2 note=86 velocity=84 time=0",
+0
+],
+[
+65.0,
+"MetaMessage('set_tempo', tempo=492507, time=0)",
+-1
+],
+[
+65.0,
+"control_change channel=1 control=74 value=101 time=0",
+0
+],
+[
+65.0,
+"pitchwheel channel=2 pitch=1161 time=0",
+0
+],
+[
+66.0,
+"MetaMessage('set_tempo', tempo=492107, time=0)",
+-1
+],
+[
+66.0,
+"control_change channel=1 control=74 value=102 time=0",
+0
+],
+[
+66.0,
+"pitchwheel channel=2 pitch=1229 time=0",
+0
+],
+[
+67.0,
+"MetaMessage('set_tempo', tempo=491705, time=0)",
+-1
+],
+[
+67.0,
+"control_change channel=1 control=74 value=104 time=0",
+0
+],
+[
+67.0,
+"pitchwheel channel=2 pitch=1297 time=0",
+0
+],
+[
+68.0,
+"MetaMessage('set_tempo', tempo=491301, time=0)",
+-1
+],
+[
+68.0,
+"control_change channel=1 control=74 value=105 time=0",
+0
+],
+[
+68.0,
+"pitchwheel channel=2 pitch=1365 time=0",
+0
+],
+[
+68.0,
+"note_on channel=9 note=36 velocity=98 time=0",
+0
+],
+[
+68.0,
+"note_on channel=9 note=42 velocity=89 time=0",
+0
+],
+[
+69.0,
+"MetaMessage('set_tempo', tempo=490895, time=0)",
+-1
+],
+[
+69.0,
+"note_off channel=1 note=38 velocity=0 time=0",
+0
+],
+[
+69.0,
+"control_change channel=1 control=74 value=106 time=0",
+0
+],
+[
+69.0,
+"pitchwheel channel=2 pitch=1434 time=0",
+0
+],
+[
+70.0,
+"MetaMessage('set_tempo', tempo=490487, time=0)",
+-1
+],
+[
+70.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+70.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+70.0,
+"control_change channel=1 control=74 value=108 time=0",
+0
+],
+[
+70.0,
+"pitchwheel channel=2 pitch=1502 time=0",
+0
+],
+[
+71.0,
+"MetaMessage('set_tempo', tempo=490077, time=0)",
+-1
+],
+[
+71.0,
+"control_change channel=1 control=74 value=109 time=0",
+0
+],
+[
+71.0,
+"pitchwheel channel=2 pitch=1570 time=0",
+0
+],
+[
+72.0,
+"MetaMessage('set_tempo', tempo=489666, time=0)",
+-1
+],
+[
+72.0,
+"note_off channel=2 note=86 velocity=0 time=0",
+0
+],
+[
+72.0,
+"control_change channel=1 control=74 value=110 time=0",
+0
+],
+[
+72.0,
+"pitchwheel channel=2 pitch=1638 time=0",
+0
+],
+[
+72.0,
+"control_change channel=1 control=74 value=20 time=0",
+0
+],
+[
+72.0,
+"note_on channel=9 note=36 velocity=106 time=0",
+0
+],
+[
+72.0,
+"note_on channel=9 note=38 velocity=85 time=0",
+0
+],
+[
+72.0,
+"note_on channel=9 note=42 velocity=53 time=0",
+0
+],
+[
+72.0,
+"note_on channel=2 note=89 velocity=95 time=0",
+0
+],
+[
+72.0,
+"note_on channel=1 note=38 velocity=100 time=0",
+0
+],
+[
+73.0,
+"MetaMessage('set_tempo', tempo=489253, time=0)",
+-1
+],
+[
+73.0,
+"pitchwheel channel=2 pitch=1707 time=0",
+0
+],
+[
+73.0,
+"control_change channel=1 control=74 value=21 time=0",
+0
+],
+[
+74.0,
+"MetaMessage('set_tempo', tempo=488839, time=0)",
+-1
+],
+[
+74.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+74.0,
+"note_off channel=9 note=38 velocity=0 time=0",
+0
+],
+[
+74.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+74.0,
+"pitchwheel channel=2 pitch=1775 time=0",
+0
+],
+[
+74.0,
+"control_change channel=1 control=74 value=22 time=0",
+0
+],
+[
+75.0,
+"MetaMessage('set_tempo', tempo=488424, time=0)",
+-1
+],
+[
+75.0,
+"pitchwheel channel=2 pitch=1843 time=0",
+0
+],
+[
+75.0,
+"control_change channel=1 control=74 value=24 time=0",
+0
+],
+[
+76.0,
+"MetaMessage('set_tempo', tempo=488007, time=0)",
+-1
+],
+[
+76.0,
+"pitchwheel channel=2 pitch=1911 time=0",
+0
+],
+[
+76.0,
+"control_change channel=1 control=74 value=25 time=0",
+0
+],
+[
+77.0,
+"MetaMessage('set_tempo', tempo=487590, time=0)",
+-1
+],
+[
+77.0,
+"pitchwheel channel=2 pitch=1980 time=0",
+0
+],
+[
+77.0,
+"control_change channel=1 control=74 value=26 time=0",
+0
+],
+[
+78.0,
+"MetaMessage('set_tempo', tempo=487171, time=0)",
+-1
+],
+[
+78.0,
+"pitchwheel channel=2 pitch=2048 time=0",
+0
+],
+[
+78.0,
+"control_change channel=1 control=74 value=28 time=0",
+0
+],
+[
+79.0,
+"MetaMessage('set_tempo', tempo=486751, time=0)",
+-1
+],
+[
+79.0,
+"pitchwheel channel=2 pitch=2116 time=0",
+0
+],
+[
+79.0,
+"control_change channel=1 control=74 value=29 time=0",
+0
+],
+[
+80.0,
+"MetaMessage('set_tempo', tempo=486331, time=0)",
+-1
+],
+[
+80.0,
+"note_off channel=2 note=89 velocity=0 time=0",
+0
+],
+[
+80.0,
+"pitchwheel channel=2 pitch=2185 time=0",
+0
+],
+[
+80.0,
+"control_change channel=1 control=74 value=30 time=0",
+0
+],
+[
+80.0,
+"note_on channel=2 note=74 velocity=92 time=0",
+0
+],
+[
+81.0,
+"MetaMessage('set_tempo', tempo=485910, time=0)",
+-1
+],
+[
+81.0,
+"pitchwheel channel=2 pitch=2253 time=0",
+0
+],
+[
+81.0,
+"control_change channel=1 control=74 value=31 time=0",
+0
+],
+[
+82.0,
+"MetaMessage('set_tempo', tempo=485489, time=0)",
+-1
+],
+[
+82.0,
+"pitchwheel channel=2 pitch=2321 time=0",
+0
+],
+[
+82.0,
+"control_change channel=1 control=74 value=32 time=0",
+0
+],
+[
+83.0,
+"MetaMessage('set_tempo', tempo=485067, time=0)",
+-1
+],
+[
+83.0,
+"pitchwheel channel=2 pitch=2389 time=0",
+0
+],
+[
+83.0,
+"control_change channel=1 control=74 value=34 time=0",
+0
+],
+[
+84.0,
+"MetaMessage('set_tempo', tempo=484644, time=0)",
+-1
+],
+[
+84.0,
+"pitchwheel channel=2 pitch=2458 time=0",
+0
+],
+[
+84.0,
+"control_change channel=1 control=74 value=35 time=0",
+0
+],
+[
+84.0,
+"note_on channel=9 note=42 velocity=73 time=0",
+0
+],
+[
+85.0,
+"MetaMessage('set_tempo', tempo=484222, time=0)",
+-1
+],
+[
+85.0,
+"control_change channel=1 control=74 value=36 time=0",
+0
+],
+[
+86.0,
+"MetaMessage('set_tempo', tempo=483799, time=0)",
+-1
+],
+[
+86.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+86.0,
+"control_change channel=1 control=74 value=38 time=0",
+0
+],
+[
+87.0,
+"MetaMessage('set_tempo', tempo=483376, time=0)",
+-1
+],
+[
+87.0,
+"control_change channel=1 control=74 value=39 time=0",
+0
+],
+[
+88.0,
+"MetaMessage('set_tempo', tempo=482953, time=0)",
+-1
+],
+[
+88.0,
+"note_off channel=2 note=74 velocity=0 time=0",
+0
+],
+[
+88.0,
+"note_off channel=1 note=38 velocity=0 time=0",
+0
+],
+[
+88.0,
+"control_change channel=1 control=74 value=40 time=0",
+0
+],
+[
+88.0,
+"note_on channel=2 note=77 velocity=77 time=0",
+0
+],
+[
+89.0,
+"MetaMessage('set_tempo', tempo=482530, time=0)",
+-1
+],
+[
+89.0,
+"control_change channel=1 control=74 value=41 time=0",
+0
+],
+[
+90.0,
+"MetaMessage('set_tempo', tempo=482107, time=0)",
+-1
+],
+[
+90.0,
+"control_change channel=1 control=74 value=42 time=0",
+0
+],
+[
+91.0,
+"MetaMessage('set_tempo', tempo=481685, time=0)",
+-1
+],
+[
+91.0,
+"control_change channel=1 control=74 value=44 time=0",
+0
+],
+[
+91.0,
+"note_on channel=9 note=42 velocity=89 time=0",
+0
+],
+[
+91.0,
+"note_on channel=9 note=42 velocity=81 time=0",
+0
+],
+[
+91.0,
+"note_on channel=1 note=45 velocity=100 time=0",
+0
+],
+[
+92.0,
+"MetaMessage('set_tempo', tempo=481263, time=0)",
+-1
+],
+[
+92.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+92.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+92.0,
+"control_change channel=1 control=74 value=45 time=0",
+0
+],
+[
+93.0,
+"MetaMessage('set_tempo', tempo=480841, time=0)",
+-1
+],
+[
+93.0,
+"control_change channel=1 control=74 value=46 time=0",
+0
+],
+[
+94.0,
+"MetaMessage('set_tempo', tempo=480420, time=0)",
+-1
+],
+[
+94.0,
+"control_change channel=1 control=74 value=48 time=0",
+0
+],
+[
+95.0,
+"MetaMessage('set_tempo', tempo=480000, time=0)",
+-1
+],
+[
+95.0,
+"control_change channel=1 control=74 value=49 time=0",
+0
+],
+[
+96.0,
+"MetaMessage('set_tempo', tempo=479580, time=0)",
+-1
+],
+[
+96.0,
+"note_off channel=2 note=77 velocity=0 time=0",
+0
+],
+[
+96.0,
+"control_change channel=1 control=74 value=50 time=0",
+0
+],
+[
+96.0,
+"note_on channel=9 note=36 velocity=95 time=0",
+0
+],
+[
+96.0,
+"note_on channel=9 note=42 velocity=65 time=0",
+0
+],
+[
+96.0,
+"note_on channel=2 note=55 velocity=90 time=0",
+0
+],
+[
+96.0,
+"note_on channel=2 note=58 velocity=90 time=0",
+0
+],
+[
+96.0,
+"note_on channel=2 note=67 velocity=72 time=0",
+0
+],
+[
+97.0,
+"MetaMessage('set_tempo', tempo=479162, time=0)",
+-1
+],
+[
+97.0,
+"control_change channel=1 control=74 value=51 time=0",
+0
+],
+[
+97.0,
+"note_on channel=2 note=62 velocity=90 time=0",
+0
+],
+[
+98.0,
+"MetaMessage('set_tempo', tempo=478744, time=0)",
+-1
+],
+[
+98.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+98.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+98.0,
+"control_change channel=1 control=74 value=52 time=0",
+0
+],
+[
+99.0,
+"MetaMessage('set_tempo', tempo=478327, time=0)",
+-1
+],
+[
+99.0,
+"control_change channel=1 control=74 value=54 time=0",
+0
+],
+[
+100.0,
+"MetaMessage('set_tempo', tempo=477911, time=0)",
+-1
+],
+[
+100.0,
+"control_change channel=1 control=74 value=55 time=0",
+0
+],
+[
+101.0,
+"MetaMessage('set_tempo', tempo=477496, time=0)",
+-1
+],
+[
+101.0,
+"control_change channel=1 control=74 value=56 time=0",
+0
+],
+[
+102.0,
+"MetaMessage('set_tempo', tempo=477083, time=0)",
+-1
+],
+[
+102.0,
+"control_change channel=1 control=74 value=58 time=0",
+0
+],
+[
+103.0,
+"MetaMessage('set_tempo', tempo=476671, time=0)",
+-1
+],
+[
+103.0,
+"control_change channel=1 control=74 value=59 time=0",
+0
+],
+[
+103.0,
+"note_on channel=9 note=42 velocity=71 time=0",
+0
+],
+[
+104.0,
+"MetaMessage('set_tempo', tempo=476260, time=0)",
+-1
+],
+[
+104.0,
+"note_off channel=2 note=67 velocity=0 time=0",
+0
+],
+[
+104.0,
+"control_change channel=1 control=74 value=60 time=0",
+0
+],
+[
+104.0,
+"note_on channel=2 note=70 velocity=81 time=0",
+0
+],
+[
+105.0,
+"MetaMessage('set_tempo', tempo=475851, time=0)",
+-1
+],
+[
+105.0,
+"note_off channel=1 note=45 velocity=0 time=0",
+0
+],
+[
+105.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+105.0,
+"control_change channel=1 control=74 value=61 time=0",
+0
+],
+[
+106.0,
+"MetaMessage('set_tempo', tempo=475444, time=0)",
+-1
+],
+[
+106.0,
+"control_change channel=1 control=74 value=62 time=0",
+0
+],
+[
+107.0,
+"MetaMessage('set_tempo', tempo=475038, time=0)",
+-1
+],
+[
+107.0,
+"control_change channel=1 control=74 value=64 time=0",
+0
+],
+[
+108.0,
+"MetaMessage('set_tempo', tempo=474634, time=0)",
+-1
+],
+[
+108.0,
+"control_change channel=1 control=74 value=65 time=0",
+0
+],
+[
+108.0,
+"note_on channel=1 note=50 velocity=100 time=0",
+0
+],
+[
+109.0,
+"MetaMessage('set_tempo', tempo=474232, time=0)",
+-1
+],
+[
+109.0,
+"control_change channel=1 control=74 value=66 time=0",
+0
+],
+[
+110.0,
+"MetaMessage('set_tempo', tempo=473832, time=0)",
+-1
+],
+[
+110.0,
+"control_change channel=1 control=74 value=68 time=0",
+0
+],
+[
+111.0,
+"MetaMessage('set_tempo', tempo=473433, time=0)",
+-1
+],
+[
+111.0,
+"control_change channel=1 control=74 value=69 time=0",
+0
+],
+[
+112.0,
+"MetaMessage('set_tempo', tempo=473037, time=0)",
+-1
+],
+[
+112.0,
+"note_off channel=2 note=70 velocity=0 time=0",
+0
+],
+[
+112.0,
+"control_change channel=1 control=74 value=70 time=0",
+0
+],
+[
+112.0,
+"note_on channel=2 note=74 velocity=92 time=0",
+0
+],
+[
+113.0,
+"MetaMessage('set_tempo', tempo=472643, time=0)",
+-1
+],
+[
+113.0,
+"control_change channel=1 control=74 value=71 time=0",
+0
+],
+[
+114.0,
+"MetaMessage('set_tempo', tempo=472251, time=0)",
+-1
+],
+[
+114.0,
+"control_change channel=1 control=74 value=72 time=0",
+0
+],
+[
+114.0,
+"note_on channel=9 note=42 velocity=84 time=0",
+0
+],
+[
+115.0,
+"MetaMessage('set_tempo', tempo=471862, time=0)",
+-1
+],
+[
+115.0,
+"control_change channel=1 control=74 value=74 time=0",
+0
+],
+[
+116.0,
+"MetaMessage('set_tempo', tempo=471475, time=0)",
+-1
+],
+[
+116.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+116.0,
+"control_change channel=1 control=74 value=75 time=0",
+0
+],
+[
+117.0,
+"MetaMessage('set_tempo', tempo=471090, time=0)",
+-1
+],
+[
+117.0,
+"control_change channel=1 control=74 value=76 time=0",
+0
+],
+[
+118.0,
+"MetaMessage('set_tempo', tempo=470708, time=0)",
+-1
+],
+[
+118.0,
+"control_change channel=1 control=74 value=78 time=0",
+0
+],
+[
+119.0,
+"MetaMessage('set_tempo', tempo=470329, time=0)",
+-1
+],
+[
+119.0,
+"control_change channel=1 control=74 value=79 time=0",
+0
+],
+[
+120.0,
+"MetaMessage('set_tempo', tempo=469952, time=0)",
+-1
+],
+[
+120.0,
+"note_off channel=2 note=55 velocity=0 time=0",
+0
+],
+[
+120.0,
+"note_off channel=2 note=58 velocity=0 time=0",
+0
+],
+[
+120.0,
+"note_off channel=2 note=74 velocity=0 time=0",
+0
+],
+[
+120.0,
+"control_change channel=1 control=74 value=80 time=0",
+0
+],
+[
+120.0,
+"note_on channel=2 note=79 velocity=76 time=0",
+0
+],
+[
+121.0,
+"MetaMessage('set_tempo', tempo=469578, time=0)",
+-1
+],
+[
+121.0,
+"note_off channel=2 note=62 velocity=0 time=0",
+0
+],
+[
+121.0,
+"control_change channel=1 control=74 value=81 time=0",
+0
+],
+[
+121.0,
+"note_on channel=9 note=36 velocity=100 time=0",
+0
+],
+[
+121.0,
+"note_on channel=9 note=38 velocity=89 time=0",
+0
+],
+[
+122.0,
+"MetaMessage('set_tempo', tempo=469207, time=0)",
+-1
+],
+[
+122.0,
+"control_change channel=1 control=74 value=82 time=0",
+0
+],
+[
+123.0,
+"MetaMessage('set_tempo', tempo=468839, time=0)",
+-1
+],
+[
+123.0,
+"note_off channel=1 note=50 velocity=0 time=0",
+0
+],
+[
+123.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+123.0,
+"note_off channel=9 note=38 velocity=0 time=0",
+0
+],
+[
+123.0,
+"control_change channel=1 control=74 value=84 time=0",
+0
+],
+[
+124.0,
+"MetaMessage('set_tempo', tempo=468474, time=0)",
+-1
+],
+[
+124.0,
+"control_change channel=1 control=74 value=85 time=0",
+0
+],
+[
+125.0,
+"MetaMessage('set_tempo', tempo=468112, time=0)",
+-1
+],
+[
+125.0,
+"control_change channel=1 control=74 value=86 time=0",
+0
+],
+[
+126.0,
+"MetaMessage('set_tempo', tempo=467753, time=0)",
+-1
+],
+[
+126.0,
+"control_change channel=1 control=74 value=88 time=0",
+0
+],
+[
+126.0,
+"note_on channel=1 note=38 velocity=100 time=0",
+0
+],
+[
+127.0,
+"MetaMessage('set_tempo', tempo=467398, time=0)",
+-1
+],
+[
+127.0,
+"control_change channel=1 control=74 value=89 time=0",
+0
+],
+[
+127.0,
+"note_on channel=9 note=42 velocity=52 time=0",
+0
+],
+[
+128.0,
+"MetaMessage('set_tempo', tempo=467045, time=0)",
+-1
+],
+[
+128.0,
+"note_off channel=2 note=79 velocity=0 time=0",
+0
+],
+[
+128.0,
+"control_change channel=1 control=74 value=90 time=0",
+0
+],
+[
+128.0,
+"note_on channel=2 note=82 velocity=89 time=0",
+0
+],
+[
+129.0,
+"MetaMessage('set_tempo', tempo=466696, time=0)",
+-1
+],
+[
+129.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+129.0,
+"control_change channel=1 control=74 value=91 time=0",
+0
+],
+[
+130.0,
+"MetaMessage('set_tempo', tempo=466351, time=0)",
+-1
+],
+[
+130.0,
+"control_change channel=1 control=74 value=92 time=0",
+0
+],
+[
+131.0,
+"MetaMessage('set_tempo', tempo=466009, time=0)",
+-1
+],
+[
+131.0,
+"control_change channel=1 control=74 value=94 time=0",
+0
+],
+[
+132.0,
+"MetaMessage('set_tempo', tempo=465670, time=0)",
+-1
+],
+[
+132.0,
+"control_change channel=1 control=74 value=95 time=0",
+0
+],
+[
+132.0,
+"note_on channel=9 note=42 velocity=64 time=0",
+0
+],
+[
+133.0,
+"MetaMessage('set_tempo', tempo=465336, time=0)",
+-1
+],
+[
+133.0,
+"control_change channel=1 control=74 value=96 time=0",
+0
+],
+[
+134.0,
+"MetaMessage('set_tempo', tempo=465005, time=0)",
+-1
+],
+[
+134.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+134.0,
+"control_change channel=1 control=74 value=98 time=0",
+0
+],
+[
+135.0,
+"MetaMessage('set_tempo', tempo=464677, time=0)",
+-1
+],
+[
+135.0,
+"control_change channel=1 control=74 value=99 time=0",
+0
+],
+[
+136.0,
+"MetaMessage('set_tempo', tempo=464354, time=0)",
+-1
+],
+[
+136.0,
+"note_off channel=2 note=82 velocity=0 time=0",
+0
+],
+[
+136.0,
+"control_change channel=1 control=74 value=100 time=0",
+0
+],
+[
+136.0,
+"note_on channel=2 note=67 velocity=77 time=0",
+0
+],
+[
+137.0,
+"MetaMessage('set_tempo', tempo=464035, time=0)",
+-1
+],
+[
+137.0,
+"control_change channel=1 control=74 value=101 time=0",
+0
+],
+[
+138.0,
+"MetaMessage('set_tempo', tempo=463719, time=0)",
+-1
+],
+[
+138.0,
+"control_change channel=1 control=74 value=102 time=0",
+0
+],
+[
+139.0,
+"MetaMessage('set_tempo', tempo=463408, time=0)",
+-1
+],
+[
+139.0,
+"control_change channel=1 control=74 value=104 time=0",
+0
+],
+[
+139.0,
+"note_on channel=9 note=42 velocity=71 time=0",
+0
+],
+[
+140.0,
+"MetaMessage('set_tempo', tempo=463101, time=0)",
+-1
+],
+[
+140.0,
+"control_change channel=1 control=74 value=105 time=0",
+0
+],
+[
+141.0,
+"MetaMessage('set_tempo', tempo=462798, time=0)",
+-1
+],
+[
+141.0,
+"note_off channel=1 note=38 velocity=0 time=0",
+0
+],
+[
+141.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+141.0,
+"control_change channel=1 control=74 value=106 time=0",
+0
+],
+[
+142.0,
+"MetaMessage('set_tempo', tempo=462499, time=0)",
+-1
+],
+[
+142.0,
+"control_change channel=1 control=74 value=108 time=0",
+0
+],
+[
+143.0,
+"MetaMessage('set_tempo', tempo=462205, time=0)",
+-1
+],
+[
+143.0,
+"control_change channel=1 control=74 value=109 time=0",
+0
+],
+[
+143.0,
+"note_on channel=9 note=36 velocity=100 time=0",
+0
+],
+[
+143.0,
+"note_on channel=9 note=42 velocity=72 time=0",
+0
+],
+[
+144.0,
+"MetaMessage('set_tempo', tempo=461915, time=0)",
+-1
+],
+[
+144.0,
+"note_off channel=2 note=67 velocity=0 time=0",
+0
+],
+[
+144.0,
+"control_change channel=1 control=74 value=110 time=0",
+0
+],
+[
+144.0,
+"pitchwheel channel=2 pitch=0 time=0",
+0
+],
+[
+144.0,
+"control_change channel=1 control=74 value=20 time=0",
+0
+],
+[
+144.0,
+"note_on channel=2 note=70 velocity=73 time=0",
+0
+],
+[
+144.0,
+"note_on channel=1 note=43 velocity=100 time=0",
+0
+],
+[
+145.0,
+"MetaMessage('set_tempo', tempo=461630, time=0)",
+-1
+],
+[
+145.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+145.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+145.0,
+"pitchwheel channel=2 pitch=68 time=0",
+0
+],
+[
+145.0,
+"control_change channel=1 control=74 value=21 time=0",
+0
+],
+[
+146.0,
+"MetaMessage('set_tempo', tempo=461349, time=0)",
+-1
+],
+[
+146.0,
+"pitchwheel channel=2 pitch=137 time=0",
+0
+],
+[
+146.0,
+"control_change channel=1 control=74 value=22 time=0",
+0
+],
+[
+147.0,
+"MetaMessage('set_tempo', tempo=461073, time=0)",
+-1
+],
+[
+147.0,
+"pitchwheel channel=2 pitch=205 time=0",
+0
+],
+[
+147.0,
+"control_change channel=1 control=74 value=24 time=0",
+0
+],
+[
+148.0,
+"MetaMessage('set_tempo', tempo=460801, time=0)",
+-1
+],
+[
+148.0,
+"pitchwheel channel=2 pitch=273 time=0",
+0
+],
+[
+148.0,
+"control_change channel=1 control=74 value=25 time=0",
+0
+],
+[
+149.0,
+"MetaMessage('set_tempo', tempo=460535, time=0)",
+-1
+],
+[
+149.0,
+"pitchwheel channel=2 pitch=341 time=0",
+0
+],
+[
+149.0,
+"control_change channel=1 control=74 value=26 time=0",
+0
+],
+[
+150.0,
+"MetaMessage('set_tempo', tempo=460273, time=0)",
+-1
+],
+[
+150.0,
+"pitchwheel channel=2 pitch=410 time=0",
+0
+],
+[
+150.0,
+"control_change channel=1 control=74 value=28 time=0",
+0
+],
+[
+151.0,
+"MetaMessage('set_tempo', tempo=460016, time=0)",
+-1
+],
+[
+151.0,
+"pitchwheel channel=2 pitch=478 time=0",
+0
+],
+[
+151.0,
+"control_change channel=1 control=74 value=29 time=0",
+0
+],
+[
+151.0,
+"note_on channel=9 note=42 velocity=49 time=0",
+0
+],
+[
+152.0,
+"MetaMessage('set_tempo', tempo=459764, time=0)",
+-1
+],
+[
+152.0,
+"note_off channel=2 note=70 velocity=0 time=0",
+0
+],
+[
+152.0,
+"pitchwheel channel=2 pitch=546 time=0",
+0
+],
+[
+152.0,
+"control_change channel=1 control=74 value=30 time=0",
+0
+],
+[
+152.0,
+"note_on channel=2 note=74 velocity=75 time=0",
+0
+],
+[
+153.0,
+"MetaMessage('set_tempo', tempo=459517, time=0)",
+-1
+],
+[
+153.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+153.0,
+"pitchwheel channel=2 pitch=614 time=0",
+0
+],
+[
+153.0,
+"control_change channel=1 control=74 value=31 time=0",
+0
+],
+[
+154.0,
+"MetaMessage('set_tempo', tempo=459275, time=0)",
+-1
+],
+[
+154.0,
+"pitchwheel channel=2 pitch=683 time=0",
+0
+],
+[
+154.0,
+"control_change channel=1 control=74 value=32 time=0",
+0
+],
+[
+155.0,
+"MetaMessage('set_tempo', tempo=459038, time=0)",
+-1
+],
+[
+155.0,
+"pitchwheel channel=2 pitch=751 time=0",
+0
+],
+[
+155.0,
+"control_change channel=1 control=74 value=34 time=0",
+0
+],
+[
+156.0,
+"MetaMessage('set_tempo', tempo=458807, time=0)",
+-1
+],
+[
+156.0,
+"pitchwheel channel=2 pitch=819 time=0",
+0
+],
+[
+156.0,
+"control_change channel=1 control=74 value=35 time=0",
+0
+],
+[
+157.0,
+"MetaMessage('set_tempo', tempo=458581, time=0)",
+-1
+],
+[
+157.0,
+"pitchwheel channel=2 pitch=887 time=0",
+0
+],
+[
+157.0,
+"control_change channel=1 control=74 value=36 time=0",
+0
+],
+[
+158.0,
+"MetaMessage('set_tempo', tempo=458360, time=0)",
+-1
+],
+[
+158.0,
+"pitchwheel channel=2 pitch=956 time=0",
+0
+],
+[
+158.0,
+"control_change channel=1 control=74 value=38 time=0",
+0
+],
+[
+159.0,
+"MetaMessage('set_tempo', tempo=458145, time=0)",
+-1
+],
+[
+159.0,
+"pitchwheel channel=2 pitch=1024 time=0",
+0
+],
+[
+159.0,
+"control_change channel=1 control=74 value=39 time=0",
+0
+],
+[
+160.0,
+"MetaMessage('set_tempo', tempo=457935, time=0)",
+-1
+],
+[
+160.0,
+"note_off channel=2 note=74 velocity=0 time=0",
+0
+],
+[
+160.0,
+"note_off channel=1 note=43 velocity=0 time=0",
+0
+],
+[
+160.0,
+"pitchwheel channel=2 pitch=1092 time=0",
+0
+],
+[
+160.0,
+"control_change channel=1 control=74 value=40 time=0",
+0
+],
+[
+160.0,
+"note_on channel=2 note=79 velocity=91 time=0",
+0
+],
+[
+161.0,
+"MetaMessage('set_tempo', tempo=457731, time=0)",
+-1
+],
+[
+161.0,
+"pitchwheel channel=2 pitch=1161 time=0",
+0
+],
+[
+161.0,
+"control_change channel=1 control=74 value=41 time=0",
+0
+],
+[
+162.0,
+"MetaMessage('set_tempo', tempo=457532, time=0)",
+-1
+],
+[
+162.0,
+"pitchwheel channel=2 pitch=1229 time=0",
+0
+],
+[
+162.0,
+"control_change channel=1 control=74 value=42 time=0",
+0
+],
+[
+163.0,
+"MetaMessage('set_tempo', tempo=457339, time=0)",
+-1
+],
+[
+163.0,
+"pitchwheel channel=2 pitch=1297 time=0",
+0
+],
+[
+163.0,
+"control_change channel=1 control=74 value=44 time=0",
+0
+],
+[
+163.0,
+"note_on channel=9 note=36 velocity=109 time=0",
+0
+],
+[
+163.0,
+"note_on channel=9 note=42 velocity=67 time=0",
+0
+],
+[
+163.0,
+"note_on channel=1 note=50 velocity=100 time=0",
+0
+],
+[
+164.0,
+"MetaMessage('set_tempo', tempo=457152, time=0)",
+-1
+],
+[
+164.0,
+"pitchwheel channel=2 pitch=1365 time=0",
+0
+],
+[
+164.0,
+"control_change channel=1 control=74 value=45 time=0",
+0
+],
+[
+165.0,
+"MetaMessage('set_tempo', tempo=456971, time=0)",
+-1
+],
+[
+165.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+165.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+165.0,
+"pitchwheel channel=2 pitch=1434 time=0",
+0
+],
+[
+165.0,
+"control_change channel=1 control=74 value=46 time=0",
+0
+],
+[
+166.0,
+"MetaMessage('set_tempo', tempo=456796, time=0)",
+-1
+],
+[
+166.0,
+"pitchwheel channel=2 pitch=1502 time=0",
+0
+],
+[
+166.0,
+"control_change channel=1 control=74 value=48 time=0",
+0
+],
+[
+167.0,
+"MetaMessage('set_tempo', tempo=456626, time=0)",
+-1
+],
+[
+167.0,
+"pitchwheel channel=2 pitch=1570 time=0",
+0
+],
+[
+167.0,
+"control_change channel=1 control=74 value=49 time=0",
+0
+],
+[
+168.0,
+"MetaMessage('set_tempo', tempo=456463, time=0)",
+-1
+],
+[
+168.0,
+"note_off channel=2 note=79 velocity=0 time=0",
+0
+],
+[
+168.0,
+"pitchwheel channel=2 pitch=1638 time=0",
+0
+],
+[
+168.0,
+"control_change channel=1 control=74 value=50 time=0",
+0
+],
+[
+168.0,
+"note_on channel=9 note=36 velocity=91 time=0",
+0
+],
+[
+168.0,
+"note_on channel=9 note=38 velocity=87 time=0",
+0
+],
+[
+168.0,
+"note_on channel=9 note=42 velocity=65 time=0",
+0
+],
+[
+168.0,
+"note_on channel=2 note=82 velocity=82 time=0",
+0
+],
+[
+169.0,
+"MetaMessage('set_tempo', tempo=456306, time=0)",
+-1
+],
+[
+169.0,
+"pitchwheel channel=2 pitch=1707 time=0",
+0
+],
+[
+169.0,
+"control_change channel=1 control=74 value=51 time=0",
+0
+],
+[
+170.0,
+"MetaMessage('set_tempo', tempo=456155, time=0)",
+-1
+],
+[
+170.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+170.0,
+"note_off channel=9 note=38 velocity=0 time=0",
+0
+],
+[
+170.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+170.0,
+"pitchwheel channel=2 pitch=1775 time=0",
+0
+],
+[
+170.0,
+"control_change channel=1 control=74 value=52 time=0",
+0
+],
+[
+171.0,
+"MetaMessage('set_tempo', tempo=456010, time=0)",
+-1
+],
+[
+171.0,
+"pitchwheel channel=2 pitch=1843 time=0",
+0
+],
+[
+171.0,
+"control_change channel=1 control=74 value=54 time=0",
+0
+],
+[
+172.0,
+"MetaMessage('set_tempo', tempo=455872, time=0)",
+-1
+],
+[
+172.0,
+"pitchwheel channel=2 pitch=1911 time=0",
+0
+],
+[
+172.0,
+"control_change channel=1 control=74 value=55 time=0",
+0
+],
+[
+173.0,
+"MetaMessage('set_tempo', tempo=455740, time=0)",
+-1
+],
+[
+173.0,
+"pitchwheel channel=2 pitch=1980 time=0",
+0
+],
+[
+173.0,
+"control_change channel=1 control=74 value=56 time=0",
+0
+],
+[
+174.0,
+"MetaMessage('set_tempo', tempo=455615, time=0)",
+-1
+],
+[
+174.0,
+"pitchwheel channel=2 pitch=2048 time=0",
+0
+],
+[
+174.0,
+"control_change channel=1 control=74 value=58 time=0",
+0
+],
+[
+174.0,
+"note_on channel=9 note=42 velocity=88 time=0",
+0
+],
+[
+175.0,
+"MetaMessage('set_tempo', tempo=455496, time=0)",
+-1
+],
+[
+175.0,
+"pitchwheel channel=2 pitch=2116 time=0",
+0
+],
+[
+175.0,
+"control_change channel=1 control=74 value=59 time=0",
+0
+],
+[
+176.0,
+"MetaMessage('set_tempo', tempo=455384, time=0)",
+-1
+],
+[
+176.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+176.0,
+"note_off channel=2 note=82 velocity=0 time=0",
+0
+],
+[
+176.0,
+"pitchwheel channel=2 pitch=2185 time=0",
+0
+],
+[
+176.0,
+"control_change channel=1 control=74 value=60 time=0",
+0
+],
+[
+176.0,
+"note_on channel=2 note=67 velocity=81 time=0",
+0
+],
+[
+177.0,
+"MetaMessage('set_tempo', tempo=455278, time=0)",
+-1
+],
+[
+177.0,
+"note_off channel=1 note=50 velocity=0 time=0",
+0
+],
+[
+177.0,
+"pitchwheel channel=2 pitch=2253 time=0",
+0
+],
+[
+177.0,
+"control_change channel=1 control=74 value=61 time=0",
+0
+],
+[
+178.0,
+"MetaMessage('set_tempo', tempo=455179, time=0)",
+-1
+],
+[
+178.0,
+"pitchwheel channel=2 pitch=2321 time=0",
+0
+],
+[
+178.0,
+"control_change channel=1 control=74 value=62 time=0",
+0
+],
+[
+179.0,
+"MetaMessage('set_tempo', tempo=455088, time=0)",
+-1
+],
+[
+179.0,
+"pitchwheel channel=2 pitch=2389 time=0",
+0
+],
+[
+179.0,
+"control_change channel=1 control=74 value=64 time=0",
+0
+],
+[
+180.0,
+"MetaMessage('set_tempo', tempo=455002, time=0)",
+-1
+],
+[
+180.0,
+"pitchwheel channel=2 pitch=2458 time=0",
+0
+],
+[
+180.0,
+"control_change channel=1 control=74 value=65 time=0",
+0
+],
+[
+180.0,
+"note_on channel=9 note=42 velocity=84 time=0",
+0
+],
+[
+180.0,
+"note_on channel=1 note=55 velocity=100 time=0",
+0
+],
+[
+181.0,
+"MetaMessage('set_tempo', tempo=454924, time=0)",
+-1
+],
+[
+181.0,
+"control_change channel=1 control=74 value=66 time=0",
+0
+],
+[
+182.0,
+"MetaMessage('set_tempo', tempo=454854, time=0)",
+-1
+],
+[
+182.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+182.0,
+"control_change channel=1 control=74 value=68 time=0",
+0
+],
+[
+183.0,
+"MetaMessage('set_tempo', tempo=454790, time=0)",
+-1
+],
+[
+183.0,
+"control_change channel=1 control=74 value=69 time=0",
+0
+],
+[
+184.0,
+"MetaMessage('set_tempo', tempo=454733, time=0)",
+-1
+],
+[
+184.0,
+"note_off channel=2 note=67 velocity=0 time=0",
+0
+],
+[
+184.0,
+"control_change channel=1 control=74 value=70 time=0",
+0
+],
+[
+184.0,
+"note_on channel=2 note=70 velocity=79 time=0",
+0
+],
+[
+185.0,
+"MetaMessage('set_tempo', tempo=454684, time=0)",
+-1
+],
+[
+185.0,
+"control_change channel=1 control=74 value=71 time=0",
+0
+],
+[
+186.0,
+"MetaMessage('set_tempo', tempo=454642, time=0)",
+-1
+],
+[
+186.0,
+"control_change channel=1 control=74 value=72 time=0",
+0
+],
+[
+187.0,
+"MetaMessage('set_tempo', tempo=454607, time=0)",
+-1
+],
+[
+187.0,
+"control_change channel=1 control=74 value=74 time=0",
+0
+],
+[
+188.0,
+"MetaMessage('set_tempo', tempo=454580, time=0)",
+-1
+],
+[
+188.0,
+"control_change channel=1 control=74 value=75 time=0",
+0
+],
+[
+189.0,
+"MetaMessage('set_tempo', tempo=454561, time=0)",
+-1
+],
+[
+189.0,
+"control_change channel=1 control=74 value=76 time=0",
+0
+],
+[
+190.0,
+"MetaMessage('set_tempo', tempo=454549, time=0)",
+-1
+],
+[
+190.0,
+"control_change channel=1 control=74 value=78 time=0",
+0
+],
+[
+191.0,
+"MetaMessage('set_tempo', tempo=454545, time=0)",
+-1
+],
+[
+191.0,
+"control_change channel=1 control=74 value=79 time=0",
+0
+],
+[
+192.0,
+"note_off channel=2 note=70 velocity=0 time=0",
+0
+],
+[
+192.0,
+"control_change channel=1 control=74 value=80 time=0",
+0
+],
+[
+192.0,
+"note_on channel=9 note=36 velocity=96 time=0",
+0
+],
+[
+192.0,
+"note_on channel=9 note=42 velocity=51 time=0",
+0
+],
+[
+192.0,
+"note_on channel=2 note=64 velocity=90 time=0",
+0
+],
+[
+192.0,
+"note_on channel=2 note=67 velocity=90 time=0",
+0
+],
+[
+192.0,
+"note_on channel=2 note=76 velocity=88 time=0",
+0
+],
+[
+193.0,
+"control_change channel=1 control=74 value=81 time=0",
+0
+],
+[
+193.0,
+"note_on channel=2 note=70 velocity=90 time=0",
+0
+],
+[
+194.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+194.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+194.0,
+"control_change channel=1 control=74 value=82 time=0",
+0
+],
+[
+195.0,
+"note_off channel=1 note=55 velocity=0 time=0",
+0
+],
+[
+195.0,
+"control_change channel=1 control=74 value=84 time=0",
+0
+],
+[
+196.0,
+"control_change channel=1 control=74 value=85 time=0",
+0
+],
+[
+197.0,
+"control_change channel=1 control=74 value=86 time=0",
+0
+],
+[
+198.0,
+"control_change channel=1 control=74 value=88 time=0",
+0
+],
+[
+198.0,
+"note_on channel=1 note=43 velocity=100 time=0",
+0
+],
+[
+199.0,
+"control_change channel=1 control=74 value=89 time=0",
+0
+],
+[
+199.0,
+"note_on channel=9 note=42 velocity=89 time=0",
+0
+],
+[
+200.0,
+"note_off channel=2 note=76 velocity=0 time=0",
+0
+],
+[
+200.0,
+"control_change channel=1 control=74 value=90 time=0",
+0
+],
+[
+200.0,
+"note_on channel=2 note=79 velocity=77 time=0",
+0
+],
+[
+201.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+201.0,
+"control_change channel=1 control=74 value=91 time=0",
+0
+],
+[
+202.0,
+"control_change channel=1 control=74 value=92 time=0",
+0
+],
+[
+203.0,
+"control_change channel=1 control=74 value=94 time=0",
+0
+],
+[
+204.0,
+"control_change channel=1 control=74 value=95 time=0",
+0
+],
+[
+204.0,
+"note_on channel=9 note=42 velocity=80 time=0",
+0
+],
+[
+205.0,
+"control_change channel=1 control=74 value=96 time=0",
+0
+],
+[
+206.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+206.0,
+"control_change channel=1 control=74 value=98 time=0",
+0
+],
+[
+207.0,
+"control_change channel=1 control=74 value=99 time=0",
+0
+],
+[
+208.0,
+"note_off channel=2 note=79 velocity=0 time=0",
+0
+],
+[
+208.0,
+"control_change channel=1 control=74 value=100 time=0",
+0
+],
+[
+208.0,
+"note_on channel=2 note=82 velocity=73 time=0",
+0
+],
+[
+209.0,
+"control_change channel=1 control=74 value=101 time=0",
+0
+],
+[
+210.0,
+"control_change channel=1 control=74 value=102 time=0",
+0
+],
+[
+211.0,
+"control_change channel=1 control=74 value=104 time=0",
+0
+],
+[
+211.0,
+"note_on channel=9 note=42 velocity=83 time=0",
+0
+],
+[
+212.0,
+"control_change channel=1 control=74 value=105 time=0",
+0
+],
+[
+213.0,
+"note_off channel=1 note=43 velocity=0 time=0",
+0
+],
+[
+213.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+213.0,
+"control_change channel=1 control=74 value=106 time=0",
+0
+],
+[
+214.0,
+"control_change channel=1 control=74 value=108 time=0",
+0
+],
+[
+215.0,
+"control_change channel=1 control=74 value=109 time=0",
+0
+],
+[
+215.0,
+"note_on channel=9 note=36 velocity=92 time=0",
+0
+],
+[
+215.0,
+"note_on channel=9 note=38 velocity=97 time=0",
+0
+],
+[
+215.0,
+"note_on channel=9 note=42 velocity=84 time=0",
+0
+],
+[
+216.0,
+"note_off channel=2 note=64 velocity=0 time=0",
+0
+],
+[
+216.0,
+"note_off channel=2 note=67 velocity=0 time=0",
+0
+],
+[
+216.0,
+"note_off channel=2 note=82 velocity=0 time=0",
+0
+],
+[
+216.0,
+"control_change channel=1 control=74 value=110 time=0",
+0
+],
+[
+216.0,
+"control_change channel=1 control=74 value=20 time=0",
+0
+],
+[
+216.0,
+"note_on channel=2 note=88 velocity=70 time=0",
+0
+],
+[
+216.0,
+"note_on channel=1 note=40 velocity=100 time=0",
+0
+],
+[
+217.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+217.0,
+"note_off channel=9 note=38 velocity=0 time=0",
+0
+],
+[
+217.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+217.0,
+"note_off channel=2 note=70 velocity=0 time=0",
+0
+],
+[
+217.0,
+"control_change channel=1 control=74 value=21 time=0",
+0
+],
+[
+218.0,
+"control_change channel=1 control=74 value=22 time=0",
+0
+],
+[
+219.0,
+"control_change channel=1 control=74 value=24 time=0",
+0
+],
+[
+220.0,
+"control_change channel=1 control=74 value=25 time=0",
+0
+],
+[
+221.0,
+"control_change channel=1 control=74 value=26 time=0",
+0
+],
+[
+222.0,
+"control_change channel=1 control=74 value=28 time=0",
+0
+],
+[
+223.0,
+"control_change channel=1 control=74 value=29 time=0",
+0
+],
+[
+223.0,
+"note_on channel=9 note=42 velocity=56 time=0",
+0
+],
+[
+224.0,
+"note_off channel=2 note=88 velocity=0 time=0",
+0
+],
+[
+224.0,
+"control_change channel=1 control=74 value=30 time=0",
+0
+],
+[
+224.0,
+"note_on channel=2 note=91 velocity=83 time=0",
+0
+],
+[
+225.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+225.0,
+"control_change channel=1 control=74 value=31 time=0",
+0
+],
+[
+226.0,
+"control_change channel=1 control=74 value=32 time=0",
+0
+],
+[
+227.0,
+"control_change channel=1 control=74 value=34 time=0",
+0
+],
+[
+227.0,
+"note_on channel=9 note=42 velocity=72 time=0",
+0
+],
+[
+228.0,
+"control_change channel=1 control=74 value=35 time=0",
+0
+],
+[
+229.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+229.0,
+"control_change channel=1 control=74 value=36 time=0",
+0
+],
+[
+230.0,
+"control_change channel=1 control=74 value=38 time=0",
+0
+],
+[
+231.0,
+"control_change channel=1 control=74 value=39 time=0",
+0
+],
+[
+232.0,
+"note_off channel=2 note=91 velocity=0 time=0",
+0
+],
+[
+232.0,
+"note_off channel=1 note=40 velocity=0 time=0",
+0
+],
+[
+232.0,
+"control_change channel=1 control=74 value=40 time=0",
+0
+],
+[
+232.0,
+"note_on channel=2 note=76 velocity=80 time=0",
+0
+],
+[
+233.0,
+"control_change channel=1 control=74 value=41 time=0",
+0
+],
+[
+234.0,
+"control_change channel=1 control=74 value=42 time=0",
+0
+],
+[
+235.0,
+"control_change channel=1 control=74 value=44 time=0",
+0
+],
+[
+235.0,
+"note_on channel=9 note=42 velocity=79 time=0",
+0
+],
+[
+235.0,
+"note_on channel=1 note=47 velocity=100 time=0",
+0
+],
+[
+236.0,
+"control_change channel=1 control=74 value=45 time=0",
+0
+],
+[
+237.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+237.0,
+"control_change channel=1 control=74 value=46 time=0",
+0
+],
+[
+238.0,
+"control_change channel=1 control=74 value=48 time=0",
+0
+],
+[
+239.0,
+"control_change channel=1 control=74 value=49 time=0",
+0
+],
+[
+240.0,
+"note_off channel=2 note=76 velocity=0 time=0",
+0
+],
+[
+240.0,
+"pitchwheel channel=2 pitch=0 time=0",
+0
+],
+[
+240.0,
+"control_change channel=1 control=74 value=50 time=0",
+0
+],
+[
+240.0,
+"note_on channel=9 note=36 velocity=90 time=0",
+0
+],
+[
+240.0,
+"note_on channel=2 note=79 velocity=73 time=0",
+0
+],
+[
+241.0,
+"pitchwheel channel=2 pitch=68 time=0",
+0
+],
+[
+241.0,
+"control_change channel=1 control=74 value=51 time=0",
+0
+],
+[
+242.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+242.0,
+"pitchwheel channel=2 pitch=137 time=0",
+0
+],
+[
+242.0,
+"control_change channel=1 control=74 value=52 time=0",
+0
+],
+[
+243.0,
+"pitchwheel channel=2 pitch=205 time=0",
+0
+],
+[
+243.0,
+"control_change channel=1 control=74 value=54 time=0",
+0
+],
+[
+244.0,
+"pitchwheel channel=2 pitch=273 time=0",
+0
+],
+[
+244.0,
+"control_change channel=1 control=74 value=55 time=0",
+0
+],
+[
+245.0,
+"pitchwheel channel=2 pitch=341 time=0",
+0
+],
+[
+245.0,
+"control_change channel=1 control=74 value=56 time=0",
+0
+],
+[
+246.0,
+"pitchwheel channel=2 pitch=410 time=0",
+0
+],
+[
+246.0,
+"control_change channel=1 control=74 value=58 time=0",
+0
+],
+[
+247.0,
+"pitchwheel channel=2 pitch=478 time=0",
+0
+],
+[
+247.0,
+"control_change channel=1 control=74 value=59 time=0",
+0
+],
+[
+247.0,
+"note_on channel=9 note=42 velocity=87 time=0",
+0
+],
+[
+248.0,
+"note_off channel=2 note=79 velocity=0 time=0",
+0
+],
+[
+248.0,
+"pitchwheel channel=2 pitch=546 time=0",
+0
+],
+[
+248.0,
+"control_change channel=1 control=74 value=60 time=0",
+0
+],
+[
+248.0,
+"note_on channel=2 note=82 velocity=71 time=0",
+0
+],
+[
+249.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+249.0,
+"note_off channel=1 note=47 velocity=0 time=0",
+0
+],
+[
+249.0,
+"pitchwheel channel=2 pitch=614 time=0",
+0
+],
+[
+249.0,
+"control_change channel=1 control=74 value=61 time=0",
+0
+],
+[
+250.0,
+"pitchwheel channel=2 pitch=683 time=0",
+0
+],
+[
+250.0,
+"control_change channel=1 control=74 value=62 time=0",
+0
+],
+[
+251.0,
+"pitchwheel channel=2 pitch=751 time=0",
+0
+],
+[
+251.0,
+"control_change channel=1 control=74 value=64 time=0",
+0
+],
+[
+251.0,
+"note_on channel=9 note=42 velocity=73 time=0",
+0
+],
+[
+252.0,
+"pitchwheel channel=2 pitch=819 time=0",
+0
+],
+[
+252.0,
+"control_change channel=1 control=74 value=65 time=0",
+0
+],
+[
+252.0,
+"note_on channel=1 note=52 velocity=100 time=0",
+0
+],
+[
+253.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+253.0,
+"pitchwheel channel=2 pitch=887 time=0",
+0
+],
+[
+253.0,
+"control_change channel=1 control=74 value=66 time=0",
+0
+],
+[
+254.0,
+"pitchwheel channel=2 pitch=956 time=0",
+0
+],
+[
+254.0,
+"control_change channel=1 control=74 value=68 time=0",
+0
+],
+[
+255.0,
+"pitchwheel channel=2 pitch=1024 time=0",
+0
+],
+[
+255.0,
+"control_change channel=1 control=74 value=69 time=0",
+0
+],
+[
+256.0,
+"note_off channel=2 note=82 velocity=0 time=0",
+0
+],
+[
+256.0,
+"pitchwheel channel=2 pitch=1092 time=0",
+0
+],
+[
+256.0,
+"control_change channel=1 control=74 value=70 time=0",
+0
+],
+[
+256.0,
+"note_on channel=2 note=88 velocity=71 time=0",
+0
+],
+[
+257.0,
+"pitchwheel channel=2 pitch=1161 time=0",
+0
+],
+[
+257.0,
+"control_change channel=1 control=74 value=71 time=0",
+0
+],
+[
+258.0,
+"pitchwheel channel=2 pitch=1229 time=0",
+0
+],
+[
+258.0,
+"control_change channel=1 control=74 value=72 time=0",
+0
+],
+[
+259.0,
+"pitchwheel channel=2 pitch=1297 time=0",
+0
+],
+[
+259.0,
+"control_change channel=1 control=74 value=74 time=0",
+0
+],
+[
+259.0,
+"note_on channel=9 note=36 velocity=109 time=0",
+0
+],
+[
+259.0,
+"note_on channel=9 note=42 velocity=64 time=0",
+0
+],
+[
+260.0,
+"pitchwheel channel=2 pitch=1365 time=0",
+0
+],
+[
+260.0,
+"control_change channel=1 control=74 value=75 time=0",
+0
+],
+[
+261.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+261.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+261.0,
+"pitchwheel channel=2 pitch=1434 time=0",
+0
+],
+[
+261.0,
+"control_change channel=1 control=74 value=76 time=0",
+0
+],
+[
+262.0,
+"pitchwheel channel=2 pitch=1502 time=0",
+0
+],
+[
+262.0,
+"control_change channel=1 control=74 value=78 time=0",
+0
+],
+[
+263.0,
+"pitchwheel channel=2 pitch=1570 time=0",
+0
+],
+[
+263.0,
+"control_change channel=1 control=74 value=79 time=0",
+0
+],
+[
+264.0,
+"note_off channel=2 note=88 velocity=0 time=0",
+0
+],
+[
+264.0,
+"pitchwheel channel=2 pitch=1638 time=0",
+0
+],
+[
+264.0,
+"control_change channel=1 control=74 value=80 time=0",
+0
+],
+[
+264.0,
+"note_on channel=9 note=36 velocity=102 time=0",
+0
+],
+[
+264.0,
+"note_on channel=9 note=38 velocity=100 time=0",
+0
+],
+[
+264.0,
+"note_on channel=9 note=42 velocity=85 time=0",
+0
+],
+[
+264.0,
+"note_on channel=2 note=91 velocity=81 time=0",
+0
+],
+[
+265.0,
+"pitchwheel channel=2 pitch=1707 time=0",
+0
+],
+[
+265.0,
+"control_change channel=1 control=74 value=81 time=0",
+0
+],
+[
+266.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+266.0,
+"note_off channel=9 note=38 velocity=0 time=0",
+0
+],
+[
+266.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+266.0,
+"pitchwheel channel=2 pitch=1775 time=0",
+0
+],
+[
+266.0,
+"control_change channel=1 control=74 value=82 time=0",
+0
+],
+[
+267.0,
+"note_off channel=1 note=52 velocity=0 time=0",
+0
+],
+[
+267.0,
+"pitchwheel channel=2 pitch=1843 time=0",
+0
+],
+[
+267.0,
+"control_change channel=1 control=74 value=84 time=0",
+0
+],
+[
+268.0,
+"pitchwheel channel=2 pitch=1911 time=0",
+0
+],
+[
+268.0,
+"control_change channel=1 control=74 value=85 time=0",
+0
+],
+[
+269.0,
+"pitchwheel channel=2 pitch=1980 time=0",
+0
+],
+[
+269.0,
+"control_change channel=1 control=74 value=86 time=0",
+0
+],
+[
+270.0,
+"pitchwheel channel=2 pitch=2048 time=0",
+0
+],
+[
+270.0,
+"control_change channel=1 control=74 value=88 time=0",
+0
+],
+[
+270.0,
+"note_on channel=9 note=42 velocity=61 time=0",
+0
+],
+[
+270.0,
+"note_on channel=1 note=40 velocity=100 time=0",
+0
+],
+[
+271.0,
+"pitchwheel channel=2 pitch=2116 time=0",
+0
+],
+[
+271.0,
+"control_change channel=1 control=74 value=89 time=0",
+0
+],
+[
+272.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+272.0,
+"note_off channel=2 note=91 velocity=0 time=0",
+0
+],
+[
+272.0,
+"pitchwheel channel=2 pitch=2185 time=0",
+0
+],
+[
+272.0,
+"control_change channel=1 control=74 value=90 time=0",
+0
+],
+[
+272.0,
+"note_on channel=2 note=76 velocity=70 time=0",
+0
+],
+[
+273.0,
+"pitchwheel channel=2 pitch=2253 time=0",
+0
+],
+[
+273.0,
+"control_change channel=1 control=74 value=91 time=0",
+0
+],
+[
+274.0,
+"pitchwheel channel=2 pitch=2321 time=0",
+0
+],
+[
+274.0,
+"control_change channel=1 control=74 value=92 time=0",
+0
+],
+[
+275.0,
+"pitchwheel channel=2 pitch=2389 time=0",
+0
+],
+[
+275.0,
+"control_change channel=1 control=74 value=94 time=0",
+0
+],
+[
+276.0,
+"pitchwheel channel=2 pitch=2458 time=0",
+0
+],
+[
+276.0,
+"control_change channel=1 control=74 value=95 time=0",
+0
+],
+[
+277.0,
+"control_change channel=1 control=74 value=96 time=0",
+0
+],
+[
+278.0,
+"control_change channel=1 control=74 value=98 time=0",
+0
+],
+[
+279.0,
+"control_change channel=1 control=74 value=99 time=0",
+0
+],
+[
+280.0,
+"note_off channel=2 note=76 velocity=0 time=0",
+0
+],
+[
+280.0,
+"control_change channel=1 control=74 value=100 time=0",
+0
+],
+[
+280.0,
+"note_on channel=2 note=79 velocity=82 time=0",
+0
+],
+[
+281.0,
+"control_change channel=1 control=74 value=101 time=0",
+0
+],
+[
+282.0,
+"control_change channel=1 control=74 value=102 time=0",
+0
+],
+[
+283.0,
+"control_change channel=1 control=74 value=104 time=0",
+0
+],
+[
+284.0,
+"control_change channel=1 control=74 value=105 time=0",
+0
+],
+[
+285.0,
+"note_off channel=1 note=40 velocity=0 time=0",
+0
+],
+[
+285.0,
+"control_change channel=1 control=74 value=106 time=0",
+0
+],
+[
+286.0,
+"control_change channel=1 control=74 value=108 time=0",
+0
+],
+[
+287.0,
+"control_change channel=1 control=74 value=109 time=0",
+0
+],
+[
+288.0,
+"note_off channel=2 note=79 velocity=0 time=0",
+0
+],
+[
+288.0,
+"control_change channel=1 control=74 value=110 time=0",
+0
+],
+[
+288.0,
+"control_change channel=1 control=74 value=20 time=0",
+0
+],
+[
+288.0,
+"note_on channel=9 note=36 velocity=106 time=0",
+0
+],
+[
+288.0,
+"note_on channel=9 note=42 velocity=71 time=0",
+0
+],
+[
+288.0,
+"note_on channel=2 note=57 velocity=90 time=0",
+0
+],
+[
+288.0,
+"note_on channel=2 note=61 velocity=90 time=0",
+0
+],
+[
+288.0,
+"note_on channel=2 note=69 velocity=88 time=0",
+0
+],
+[
+288.0,
+"note_on channel=1 note=33 velocity=100 time=0",
+0
+],
+[
+289.0,
+"control_change channel=1 control=74 value=21 time=0",
+0
+],
+[
+289.0,
+"note_on channel=2 note=64 velocity=90 time=0",
+0
+],
+[
+290.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+290.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+290.0,
+"control_change channel=1 control=74 value=22 time=0",
+0
+],
+[
+291.0,
+"control_change channel=1 control=74 value=24 time=0",
+0
+],
+[
+292.0,
+"control_change channel=1 control=74 value=25 time=0",
+0
+],
+[
+293.0,
+"control_change channel=1 control=74 value=26 time=0",
+0
+],
+[
+294.0,
+"control_change channel=1 control=74 value=28 time=0",
+0
+],
+[
+295.0,
+"control_change channel=1 control=74 value=29 time=0",
+0
+],
+[
+295.0,
+"note_on channel=9 note=42 velocity=61 time=0",
+0
+],
+[
+296.0,
+"note_off channel=2 note=69 velocity=0 time=0",
+0
+],
+[
+296.0,
+"control_change channel=1 control=74 value=30 time=0",
+0
+],
+[
+296.0,
+"note_on channel=2 note=73 velocity=88 time=0",
+0
+],
+[
+297.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+297.0,
+"control_change channel=1 control=74 value=31 time=0",
+0
+],
+[
+298.0,
+"control_change channel=1 control=74 value=32 time=0",
+0
+],
+[
+299.0,
+"control_change channel=1 control=74 value=34 time=0",
+0
+],
+[
+299.0,
+"note_on channel=9 note=42 velocity=89 time=0",
+0
+],
+[
+300.0,
+"control_change channel=1 control=74 value=35 time=0",
+0
+],
+[
+301.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+301.0,
+"control_change channel=1 control=74 value=36 time=0",
+0
+],
+[
+302.0,
+"control_change channel=1 control=74 value=38 time=0",
+0
+],
+[
+303.0,
+"control_change channel=1 control=74 value=39 time=0",
+0
+],
+[
+304.0,
+"note_off channel=2 note=73 velocity=0 time=0",
+0
+],
+[
+304.0,
+"note_off channel=1 note=33 velocity=0 time=0",
+0
+],
+[
+304.0,
+"control_change channel=1 control=74 value=40 time=0",
+0
+],
+[
+304.0,
+"note_on channel=2 note=76 velocity=90 time=0",
+0
+],
+[
+305.0,
+"control_change channel=1 control=74 value=41 time=0",
+0
+],
+[
+306.0,
+"control_change channel=1 control=74 value=42 time=0",
+0
+],
+[
+307.0,
+"control_change channel=1 control=74 value=44 time=0",
+0
+],
+[
+307.0,
+"note_on channel=1 note=40 velocity=100 time=0",
+0
+],
+[
+308.0,
+"control_change channel=1 control=74 value=45 time=0",
+0
+],
+[
+308.0,
+"note_on channel=9 note=42 velocity=50 time=0",
+0
+],
+[
+309.0,
+"control_change channel=1 control=74 value=46 time=0",
+0
+],
+[
+310.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+310.0,
+"control_change channel=1 control=74 value=48 time=0",
+0
+],
+[
+311.0,
+"control_change channel=1 control=74 value=49 time=0",
+0
+],
+[
+311.0,
+"note_on channel=9 note=36 velocity=105 time=0",
+0
+],
+[
+311.0,
+"note_on channel=9 note=38 velocity=100 time=0",
+0
+],
+[
+311.0,
+"note_on channel=9 note=42 velocity=94 time=0",
+0
+],
+[
+312.0,
+"note_off channel=2 note=57 velocity=0 time=0",
+0
+],
+[
+312.0,
+"note_off channel=2 note=61 velocity=0 time=0",
+0
+],
+[
+312.0,
+"note_off channel=2 note=76 velocity=0 time=0",
+0
+],
+[
+312.0,
+"control_change channel=1 control=74 value=50 time=0",
+0
+],
+[
+312.0,
+"note_on channel=2 note=81 velocity=89 time=0",
+0
+],
+[
+313.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+313.0,
+"note_off channel=9 note=38 velocity=0 time=0",
+0
+],
+[
+313.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+313.0,
+"note_off channel=2 note=64 velocity=0 time=0",
+0
+],
+[
+313.0,
+"control_change channel=1 control=74 value=51 time=0",
+0
+],
+[
+314.0,
+"control_change channel=1 control=74 value=52 time=0",
+0
+],
+[
+315.0,
+"control_change channel=1 control=74 value=54 time=0",
+0
+],
+[
+316.0,
+"control_change channel=1 control=74 value=55 time=0",
+0
+],
+[
+317.0,
+"control_change channel=1 control=74 value=56 time=0",
+0
+],
+[
+318.0,
+"control_change channel=1 control=74 value=58 time=0",
+0
+],
+[
+319.0,
+"control_change channel=1 control=74 value=59 time=0",
+0
+],
+[
+319.0,
+"note_on channel=9 note=42 velocity=63 time=0",
+0
+],
+[
+320.0,
+"note_off channel=2 note=81 velocity=0 time=0",
+0
+],
+[
+320.0,
+"control_change channel=1 control=74 value=60 time=0",
+0
+],
+[
+320.0,
+"note_on channel=2 note=85 velocity=82 time=0",
+0
+],
+[
+321.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+321.0,
+"note_off channel=1 note=40 velocity=0 time=0",
+0
+],
+[
+321.0,
+"control_change channel=1 control=74 value=61 time=0",
+0
+],
+[
+322.0,
+"control_change channel=1 control=74 value=62 time=0",
+0
+],
+[
+323.0,
+"control_change channel=1 control=74 value=64 time=0",
+0
+],
+[
+324.0,
+"control_change channel=1 control=74 value=65 time=0",
+0
+],
+[
+324.0,
+"note_on channel=9 note=42 velocity=74 time=0",
+0
+],
+[
+324.0,
+"note_on channel=1 note=45 velocity=100 time=0",
+0
+],
+[
+325.0,
+"control_change channel=1 control=74 value=66 time=0",
+0
+],
+[
+326.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+326.0,
+"control_change channel=1 control=74 value=68 time=0",
+0
+],
+[
+327.0,
+"control_change channel=1 control=74 value=69 time=0",
+0
+],
+[
+328.0,
+"note_off channel=2 note=85 velocity=0 time=0",
+0
+],
+[
+328.0,
+"control_change channel=1 control=74 value=70 time=0",
+0
+],
+[
+328.0,
+"note_on channel=2 note=69 velocity=91 time=0",
+0
+],
+[
+329.0,
+"control_change channel=1 control=74 value=71 time=0",
+0
+],
+[
+330.0,
+"control_change channel=1 control=74 value=72 time=0",
+0
+],
+[
+331.0,
+"control_change channel=1 control=74 value=74 time=0",
+0
+],
+[
+331.0,
+"note_on channel=9 note=42 velocity=64 time=0",
+0
+],
+[
+332.0,
+"control_change channel=1 control=74 value=75 time=0",
+0
+],
+[
+333.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+333.0,
+"control_change channel=1 control=74 value=76 time=0",
+0
+],
+[
+334.0,
+"control_change channel=1 control=74 value=78 time=0",
+0
+],
+[
+335.0,
+"control_change channel=1 control=74 value=79 time=0",
+0
+],
+[
+336.0,
+"note_off channel=2 note=69 velocity=0 time=0",
+0
+],
+[
+336.0,
+"pitchwheel channel=2 pitch=0 time=0",
+0
+],
+[
+336.0,
+"control_change channel=1 control=74 value=80 time=0",
+0
+],
+[
+336.0,
+"note_on channel=9 note=36 velocity=104 time=0",
+0
+],
+[
+336.0,
+"note_on channel=9 note=42 velocity=63 time=0",
+0
+],
+[
+336.0,
+"note_on channel=2 note=73 velocity=94 time=0",
+0
+],
+[
+337.0,
+"pitchwheel channel=2 pitch=68 time=0",
+0
+],
+[
+337.0,
+"control_change channel=1 control=74 value=81 time=0",
+0
+],
+[
+338.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+338.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+338.0,
+"pitchwheel channel=2 pitch=137 time=0",
+0
+],
+[
+338.0,
+"control_change channel=1 control=74 value=82 time=0",
+0
+],
+[
+339.0,
+"note_off channel=1 note=45 velocity=0 time=0",
+0
+],
+[
+339.0,
+"pitchwheel channel=2 pitch=205 time=0",
+0
+],
+[
+339.0,
+"control_change channel=1 control=74 value=84 time=0",
+0
+],
+[
+340.0,
+"pitchwheel channel=2 pitch=273 time=0",
+0
+],
+[
+340.0,
+"control_change channel=1 control=74 value=85 time=0",
+0
+],
+[
+341.0,
+"pitchwheel channel=2 pitch=341 time=0",
+0
+],
+[
+341.0,
+"control_change channel=1 control=74 value=86 time=0",
+0
+],
+[
+342.0,
+"pitchwheel channel=2 pitch=410 time=0",
+0
+],
+[
+342.0,
+"control_change channel=1 control=74 value=88 time=0",
+0
+],
+[
+342.0,
+"note_on channel=1 note=33 velocity=100 time=0",
+0
+],
+[
+343.0,
+"pitchwheel channel=2 pitch=478 time=0",
+0
+],
+[
+343.0,
+"control_change channel=1 control=74 value=89 time=0",
+0
+],
+[
+343.0,
+"note_on channel=9 note=42 velocity=61 time=0",
+0
+],
+[
+344.0,
+"note_off channel=2 note=73 velocity=0 time=0",
+0
+],
+[
+344.0,
+"pitchwheel channel=2 pitch=546 time=0",
+0
+],
+[
+344.0,
+"control_change channel=1 control=74 value=90 time=0",
+0
+],
+[
+344.0,
+"note_on channel=2 note=76 velocity=88 time=0",
+0
+],
+[
+345.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+345.0,
+"pitchwheel channel=2 pitch=614 time=0",
+0
+],
+[
+345.0,
+"control_change channel=1 control=74 value=91 time=0",
+0
+],
+[
+346.0,
+"pitchwheel channel=2 pitch=683 time=0",
+0
+],
+[
+346.0,
+"control_change channel=1 control=74 value=92 time=0",
+0
+],
+[
+347.0,
+"pitchwheel channel=2 pitch=751 time=0",
+0
+],
+[
+347.0,
+"control_change channel=1 control=74 value=94 time=0",
+0
+],
+[
+348.0,
+"pitchwheel channel=2 pitch=819 time=0",
+0
+],
+[
+348.0,
+"control_change channel=1 control=74 value=95 time=0",
+0
+],
+[
+348.0,
+"note_on channel=9 note=42 velocity=69 time=0",
+0
+],
+[
+349.0,
+"pitchwheel channel=2 pitch=887 time=0",
+0
+],
+[
+349.0,
+"control_change channel=1 control=74 value=96 time=0",
+0
+],
+[
+350.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+350.0,
+"pitchwheel channel=2 pitch=956 time=0",
+0
+],
+[
+350.0,
+"control_change channel=1 control=74 value=98 time=0",
+0
+],
+[
+351.0,
+"pitchwheel channel=2 pitch=1024 time=0",
+0
+],
+[
+351.0,
+"control_change channel=1 control=74 value=99 time=0",
+0
+],
+[
+352.0,
+"note_off channel=2 note=76 velocity=0 time=0",
+0
+],
+[
+352.0,
+"pitchwheel channel=2 pitch=1092 time=0",
+0
+],
+[
+352.0,
+"control_change channel=1 control=74 value=100 time=0",
+0
+],
+[
+352.0,
+"note_on channel=2 note=81 velocity=84 time=0",
+0
+],
+[
+353.0,
+"pitchwheel channel=2 pitch=1161 time=0",
+0
+],
+[
+353.0,
+"control_change channel=1 control=74 value=101 time=0",
+0
+],
+[
+354.0,
+"pitchwheel channel=2 pitch=1229 time=0",
+0
+],
+[
+354.0,
+"control_change channel=1 control=74 value=102 time=0",
+0
+],
+[
+355.0,
+"pitchwheel channel=2 pitch=1297 time=0",
+0
+],
+[
+355.0,
+"control_change channel=1 control=74 value=104 time=0",
+0
+],
+[
+355.0,
+"note_on channel=9 note=36 velocity=110 time=0",
+0
+],
+[
+355.0,
+"note_on channel=9 note=42 velocity=83 time=0",
+0
+],
+[
+356.0,
+"pitchwheel channel=2 pitch=1365 time=0",
+0
+],
+[
+356.0,
+"control_change channel=1 control=74 value=105 time=0",
+0
+],
+[
+357.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+357.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+357.0,
+"note_off channel=1 note=33 velocity=0 time=0",
+0
+],
+[
+357.0,
+"pitchwheel channel=2 pitch=1434 time=0",
+0
+],
+[
+357.0,
+"control_change channel=1 control=74 value=106 time=0",
+0
+],
+[
+358.0,
+"pitchwheel channel=2 pitch=1502 time=0",
+0
+],
+[
+358.0,
+"control_change channel=1 control=74 value=108 time=0",
+0
+],
+[
+359.0,
+"pitchwheel channel=2 pitch=1570 time=0",
+0
+],
+[
+359.0,
+"control_change channel=1 control=74 value=109 time=0",
+0
+],
+[
+360.0,
+"note_off channel=2 note=81 velocity=0 time=0",
+0
+],
+[
+360.0,
+"pitchwheel channel=2 pitch=1638 time=0",
+0
+],
+[
+360.0,
+"control_change channel=1 control=74 value=110 time=0",
+0
+],
+[
+360.0,
+"control_change channel=1 control=74 value=20 time=0",
+0
+],
+[
+360.0,
+"note_on channel=9 note=36 velocity=91 time=0",
+0
+],
+[
+360.0,
+"note_on channel=9 note=38 velocity=111 time=0",
+0
+],
+[
+360.0,
+"note_on channel=9 note=42 velocity=77 time=0",
+0
+],
+[
+360.0,
+"note_on channel=2 note=85 velocity=81 time=0",
+0
+],
+[
+360.0,
+"note_on channel=1 note=33 velocity=100 time=0",
+0
+],
+[
+361.0,
+"pitchwheel channel=2 pitch=1707 time=0",
+0
+],
+[
+361.0,
+"control_change channel=1 control=74 value=21 time=0",
+0
+],
+[
+362.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+362.0,
+"note_off channel=9 note=38 velocity=0 time=0",
+0
+],
+[
+362.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+362.0,
+"pitchwheel channel=2 pitch=1775 time=0",
+0
+],
+[
+362.0,
+"control_change channel=1 control=74 value=22 time=0",
+0
+],
+[
+363.0,
+"pitchwheel channel=2 pitch=1843 time=0",
+0
+],
+[
+363.0,
+"control_change channel=1 control=74 value=24 time=0",
+0
+],
+[
+364.0,
+"pitchwheel channel=2 pitch=1911 time=0",
+0
+],
+[
+364.0,
+"control_change channel=1 control=74 value=25 time=0",
+0
+],
+[
+365.0,
+"pitchwheel channel=2 pitch=1980 time=0",
+0
+],
+[
+365.0,
+"control_change channel=1 control=74 value=26 time=0",
+0
+],
+[
+366.0,
+"pitchwheel channel=2 pitch=2048 time=0",
+0
+],
+[
+366.0,
+"control_change channel=1 control=74 value=28 time=0",
+0
+],
+[
+367.0,
+"pitchwheel channel=2 pitch=2116 time=0",
+0
+],
+[
+367.0,
+"control_change channel=1 control=74 value=29 time=0",
+0
+],
+[
+367.0,
+"note_on channel=9 note=42 velocity=77 time=0",
+0
+],
+[
+368.0,
+"note_off channel=2 note=85 velocity=0 time=0",
+0
+],
+[
+368.0,
+"pitchwheel channel=2 pitch=2185 time=0",
+0
+],
+[
+368.0,
+"control_change channel=1 control=74 value=30 time=0",
+0
+],
+[
+368.0,
+"note_on channel=2 note=69 velocity=82 time=0",
+0
+],
+[
+369.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+369.0,
+"pitchwheel channel=2 pitch=2253 time=0",
+0
+],
+[
+369.0,
+"control_change channel=1 control=74 value=31 time=0",
+0
+],
+[
+370.0,
+"pitchwheel channel=2 pitch=2321 time=0",
+0
+],
+[
+370.0,
+"control_change channel=1 control=74 value=32 time=0",
+0
+],
+[
+371.0,
+"pitchwheel channel=2 pitch=2389 time=0",
+0
+],
+[
+371.0,
+"control_change channel=1 control=74 value=34 time=0",
+0
+],
+[
+371.0,
+"note_on channel=9 note=42 velocity=55 time=0",
+0
+],
+[
+372.0,
+"pitchwheel channel=2 pitch=2458 time=0",
+0
+],
+[
+372.0,
+"control_change channel=1 control=74 value=35 time=0",
+0
+],
+[
+373.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+373.0,
+"control_change channel=1 control=74 value=36 time=0",
+0
+],
+[
+374.0,
+"control_change channel=1 control=74 value=38 time=0",
+0
+],
+[
+375.0,
+"control_change channel=1 control=74 value=39 time=0",
+0
+],
+[
+376.0,
+"note_off channel=2 note=69 velocity=0 time=0",
+0
+],
+[
+376.0,
+"note_off channel=1 note=33 velocity=0 time=0",
+0
+],
+[
+376.0,
+"control_change channel=1 control=74 value=40 time=0",
+0
+],
+[
+376.0,
+"note_on channel=2 note=73 velocity=85 time=0",
+0
+],
+[
+377.0,
+"control_change channel=1 control=74 value=41 time=0",
+0
+],
+[
+378.0,
+"control_change channel=1 control=74 value=42 time=0",
+0
+],
+[
+379.0,
+"control_change channel=1 control=74 value=44 time=0",
+0
+],
+[
+379.0,
+"note_on channel=1 note=40 velocity=100 time=0",
+0
+],
+[
+380.0,
+"control_change channel=1 control=74 value=45 time=0",
+0
+],
+[
+380.0,
+"note_on channel=9 note=42 velocity=87 time=0",
+0
+],
+[
+380.0,
+"note_on channel=9 note=42 velocity=81 time=0",
+0
+],
+[
+381.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+381.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+381.0,
+"control_change channel=1 control=74 value=46 time=0",
+0
+],
+[
+382.0,
+"control_change channel=1 control=74 value=48 time=0",
+0
+],
+[
+383.0,
+"control_change channel=1 control=74 value=49 time=0",
+0
+],
+[
+384.0,
+"note_off channel=2 note=73 velocity=0 time=0",
+0
+],
+[
+384.0,
+"control_change channel=1 control=74 value=50 time=0",
+0
+],
+[
+384.0,
+"note_on channel=9 note=36 velocity=100 time=0",
+0
+],
+[
+384.0,
+"note_on channel=2 note=62 velocity=90 time=0",
+0
+],
+[
+384.0,
+"note_on channel=2 note=65 velocity=90 time=0",
+0
+],
+[
+384.0,
+"note_on channel=2 note=74 velocity=88 time=0",
+0
+],
+[
+385.0,
+"control_change channel=1 control=74 value=51 time=0",
+0
+],
+[
+385.0,
+"note_on channel=2 note=69 velocity=90 time=0",
+0
+],
+[
+386.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+386.0,
+"control_change channel=1 control=74 value=52 time=0",
+0
+],
+[
+387.0,
+"control_change channel=1 control=74 value=54 time=0",
+0
+],
+[
+388.0,
+"control_change channel=1 control=74 value=55 time=0",
+0
+],
+[
+389.0,
+"control_change channel=1 control=74 value=56 time=0",
+0
+],
+[
+390.0,
+"control_change channel=1 control=74 value=58 time=0",
+0
+],
+[
+391.0,
+"control_change channel=1 control=74 value=59 time=0",
+0
+],
+[
+392.0,
+"note_off channel=2 note=74 velocity=0 time=0",
+0
+],
+[
+392.0,
+"control_change channel=1 control=74 value=60 time=0",
+0
+],
+[
+392.0,
+"note_on channel=2 note=77 velocity=81 time=0",
+0
+],
+[
+393.0,
+"note_off channel=1 note=40 velocity=0 time=0",
+0
+],
+[
+393.0,
+"control_change channel=1 control=74 value=61 time=0",
+0
+],
+[
+394.0,
+"control_change channel=1 control=74 value=62 time=0",
+0
+],
+[
+395.0,
+"control_change channel=1 control=74 value=64 time=0",
+0
+],
+[
+396.0,
+"control_change channel=1 control=74 value=65 time=0",
+0
+],
+[
+396.0,
+"note_on channel=1 note=45 velocity=100 time=0",
+0
+],
+[
+396.0,
+"note_on channel=9 note=42 velocity=71 time=0",
+0
+],
+[
+397.0,
+"control_change channel=1 control=74 value=66 time=0",
+0
+],
+[
+398.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+398.0,
+"control_change channel=1 control=74 value=68 time=0",
+0
+],
+[
+399.0,
+"control_change channel=1 control=74 value=69 time=0",
+0
+],
+[
+400.0,
+"note_off channel=2 note=77 velocity=0 time=0",
+0
+],
+[
+400.0,
+"control_change channel=1 control=74 value=70 time=0",
+0
+],
+[
+400.0,
+"note_on channel=2 note=81 velocity=95 time=0",
+0
+],
+[
+401.0,
+"control_change channel=1 control=74 value=71 time=0",
+0
+],
+[
+402.0,
+"control_change channel=1 control=74 value=72 time=0",
+0
+],
+[
+402.0,
+"note_on channel=9 note=42 velocity=49 time=0",
+0
+],
+[
+403.0,
+"control_change channel=1 control=74 value=74 time=0",
+0
+],
+[
+404.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+404.0,
+"control_change channel=1 control=74 value=75 time=0",
+0
+],
+[
+405.0,
+"control_change channel=1 control=74 value=76 time=0",
+0
+],
+[
+406.0,
+"control_change channel=1 control=74 value=78 time=0",
+0
+],
+[
+407.0,
+"control_change channel=1 control=74 value=79 time=0",
+0
+],
+[
+408.0,
+"note_off channel=2 note=62 velocity=0 time=0",
+0
+],
+[
+408.0,
+"note_off channel=2 note=65 velocity=0 time=0",
+0
+],
+[
+408.0,
+"note_off channel=2 note=81 velocity=0 time=0",
+0
+],
+[
+408.0,
+"control_change channel=1 control=74 value=80 time=0",
+0
+],
+[
+408.0,
+"note_on channel=9 note=36 velocity=92 time=0",
+0
+],
+[
+408.0,
+"note_on channel=9 note=38 velocity=94 time=0",
+0
+],
+[
+408.0,
+"note_on channel=9 note=42 velocity=96 time=0",
+0
+],
+[
+408.0,
+"note_on channel=2 note=86 velocity=86 time=0",
+0
+],
+[
+409.0,
+"note_off channel=2 note=69 velocity=0 time=0",
+0
+],
+[
+409.0,
+"control_change channel=1 control=74 value=81 time=0",
+0
+],
+[
+410.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+410.0,
+"note_off channel=9 note=38 velocity=0 time=0",
+0
+],
+[
+410.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+410.0,
+"control_change channel=1 control=74 value=82 time=0",
+0
+],
+[
+411.0,
+"note_off channel=1 note=45 velocity=0 time=0",
+0
+],
+[
+411.0,
+"control_change channel=1 control=74 value=84 time=0",
+0
+],
+[
+412.0,
+"control_change channel=1 control=74 value=85 time=0",
+0
+],
+[
+413.0,
+"control_change channel=1 control=74 value=86 time=0",
+0
+],
+[
+414.0,
+"control_change channel=1 control=74 value=88 time=0",
+0
+],
+[
+414.0,
+"note_on channel=1 note=33 velocity=100 time=0",
+0
+],
+[
+415.0,
+"control_change channel=1 control=74 value=89 time=0",
+0
+],
+[
+415.0,
+"note_on channel=9 note=42 velocity=72 time=0",
+0
+],
+[
+416.0,
+"note_off channel=2 note=86 velocity=0 time=0",
+0
+],
+[
+416.0,
+"control_change channel=1 control=74 value=90 time=0",
+0
+],
+[
+416.0,
+"note_on channel=2 note=89 velocity=85 time=0",
+0
+],
+[
+417.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+417.0,
+"control_change channel=1 control=74 value=91 time=0",
+0
+],
+[
+418.0,
+"control_change channel=1 control=74 value=92 time=0",
+0
+],
+[
+419.0,
+"control_change channel=1 control=74 value=94 time=0",
+0
+],
+[
+420.0,
+"control_change channel=1 control=74 value=95 time=0",
+0
+],
+[
+420.0,
+"note_on channel=9 note=42 velocity=54 time=0",
+0
+],
+[
+421.0,
+"control_change channel=1 control=74 value=96 time=0",
+0
+],
+[
+422.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+422.0,
+"control_change channel=1 control=74 value=98 time=0",
+0
+],
+[
+423.0,
+"control_change channel=1 control=74 value=99 time=0",
+0
+],
+[
+424.0,
+"note_off channel=2 note=89 velocity=0 time=0",
+0
+],
+[
+424.0,
+"control_change channel=1 control=74 value=100 time=0",
+0
+],
+[
+424.0,
+"note_on channel=2 note=74 velocity=77 time=0",
+0
+],
+[
+425.0,
+"control_change channel=1 control=74 value=101 time=0",
+0
+],
+[
+426.0,
+"control_change channel=1 control=74 value=102 time=0",
+0
+],
+[
+427.0,
+"control_change channel=1 control=74 value=104 time=0",
+0
+],
+[
+427.0,
+"note_on channel=9 note=42 velocity=81 time=0",
+0
+],
+[
+428.0,
+"control_change channel=1 control=74 value=105 time=0",
+0
+],
+[
+429.0,
+"note_off channel=1 note=33 velocity=0 time=0",
+0
+],
+[
+429.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+429.0,
+"control_change channel=1 control=74 value=106 time=0",
+0
+],
+[
+430.0,
+"control_change channel=1 control=74 value=108 time=0",
+0
+],
+[
+431.0,
+"control_change channel=1 control=74 value=109 time=0",
+0
+],
+[
+432.0,
+"note_off channel=2 note=74 velocity=0 time=0",
+0
+],
+[
+432.0,
+"control_change channel=1 control=74 value=110 time=0",
+0
+],
+[
+432.0,
+"pitchwheel channel=2 pitch=0 time=0",
+0
+],
+[
+432.0,
+"control_change channel=1 control=74 value=20 time=0",
+0
+],
+[
+432.0,
+"note_on channel=9 note=36 velocity=105 time=0",
+0
+],
+[
+432.0,
+"note_on channel=9 note=42 velocity=60 time=0",
+0
+],
+[
+432.0,
+"note_on channel=2 note=77 velocity=81 time=0",
+0
+],
+[
+432.0,
+"note_on channel=1 note=38 velocity=100 time=0",
+0
+],
+[
+433.0,
+"pitchwheel channel=2 pitch=68 time=0",
+0
+],
+[
+433.0,
+"control_change channel=1 control=74 value=21 time=0",
+0
+],
+[
+434.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+434.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+434.0,
+"pitchwheel channel=2 pitch=137 time=0",
+0
+],
+[
+434.0,
+"control_change channel=1 control=74 value=22 time=0",
+0
+],
+[
+435.0,
+"pitchwheel channel=2 pitch=205 time=0",
+0
+],
+[
+435.0,
+"control_change channel=1 control=74 value=24 time=0",
+0
+],
+[
+436.0,
+"pitchwheel channel=2 pitch=273 time=0",
+0
+],
+[
+436.0,
+"control_change channel=1 control=74 value=25 time=0",
+0
+],
+[
+437.0,
+"pitchwheel channel=2 pitch=341 time=0",
+0
+],
+[
+437.0,
+"control_change channel=1 control=74 value=26 time=0",
+0
+],
+[
+438.0,
+"pitchwheel channel=2 pitch=410 time=0",
+0
+],
+[
+438.0,
+"control_change channel=1 control=74 value=28 time=0",
+0
+],
+[
+439.0,
+"pitchwheel channel=2 pitch=478 time=0",
+0
+],
+[
+439.0,
+"control_change channel=1 control=74 value=29 time=0",
+0
+],
+[
+439.0,
+"note_on channel=9 note=42 velocity=68 time=0",
+0
+],
+[
+440.0,
+"note_off channel=2 note=77 velocity=0 time=0",
+0
+],
+[
+440.0,
+"pitchwheel channel=2 pitch=546 time=0",
+0
+],
+[
+440.0,
+"control_change channel=1 control=74 value=30 time=0",
+0
+],
+[
+440.0,
+"note_on channel=2 note=81 velocity=91 time=0",
+0
+],
+[
+441.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+441.0,
+"pitchwheel channel=2 pitch=614 time=0",
+0
+],
+[
+441.0,
+"control_change channel=1 control=74 value=31 time=0",
+0
+],
+[
+442.0,
+"pitchwheel channel=2 pitch=683 time=0",
+0
+],
+[
+442.0,
+"control_change channel=1 control=74 value=32 time=0",
+0
+],
+[
+443.0,
+"pitchwheel channel=2 pitch=751 time=0",
+0
+],
+[
+443.0,
+"control_change channel=1 control=74 value=34 time=0",
+0
+],
+[
+444.0,
+"pitchwheel channel=2 pitch=819 time=0",
+0
+],
+[
+444.0,
+"control_change channel=1 control=74 value=35 time=0",
+0
+],
+[
+445.0,
+"pitchwheel channel=2 pitch=887 time=0",
+0
+],
+[
+445.0,
+"control_change channel=1 control=74 value=36 time=0",
+0
+],
+[
+446.0,
+"pitchwheel channel=2 pitch=956 time=0",
+0
+],
+[
+446.0,
+"control_change channel=1 control=74 value=38 time=0",
+0
+],
+[
+447.0,
+"pitchwheel channel=2 pitch=1024 time=0",
+0
+],
+[
+447.0,
+"control_change channel=1 control=74 value=39 time=0",
+0
+],
+[
+448.0,
+"note_off channel=2 note=81 velocity=0 time=0",
+0
+],
+[
+448.0,
+"note_off channel=1 note=38 velocity=0 time=0",
+0
+],
+[
+448.0,
+"pitchwheel channel=2 pitch=1092 time=0",
+0
+],
+[
+448.0,
+"control_change channel=1 control=74 value=40 time=0",
+0
+],
+[
+448.0,
+"note_on channel=2 note=86 velocity=95 time=0",
+0
+],
+[
+449.0,
+"pitchwheel channel=2 pitch=1161 time=0",
+0
+],
+[
+449.0,
+"control_change channel=1 control=74 value=41 time=0",
+0
+],
+[
+450.0,
+"pitchwheel channel=2 pitch=1229 time=0",
+0
+],
+[
+450.0,
+"control_change channel=1 control=74 value=42 time=0",
+0
+],
+[
+451.0,
+"pitchwheel channel=2 pitch=1297 time=0",
+0
+],
+[
+451.0,
+"control_change channel=1 control=74 value=44 time=0",
+0
+],
+[
+451.0,
+"note_on channel=1 note=45 velocity=100 time=0",
+0
+],
+[
+452.0,
+"pitchwheel channel=2 pitch=1365 time=0",
+0
+],
+[
+452.0,
+"control_change channel=1 control=74 value=45 time=0",
+0
+],
+[
+452.0,
+"note_on channel=9 note=36 velocity=98 time=0",
+0
+],
+[
+452.0,
+"note_on channel=9 note=42 velocity=76 time=0",
+0
+],
+[
+453.0,
+"pitchwheel channel=2 pitch=1434 time=0",
+0
+],
+[
+453.0,
+"control_change channel=1 control=74 value=46 time=0",
+0
+],
+[
+454.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+454.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+454.0,
+"pitchwheel channel=2 pitch=1502 time=0",
+0
+],
+[
+454.0,
+"control_change channel=1 control=74 value=48 time=0",
+0
+],
+[
+455.0,
+"pitchwheel channel=2 pitch=1570 time=0",
+0
+],
+[
+455.0,
+"control_change channel=1 control=74 value=49 time=0",
+0
+],
+[
+456.0,
+"note_off channel=2 note=86 velocity=0 time=0",
+0
+],
+[
+456.0,
+"pitchwheel channel=2 pitch=1638 time=0",
+0
+],
+[
+456.0,
+"control_change channel=1 control=74 value=50 time=0",
+0
+],
+[
+456.0,
+"note_on channel=2 note=89 velocity=88 time=0",
+0
+],
+[
+457.0,
+"pitchwheel channel=2 pitch=1707 time=0",
+0
+],
+[
+457.0,
+"control_change channel=1 control=74 value=51 time=0",
+0
+],
+[
+457.0,
+"note_on channel=9 note=36 velocity=92 time=0",
+0
+],
+[
+457.0,
+"note_on channel=9 note=38 velocity=96 time=0",
+0
+],
+[
+458.0,
+"pitchwheel channel=2 pitch=1775 time=0",
+0
+],
+[
+458.0,
+"control_change channel=1 control=74 value=52 time=0",
+0
+],
+[
+459.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+459.0,
+"note_off channel=9 note=38 velocity=0 time=0",
+0
+],
+[
+459.0,
+"pitchwheel channel=2 pitch=1843 time=0",
+0
+],
+[
+459.0,
+"control_change channel=1 control=74 value=54 time=0",
+0
+],
+[
+460.0,
+"pitchwheel channel=2 pitch=1911 time=0",
+0
+],
+[
+460.0,
+"control_change channel=1 control=74 value=55 time=0",
+0
+],
+[
+461.0,
+"pitchwheel channel=2 pitch=1980 time=0",
+0
+],
+[
+461.0,
+"control_change channel=1 control=74 value=56 time=0",
+0
+],
+[
+462.0,
+"pitchwheel channel=2 pitch=2048 time=0",
+0
+],
+[
+462.0,
+"control_change channel=1 control=74 value=58 time=0",
+0
+],
+[
+463.0,
+"pitchwheel channel=2 pitch=2116 time=0",
+0
+],
+[
+463.0,
+"control_change channel=1 control=74 value=59 time=0",
+0
+],
+[
+464.0,
+"note_off channel=2 note=89 velocity=0 time=0",
+0
+],
+[
+464.0,
+"pitchwheel channel=2 pitch=2185 time=0",
+0
+],
+[
+464.0,
+"control_change channel=1 control=74 value=60 time=0",
+0
+],
+[
+464.0,
+"note_on channel=2 note=74 velocity=93 time=0",
+0
+],
+[
+465.0,
+"note_off channel=1 note=45 velocity=0 time=0",
+0
+],
+[
+465.0,
+"pitchwheel channel=2 pitch=2253 time=0",
+0
+],
+[
+465.0,
+"control_change channel=1 control=74 value=61 time=0",
+0
+],
+[
+466.0,
+"pitchwheel channel=2 pitch=2321 time=0",
+0
+],
+[
+466.0,
+"control_change channel=1 control=74 value=62 time=0",
+0
+],
+[
+467.0,
+"pitchwheel channel=2 pitch=2389 time=0",
+0
+],
+[
+467.0,
+"control_change channel=1 control=74 value=64 time=0",
+0
+],
+[
+468.0,
+"pitchwheel channel=2 pitch=2458 time=0",
+0
+],
+[
+468.0,
+"control_change channel=1 control=74 value=65 time=0",
+0
+],
+[
+468.0,
+"note_on channel=9 note=42 velocity=66 time=0",
+0
+],
+[
+468.0,
+"note_on channel=1 note=50 velocity=100 time=0",
+0
+],
+[
+469.0,
+"control_change channel=1 control=74 value=66 time=0",
+0
+],
+[
+470.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+470.0,
+"control_change channel=1 control=74 value=68 time=0",
+0
+],
+[
+471.0,
+"control_change channel=1 control=74 value=69 time=0",
+0
+],
+[
+472.0,
+"note_off channel=2 note=74 velocity=0 time=0",
+0
+],
+[
+472.0,
+"control_change channel=1 control=74 value=70 time=0",
+0
+],
+[
+472.0,
+"note_on channel=2 note=77 velocity=76 time=0",
+0
+],
+[
+473.0,
+"control_change channel=1 control=74 value=71 time=0",
+0
+],
+[
+474.0,
+"control_change channel=1 control=74 value=72 time=0",
+0
+],
+[
+475.0,
+"control_change channel=1 control=74 value=74 time=0",
+0
+],
+[
+475.0,
+"note_on channel=9 note=42 velocity=72 time=0",
+0
+],
+[
+475.0,
+"note_on channel=9 note=42 velocity=64 time=0",
+0
+],
+[
+476.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+476.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+476.0,
+"control_change channel=1 control=74 value=75 time=0",
+0
+],
+[
+477.0,
+"control_change channel=1 control=74 value=76 time=0",
+0
+],
+[
+478.0,
+"control_change channel=1 control=74 value=78 time=0",
+0
+],
+[
+479.0,
+"control_change channel=1 control=74 value=79 time=0",
+0
+],
+[
+480.0,
+"note_off channel=2 note=77 velocity=0 time=0",
+0
+],
+[
+480.0,
+"control_change channel=1 control=74 value=80 time=0",
+0
+],
+[
+480.0,
+"note_on channel=9 note=36 velocity=103 time=0",
+0
+],
+[
+480.0,
+"note_on channel=9 note=42 velocity=67 time=0",
+0
+],
+[
+480.0,
+"note_on channel=2 note=57 velocity=90 time=0",
+0
+],
+[
+480.0,
+"note_on channel=2 note=60 velocity=90 time=0",
+0
+],
+[
+480.0,
+"note_on channel=2 note=69 velocity=80 time=0",
+0
+],
+[
+481.0,
+"control_change channel=1 control=74 value=81 time=0",
+0
+],
+[
+481.0,
+"note_on channel=2 note=64 velocity=90 time=0",
+0
+],
+[
+482.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+482.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+482.0,
+"control_change channel=1 control=74 value=82 time=0",
+0
+],
+[
+483.0,
+"note_off channel=1 note=50 velocity=0 time=0",
+0
+],
+[
+483.0,
+"control_change channel=1 control=74 value=84 time=0",
+0
+],
+[
+484.0,
+"control_change channel=1 control=74 value=85 time=0",
+0
+],
+[
+485.0,
+"control_change channel=1 control=74 value=86 time=0",
+0
+],
+[
+486.0,
+"control_change channel=1 control=74 value=88 time=0",
+0
+],
+[
+486.0,
+"note_on channel=1 note=38 velocity=100 time=0",
+0
+],
+[
+486.0,
+"note_on channel=9 note=42 velocity=54 time=0",
+0
+],
+[
+487.0,
+"control_change channel=1 control=74 value=89 time=0",
+0
+],
+[
+488.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+488.0,
+"note_off channel=2 note=69 velocity=0 time=0",
+0
+],
+[
+488.0,
+"control_change channel=1 control=74 value=90 time=0",
+0
+],
+[
+488.0,
+"note_on channel=2 note=72 velocity=78 time=0",
+0
+],
+[
+489.0,
+"control_change channel=1 control=74 value=91 time=0",
+0
+],
+[
+490.0,
+"control_change channel=1 control=74 value=92 time=0",
+0
+],
+[
+491.0,
+"control_change channel=1 control=74 value=94 time=0",
+0
+],
+[
+492.0,
+"control_change channel=1 control=74 value=95 time=0",
+0
+],
+[
+492.0,
+"note_on channel=9 note=42 velocity=65 time=0",
+0
+],
+[
+493.0,
+"control_change channel=1 control=74 value=96 time=0",
+0
+],
+[
+494.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+494.0,
+"control_change channel=1 control=74 value=98 time=0",
+0
+],
+[
+495.0,
+"control_change channel=1 control=74 value=99 time=0",
+0
+],
+[
+496.0,
+"note_off channel=2 note=72 velocity=0 time=0",
+0
+],
+[
+496.0,
+"control_change channel=1 control=74 value=100 time=0",
+0
+],
+[
+496.0,
+"note_on channel=2 note=76 velocity=88 time=0",
+0
+],
+[
+497.0,
+"control_change channel=1 control=74 value=101 time=0",
+0
+],
+[
+498.0,
+"control_change channel=1 control=74 value=102 time=0",
+0
+],
+[
+498.0,
+"note_on channel=9 note=42 velocity=86 time=0",
+0
+],
+[
+499.0,
+"control_change channel=1 control=74 value=104 time=0",
+0
+],
+[
+500.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+500.0,
+"control_change channel=1 control=74 value=105 time=0",
+0
+],
+[
+501.0,
+"note_off channel=1 note=38 velocity=0 time=0",
+0
+],
+[
+501.0,
+"control_change channel=1 control=74 value=106 time=0",
+0
+],
+[
+502.0,
+"control_change channel=1 control=74 value=108 time=0",
+0
+],
+[
+503.0,
+"control_change channel=1 control=74 value=109 time=0",
+0
+],
+[
+504.0,
+"note_off channel=2 note=57 velocity=0 time=0",
+0
+],
+[
+504.0,
+"note_off channel=2 note=60 velocity=0 time=0",
+0
+],
+[
+504.0,
+"note_off channel=2 note=76 velocity=0 time=0",
+0
+],
+[
+504.0,
+"control_change channel=1 control=74 value=110 time=0",
+0
+],
+[
+504.0,
+"control_change channel=1 control=74 value=20 time=0",
+0
+],
+[
+504.0,
+"note_on channel=9 note=36 velocity=110 time=0",
+0
+],
+[
+504.0,
+"note_on channel=9 note=38 velocity=85 time=0",
+0
+],
+[
+504.0,
+"note_on channel=9 note=42 velocity=80 time=0",
+0
+],
+[
+504.0,
+"note_on channel=2 note=81 velocity=95 time=0",
+0
+],
+[
+504.0,
+"note_on channel=1 note=33 velocity=100 time=0",
+0
+],
+[
+505.0,
+"note_off channel=2 note=64 velocity=0 time=0",
+0
+],
+[
+505.0,
+"control_change channel=1 control=74 value=21 time=0",
+0
+],
+[
+506.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+506.0,
+"note_off channel=9 note=38 velocity=0 time=0",
+0
+],
+[
+506.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+506.0,
+"control_change channel=1 control=74 value=22 time=0",
+0
+],
+[
+507.0,
+"control_change channel=1 control=74 value=24 time=0",
+0
+],
+[
+508.0,
+"control_change channel=1 control=74 value=25 time=0",
+0
+],
+[
+509.0,
+"control_change channel=1 control=74 value=26 time=0",
+0
+],
+[
+510.0,
+"control_change channel=1 control=74 value=28 time=0",
+0
+],
+[
+511.0,
+"control_change channel=1 control=74 value=29 time=0",
+0
+],
+[
+511.0,
+"note_on channel=9 note=42 velocity=74 time=0",
+0
+],
+[
+512.0,
+"note_off channel=2 note=81 velocity=0 time=0",
+0
+],
+[
+512.0,
+"control_change channel=1 control=74 value=30 time=0",
+0
+],
+[
+512.0,
+"note_on channel=2 note=84 velocity=76 time=0",
+0
+],
+[
+513.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+513.0,
+"control_change channel=1 control=74 value=31 time=0",
+0
+],
+[
+514.0,
+"control_change channel=1 control=74 value=32 time=0",
+0
+],
+[
+515.0,
+"control_change channel=1 control=74 value=34 time=0",
+0
+],
+[
+516.0,
+"control_change channel=1 control=74 value=35 time=0",
+0
+],
+[
+516.0,
+"note_on channel=9 note=42 velocity=46 time=0",
+0
+],
+[
+517.0,
+"control_change channel=1 control=74 value=36 time=0",
+0
+],
+[
+518.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+518.0,
+"control_change channel=1 control=74 value=38 time=0",
+0
+],
+[
+519.0,
+"control_change channel=1 control=74 value=39 time=0",
+0
+],
+[
+520.0,
+"note_off channel=2 note=84 velocity=0 time=0",
+0
+],
+[
+520.0,
+"note_off channel=1 note=33 velocity=0 time=0",
+0
+],
+[
+520.0,
+"control_change channel=1 control=74 value=40 time=0",
+0
+],
+[
+520.0,
+"note_on channel=2 note=69 velocity=86 time=0",
+0
+],
+[
+521.0,
+"control_change channel=1 control=74 value=41 time=0",
+0
+],
+[
+522.0,
+"control_change channel=1 control=74 value=42 time=0",
+0
+],
+[
+523.0,
+"control_change channel=1 control=74 value=44 time=0",
+0
+],
+[
+523.0,
+"note_on channel=1 note=40 velocity=100 time=0",
+0
+],
+[
+524.0,
+"control_change channel=1 control=74 value=45 time=0",
+0
+],
+[
+524.0,
+"note_on channel=9 note=42 velocity=76 time=0",
+0
+],
+[
+525.0,
+"control_change channel=1 control=74 value=46 time=0",
+0
+],
+[
+526.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+526.0,
+"control_change channel=1 control=74 value=48 time=0",
+0
+],
+[
+527.0,
+"control_change channel=1 control=74 value=49 time=0",
+0
+],
+[
+528.0,
+"note_off channel=2 note=69 velocity=0 time=0",
+0
+],
+[
+528.0,
+"pitchwheel channel=2 pitch=0 time=0",
+0
+],
+[
+528.0,
+"control_change channel=1 control=74 value=50 time=0",
+0
+],
+[
+528.0,
+"note_on channel=9 note=36 velocity=96 time=0",
+0
+],
+[
+528.0,
+"note_on channel=9 note=42 velocity=55 time=0",
+0
+],
+[
+528.0,
+"note_on channel=2 note=72 velocity=82 time=0",
+0
+],
+[
+529.0,
+"pitchwheel channel=2 pitch=68 time=0",
+0
+],
+[
+529.0,
+"control_change channel=1 control=74 value=51 time=0",
+0
+],
+[
+530.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+530.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+530.0,
+"pitchwheel channel=2 pitch=137 time=0",
+0
+],
+[
+530.0,
+"control_change channel=1 control=74 value=52 time=0",
+0
+],
+[
+531.0,
+"pitchwheel channel=2 pitch=205 time=0",
+0
+],
+[
+531.0,
+"control_change channel=1 control=74 value=54 time=0",
+0
+],
+[
+532.0,
+"pitchwheel channel=2 pitch=273 time=0",
+0
+],
+[
+532.0,
+"control_change channel=1 control=74 value=55 time=0",
+0
+],
+[
+533.0,
+"pitchwheel channel=2 pitch=341 time=0",
+0
+],
+[
+533.0,
+"control_change channel=1 control=74 value=56 time=0",
+0
+],
+[
+534.0,
+"pitchwheel channel=2 pitch=410 time=0",
+0
+],
+[
+534.0,
+"control_change channel=1 control=74 value=58 time=0",
+0
+],
+[
+535.0,
+"pitchwheel channel=2 pitch=478 time=0",
+0
+],
+[
+535.0,
+"control_change channel=1 control=74 value=59 time=0",
+0
+],
+[
+535.0,
+"note_on channel=9 note=42 velocity=52 time=0",
+0
+],
+[
+536.0,
+"note_off channel=2 note=72 velocity=0 time=0",
+0
+],
+[
+536.0,
+"pitchwheel channel=2 pitch=546 time=0",
+0
+],
+[
+536.0,
+"control_change channel=1 control=74 value=60 time=0",
+0
+],
+[
+536.0,
+"note_on channel=2 note=76 velocity=79 time=0",
+0
+],
+[
+537.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+537.0,
+"note_off channel=1 note=40 velocity=0 time=0",
+0
+],
+[
+537.0,
+"pitchwheel channel=2 pitch=614 time=0",
+0
+],
+[
+537.0,
+"control_change channel=1 control=74 value=61 time=0",
+0
+],
+[
+538.0,
+"pitchwheel channel=2 pitch=683 time=0",
+0
+],
+[
+538.0,
+"control_change channel=1 control=74 value=62 time=0",
+0
+],
+[
+539.0,
+"pitchwheel channel=2 pitch=751 time=0",
+0
+],
+[
+539.0,
+"control_change channel=1 control=74 value=64 time=0",
+0
+],
+[
+540.0,
+"pitchwheel channel=2 pitch=819 time=0",
+0
+],
+[
+540.0,
+"control_change channel=1 control=74 value=65 time=0",
+0
+],
+[
+540.0,
+"note_on channel=9 note=42 velocity=63 time=0",
+0
+],
+[
+540.0,
+"note_on channel=1 note=45 velocity=100 time=0",
+0
+],
+[
+541.0,
+"pitchwheel channel=2 pitch=887 time=0",
+0
+],
+[
+541.0,
+"control_change channel=1 control=74 value=66 time=0",
+0
+],
+[
+542.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+542.0,
+"pitchwheel channel=2 pitch=956 time=0",
+0
+],
+[
+542.0,
+"control_change channel=1 control=74 value=68 time=0",
+0
+],
+[
+543.0,
+"pitchwheel channel=2 pitch=1024 time=0",
+0
+],
+[
+543.0,
+"control_change channel=1 control=74 value=69 time=0",
+0
+],
+[
+544.0,
+"note_off channel=2 note=76 velocity=0 time=0",
+0
+],
+[
+544.0,
+"pitchwheel channel=2 pitch=1092 time=0",
+0
+],
+[
+544.0,
+"control_change channel=1 control=74 value=70 time=0",
+0
+],
+[
+544.0,
+"note_on channel=2 note=81 velocity=79 time=0",
+0
+],
+[
+545.0,
+"pitchwheel channel=2 pitch=1161 time=0",
+0
+],
+[
+545.0,
+"control_change channel=1 control=74 value=71 time=0",
+0
+],
+[
+546.0,
+"pitchwheel channel=2 pitch=1229 time=0",
+0
+],
+[
+546.0,
+"control_change channel=1 control=74 value=72 time=0",
+0
+],
+[
+547.0,
+"pitchwheel channel=2 pitch=1297 time=0",
+0
+],
+[
+547.0,
+"control_change channel=1 control=74 value=74 time=0",
+0
+],
+[
+547.0,
+"note_on channel=9 note=36 velocity=107 time=0",
+0
+],
+[
+547.0,
+"note_on channel=9 note=42 velocity=86 time=0",
+0
+],
+[
+548.0,
+"pitchwheel channel=2 pitch=1365 time=0",
+0
+],
+[
+548.0,
+"control_change channel=1 control=74 value=75 time=0",
+0
+],
+[
+549.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+549.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+549.0,
+"pitchwheel channel=2 pitch=1434 time=0",
+0
+],
+[
+549.0,
+"control_change channel=1 control=74 value=76 time=0",
+0
+],
+[
+550.0,
+"pitchwheel channel=2 pitch=1502 time=0",
+0
+],
+[
+550.0,
+"control_change channel=1 control=74 value=78 time=0",
+0
+],
+[
+551.0,
+"pitchwheel channel=2 pitch=1570 time=0",
+0
+],
+[
+551.0,
+"control_change channel=1 control=74 value=79 time=0",
+0
+],
+[
+552.0,
+"note_off channel=2 note=81 velocity=0 time=0",
+0
+],
+[
+552.0,
+"pitchwheel channel=2 pitch=1638 time=0",
+0
+],
+[
+552.0,
+"control_change channel=1 control=74 value=80 time=0",
+0
+],
+[
+552.0,
+"note_on channel=9 note=36 velocity=91 time=0",
+0
+],
+[
+552.0,
+"note_on channel=9 note=38 velocity=95 time=0",
+0
+],
+[
+552.0,
+"note_on channel=9 note=42 velocity=66 time=0",
+0
+],
+[
+552.0,
+"note_on channel=2 note=84 velocity=85 time=0",
+0
+],
+[
+553.0,
+"pitchwheel channel=2 pitch=1707 time=0",
+0
+],
+[
+553.0,
+"control_change channel=1 control=74 value=81 time=0",
+0
+],
+[
+554.0,
+"note_off channel=9 note=36 velocity=0 time=0",
+0
+],
+[
+554.0,
+"note_off channel=9 note=38 velocity=0 time=0",
+0
+],
+[
+554.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+554.0,
+"pitchwheel channel=2 pitch=1775 time=0",
+0
+],
+[
+554.0,
+"control_change channel=1 control=74 value=82 time=0",
+0
+],
+[
+555.0,
+"note_off channel=1 note=45 velocity=0 time=0",
+0
+],
+[
+555.0,
+"pitchwheel channel=2 pitch=1843 time=0",
+0
+],
+[
+555.0,
+"control_change channel=1 control=74 value=84 time=0",
+0
+],
+[
+556.0,
+"pitchwheel channel=2 pitch=1911 time=0",
+0
+],
+[
+556.0,
+"control_change channel=1 control=74 value=85 time=0",
+0
+],
+[
+557.0,
+"pitchwheel channel=2 pitch=1980 time=0",
+0
+],
+[
+557.0,
+"control_change channel=1 control=74 value=86 time=0",
+0
+],
+[
+558.0,
+"pitchwheel channel=2 pitch=2048 time=0",
+0
+],
+[
+558.0,
+"control_change channel=1 control=74 value=88 time=0",
+0
+],
+[
+558.0,
+"note_on channel=1 note=33 velocity=100 time=0",
+0
+],
+[
+559.0,
+"pitchwheel channel=2 pitch=2116 time=0",
+0
+],
+[
+559.0,
+"control_change channel=1 control=74 value=89 time=0",
+0
+],
+[
+559.0,
+"note_on channel=9 note=42 velocity=72 time=0",
+0
+],
+[
+560.0,
+"note_off channel=2 note=84 velocity=0 time=0",
+0
+],
+[
+560.0,
+"pitchwheel channel=2 pitch=2185 time=0",
+0
+],
+[
+560.0,
+"control_change channel=1 control=74 value=90 time=0",
+0
+],
+[
+560.0,
+"note_on channel=2 note=69 velocity=94 time=0",
+0
+],
+[
+561.0,
+"note_off channel=9 note=42 velocity=0 time=0",
+0
+],
+[
+561.0,
+"pitchwheel channel=2 pitch=2253 time=0",
+0
+],
+[
+561.0,
+"control_change channel=1 control=74 value=91 time=0",
+0
+],
+[
+562.0,
+"pitchwheel channel=2 pitch=2321 time=0",
+0
+],
+[
+562.0,
+"control_change channel=1 control=74 value=92 time=0",
+0
+],
+[
+563.0,
+"pitchwheel channel=2 pitch=2389 time=0",
+0
+],
+[
+563.0,
+"control_change channel=1 control=74 value=94 time=0",
+0
+],
+[
+564.0,
+"pitchwheel channel=2 pitch=2458 time=0",
+0
+],
+[
+564.0,
+"control_change channel=1 control=74 value=95 time=0",
+0
+],
+[
+565.0,
+"control_change channel=1 control=74 value=96 time=0",
+0
+],
+[
+566.0,
+"control_change channel=1 control=74 value=98 time=0",
+0
+],
+[
+567.0,
+"control_change channel=1 control=74 value=99 time=0",
+0
+],
+[
+568.0,
+"note_off channel=2 note=69 velocity=0 time=0",
+0
+],
+[
+568.0,
+"control_change channel=1 control=74 value=100 time=0",
+0
+],
+[
+568.0,
+"note_on channel=2 note=72 velocity=95 time=0",
+0
+],
+[
+569.0,
+"control_change channel=1 control=74 value=101 time=0",
+0
+],
+[
+570.0,
+"control_change channel=1 control=74 value=102 time=0",
+0
+],
+[
+571.0,
+"control_change channel=1 control=74 value=104 time=0",
+0
+],
+[
+572.0,
+"control_change channel=1 control=74 value=105 time=0",
+0
+],
+[
+573.0,
+"note_off channel=1 note=33 velocity=0 time=0",
+0
+],
+[
+573.0,
+"control_change channel=1 control=74 value=106 time=0",
+0
+],
+[
+574.0,
+"control_change channel=1 control=74 value=108 time=0",
+0
+],
+[
+575.0,
+"control_change channel=1 control=74 value=109 time=0",
+0
+],
+[
+576.0,
+"note_off channel=2 note=72 velocity=0 time=0",
+0
+]
+]
+}

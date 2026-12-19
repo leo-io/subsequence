@@ -571,7 +571,11 @@ def test_apply_groove_strength_out_of_range_raises () -> None:
 
 def _percent_groups (grid: float) -> typing.List[str]:
 
-	"""Whole percentages from 50 to 79 grouped by the pulse the swung note lands on, as "first–last"."""
+	"""Whole percentages from 50 to 79 grouped by the pulse the swung note lands on at 24 PPQN, as "first–last".
+
+	The docstring lists the groups at ``ppqn=24``, where whole pulses are
+	coarse enough to merge percentages; at the default 960 none merge.
+	"""
 
 	landed: typing.Dict[int, typing.List[int]] = {}
 	offbeat = int(grid * 24)
@@ -579,7 +583,7 @@ def _percent_groups (grid: float) -> typing.List[str]:
 	for percent in range(50, 80):
 		step = subsequence.pattern.Step()
 		step.notes.append(subsequence.pattern.Note(pitch=42, velocity=80, duration=1, channel=9))
-		moved = subsequence.groove.apply_groove({offbeat: step}, subsequence.groove.Groove.swing(percent, grid))
+		moved = subsequence.groove.apply_groove({offbeat: step}, subsequence.groove.Groove.swing(percent, grid), pulses_per_quarter=24)
 		(pulse,) = moved.keys()
 		landed.setdefault(pulse, []).append(percent)
 
@@ -610,7 +614,7 @@ def _swung_note_at (local_pulse: int, origin_pulse: int, percent: float = 57.0) 
 	step = subsequence.pattern.Step()
 	step.notes.append(subsequence.pattern.Note(pitch=42, velocity=80, duration=1, channel=9))
 	moved = subsequence.groove.apply_groove(
-		{local_pulse: step}, subsequence.groove.Groove.swing(percent), origin_pulse=origin_pulse
+		{local_pulse: step}, subsequence.groove.Groove.swing(percent), pulses_per_quarter=24, origin_pulse=origin_pulse
 	)
 	(pulse,) = moved.keys()
 
@@ -659,7 +663,7 @@ def test_a_pattern_that_is_not_a_whole_number_of_groove_cycles_swings_with_the_b
 
 	"""Three sixteenths long: its hits that fall on a second sixteenth are delayed like every other part's (#2788)."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 
 	@composition.pattern(channel=10, beats=0.75, reschedule_lookahead=0.75)
 	def hats (p: typing.Any) -> None:
@@ -673,7 +677,7 @@ def test_a_whole_bar_pattern_swings_exactly_as_it_did_before (patch_midi: None, 
 
 	"""Sixteen hats a bar over two bars: every off-step still one pulse late, and bar 2 repeats bar 1."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 
 	@composition.pattern(channel=10, beats=4)
 	def hats (p: typing.Any) -> None:
@@ -690,7 +694,7 @@ def test_a_triggered_part_swings_by_where_it_lands_in_the_piece (patch_midi: Non
 
 	"""A swung one-shot landing on a second sixteenth is delayed like every other part; landing on a downbeat, it is not."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 	scheduled: typing.List[typing.Tuple[int, typing.List[int]]] = []
 
 	monkeypatch.setattr(composition, "_schedule_one_shot", lambda pattern, start_pulse: scheduled.append((start_pulse, sorted(pattern.steps))))

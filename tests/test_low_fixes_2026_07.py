@@ -28,7 +28,7 @@ def make_builder (cycle: int = 0, length: float = 4.0) -> typing.Tuple[subsequen
 
 	"""Build a standalone PatternBuilder over a fresh pattern for testing."""
 
-	pat = subsequence.pattern.Pattern(channel=0, length=length)
+	pat = subsequence.pattern.Pattern(channel=0, length=length, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pat, cycle=cycle)
 
 	return builder, pat
@@ -418,7 +418,7 @@ def test_add_sequence_empty_velocity_list_raises_musically () -> None:
 	Previously a bare ZeroDivisionError from the velocity modulo.
 	"""
 
-	pat = subsequence.pattern.Pattern(channel=0)
+	pat = subsequence.pattern.Pattern(channel=0, pulses_per_beat=24)
 
 	with pytest.raises(ValueError) as exc:
 		pat.add_sequence([1, 0, 1], spacing_pulses=6, pitch=60, velocity=[])

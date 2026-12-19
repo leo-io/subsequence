@@ -2,7 +2,7 @@
 Ableton Link clock adapter for Subsequence.
 
 Wraps ``aalink.Link`` and adapts its asyncio-native API to Subsequence's
-24 PPQN pulse model.  Requires the optional ``link`` extra:
+pulse clock.  Requires the optional ``link`` extra:
 
 ```shell
 pip install subsequence[link]
@@ -12,8 +12,8 @@ Usage::
 
     link_clock = LinkClock(bpm=120, quantum=4.0)    # made on the running event loop
     beat_origin = await link_clock.wait_for_bar()
-    # ... in the pulse loop, stepping one pulse at a time:
-    beat = await link_clock.sync(1 / PPQN)
+    # ... in the clock loop, stepping one wake cell at a time:
+    beat = await link_clock.sync(1 / wake_ppqn)
 
 ``sync`` takes a **period**, not a position: aalink resumes at the next
 multiple of what it is given.  Requires aalink 0.2 or later.
@@ -106,9 +106,11 @@ class LinkClock:
 		as the one intended: the piece played at exactly half tempo, while the
 		display went on showing the right BPM (#2993).
 
-		So the sequencer steps with ``await sync(1 / PPQN)`` - the next pulse
-		lattice point, wherever the session has got to - and reads the beat it
-		is handed rather than assuming which one it asked for.
+		So the sequencer steps with ``await sync(1 / wake_ppqn)`` - the next
+		point of a lattice a twenty-fourth of a beat apart by default, wherever
+		the session has got to, and whatever the internal resolution - and
+		reads the beat it is handed rather than assuming which one it asked
+		for.
 		"""
 		return float(await self._link.sync(period))
 

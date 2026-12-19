@@ -44,6 +44,7 @@ import subsequence.pattern_builder
 import subsequence.progressions
 import subsequence.sequence_utils
 import subsequence.sequencer
+import subsequence.timebase
 import subsequence.voicings
 import subsequence.weighted_graph
 import subsequence.conductor
@@ -1667,7 +1668,11 @@ class Composition:
 		record: bool = False,
 		record_filename: typing.Optional[str] = None,
 		zero_indexed_channels: bool = False,
-		latency_ms: float = 0.0
+		latency_ms: float = 0.0,
+		ppqn: int = subsequence.timebase.DEFAULT_PPQN,
+		export_ppqn: typing.Optional[int] = None,
+		control_ppqn: int = subsequence.timebase.DEFAULT_CONTROL_PPQN,
+		wake_ppqn: int = subsequence.timebase.DEFAULT_WAKE_PPQN
 	) -> None:
 
 		"""
@@ -1741,6 +1746,29 @@ class Composition:
 				(e.g. a software sampler) so Subsequence delays faster
 				devices to line everything up. See ``midi_output()`` for
 				additional devices.
+			ppqn: Internal timing resolution in pulses per quarter note
+				(default 960).  Every note, controller and callback lands on a
+				whole pulse of it, so at 960 a swing, groove or ``randomize()``
+				moves a note by as little as half a millisecond at 120 BPM.  It
+				must be a positive multiple of 24 (24, 48, 96, 192, 240, 480,
+				960, 1920...).  ``ppqn=24`` is the resolution Subsequence used
+				before it was configurable, and reproduces that timing exactly.
+				Fixed for the composition's life.
+			export_ppqn: Ticks per quarter note in a rendered or recorded
+				``.mid`` file.  ``None`` (default) means 960, or *ppqn* if that
+				is finer, so a file never loses what was played.
+			control_ppqn: How many control steps a quarter note holds - the
+				grid ramps send on (default 24).  ``cc_ramp()``,
+				``pitch_bend_ramp()``, the NRPN, RPN and OSC ramps, glides and
+				``target_bpm()`` send at most once a step, and their
+				``resolution=`` counts steps, so a finer *ppqn* places their
+				messages more exactly without sending more of them.  Raise it
+				(48, 96) for smoother ramps over a fast connection; it must
+				divide *ppqn*.
+			wake_ppqn: The fewest times a quarter note the real-time clock
+				wakes when nothing is due (default 24).  The clock goes from one
+				due pulse to the next, so this only bounds how soon it notices
+				MIDI input arriving on another thread.  It must divide *ppqn*.
 
 		Example:
 			```python
@@ -1800,7 +1828,11 @@ class Composition:
 			initial_bpm = bpm,
 			time_signature = time_signature,
 			record = record,
-			record_filename = record_filename
+			record_filename = record_filename,
+			ppqn = ppqn,
+			export_ppqn = export_ppqn,
+			control_ppqn = control_ppqn,
+			wake_ppqn = wake_ppqn,
 		)
 
 		self._harmonic_state: typing.Optional[subsequence.harmonic_state.HarmonicState] = None
@@ -2344,6 +2376,28 @@ class Composition:
 	def bar_beats (self) -> float:
 		"""How many beats (quarter notes) one bar lasts: ``beats × 4 / unit``, so 3.0 in 6/8."""
 		return subsequence.metre.bar_beats(self.time_signature)
+
+	@property
+	def ppqn (self) -> int:
+
+		"""The internal timing resolution, in pulses per quarter note: 960 unless ``Composition(ppqn=)`` chose another.
+
+		Read-only: every queued note and rebuild is counted in it, so it is
+		fixed when the composition is made.
+		"""
+
+		return self._sequencer.pulses_per_beat
+
+	def _new_pattern (self, channel: int, length: float, **kwargs: typing.Any) -> subsequence.pattern.Pattern:
+
+		"""A Pattern counted in this composition's resolution and control grid."""
+
+		return subsequence.pattern.Pattern(
+			channel, length,
+			pulses_per_beat = self._sequencer.pulses_per_beat,
+			control_ppqn = self._sequencer.control_ppqn,
+			**kwargs,
+		)
 
 	def _require_harmonic_state (self) -> subsequence.harmonic_state.HarmonicState:
 		"""Return the active HarmonicState, raising ValueError if none is configured."""
@@ -4144,7 +4198,8 @@ class Composition:
 
 		When enabled, Subsequence acts as a MIDI clock master and sends
 		standard clock messages on the output port: a Start message (0xFA)
-		when playback begins, a Clock tick (0xF8) on every pulse (24 PPQN),
+		when playback begins, a Clock tick (0xF8) 24 times a quarter note
+		whatever the composition's ``ppqn`` (one every 40 pulses at 960),
 		and a Stop message (0xFC) when playback ends.
 
 		This allows hardware synthesisers, drum machines, and effect units to
@@ -5788,9 +5843,9 @@ class Composition:
 
 		drum_map = rule.drum_note_map if rule.drum_note_map is not None else self._transition_drum_map(rule.channel)
 
-		pattern = subsequence.pattern.Pattern(
-			channel = rule.channel,
-			length = float(rule.fill.length),
+		pattern = self._new_pattern(
+			rule.channel,
+			float(rule.fill.length),
 			device = self._resolve_device_id(rule.device),
 		)
 
@@ -6638,13 +6693,13 @@ class Composition:
 			) or random.Random()
 
 			# Create a temporary Pattern
-			pattern = subsequence.pattern.Pattern(channel=resolved_channel, length=beat_length, device=resolved_device_idx, mirrors=resolved_mirrors)
+			pattern = self._new_pattern(resolved_channel, beat_length, device=resolved_device_idx, mirrors=resolved_mirrors)
 
 			# Calculate the start pulse based on quantize, before the build, so the
 			# builder knows where on the song's timeline it will play (a groove
 			# counts its slots from there, #2788).
 			current_pulse = self._sequencer.pulse_count
-			pulses_per_beat = subsequence.constants.MIDI_QUARTER_NOTE
+			pulses_per_beat = self._sequencer.pulses_per_beat
 
 			if quantize == 0:
 				# Immediate: use current pulse
@@ -7493,6 +7548,8 @@ class Composition:
 					reschedule_lookahead = pending.reschedule_lookahead,
 					device = pending.device,
 					mirrors = pending.mirrors,
+					pulses_per_beat = composition_ref._sequencer.pulses_per_beat,
+					control_ppqn = composition_ref._sequencer.control_ppqn,
 				)
 
 				# What the source last declared, so a save can apply only what

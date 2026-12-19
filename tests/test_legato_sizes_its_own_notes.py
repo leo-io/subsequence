@@ -26,7 +26,7 @@ E_MINOR = subsequence.chords.Chord(root_pc=4, quality="minor")
 
 def _builder () -> typing.Tuple[subsequence.pattern.Pattern, subsequence.pattern_builder.PatternBuilder]:
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 
 	return pattern, subsequence.pattern_builder.PatternBuilder(pattern=pattern, cycle=0, default_grid=16)
 

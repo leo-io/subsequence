@@ -26,7 +26,7 @@ EVERY_STEP = set(range(16))
 
 def _builder (seed: int) -> subsequence.pattern_builder.PatternBuilder:
 
-	pattern = subsequence.pattern.Pattern(channel=9, length=4)
+	pattern = subsequence.pattern.Pattern(channel=9, length=4, pulses_per_beat=24)
 
 	return subsequence.pattern_builder.PatternBuilder(
 		pattern=pattern, cycle=0, default_grid=16, drum_note_map={"kick_1": KICK}, rng=random.Random(seed),

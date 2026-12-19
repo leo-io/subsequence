@@ -21,7 +21,7 @@ def _glide (first: int, second: int, verb: str = "portamento", tuning: typing.Op
 
 	"""The bends of a two-note glide from *first* to *second*, as (pulse, value, priority) in laid order."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 	p = subsequence.pattern_builder.PatternBuilder(pattern=pattern, cycle=0, default_grid=16)
 	p.note(first, beat=0, velocity=90, duration=1)
 	p.note(second, beat=1, velocity=90, duration=1)
@@ -113,7 +113,7 @@ def test_a_bend_is_still_shifted_by_the_note_it_bends () -> None:
 
 	"""A guard: bend() has no target, so it keeps the additive shift.  This passed before #3476 as well."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 	p = subsequence.pattern_builder.PatternBuilder(pattern=pattern, cycle=0, default_grid=16)
 	p.note(62, beat=0, velocity=90, duration=1)
 	p.bend(0, amount=0.25)

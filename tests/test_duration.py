@@ -9,7 +9,7 @@ def test_duration_fixed_value () -> None:
 
 	"""Test duration() sets a fixed note length relative to a quarter note."""
 
-	pat = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pat = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pat, cycle=0)
 
 	# Place notes with different durations
@@ -27,7 +27,7 @@ def test_duration_short_value () -> None:
 
 	"""Test a very short fixed duration."""
 
-	pat = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pat = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pat, cycle=0)
 
 	builder.note(60, 0.0)
@@ -42,7 +42,7 @@ def test_duration_long_value () -> None:
 
 	"""Test a value > 1.0 (a ringing, tenuto-like length but valid parameter)."""
 
-	pat = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pat = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pat, cycle=0)
 
 	builder.note(60, 0.0)
@@ -57,7 +57,7 @@ def test_duration_minimum_one_pulse () -> None:
 
 	"""Ensure duration is at least 1 pulse."""
 
-	pat = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pat = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pat, cycle=0)
 
 	builder.note(60, 0.0)
@@ -83,7 +83,7 @@ def test_duration_below_its_floor_is_clamped_not_rejected () -> None:
 	silence, which is the trade.
 	"""
 
-	pat = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pat = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pat, cycle=0)
 
 	builder.note(60, 0.0)
@@ -98,7 +98,7 @@ def test_staccato_name_removed () -> None:
 
 	"""The old staccato() name is gone — a hard break, not an alias."""
 
-	pat = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pat = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pat, cycle=0)
 
 	assert not hasattr(builder, "staccato")

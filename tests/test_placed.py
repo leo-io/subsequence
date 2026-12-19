@@ -29,7 +29,7 @@ def _builder (
 
 	"""A PatternBuilder over a bare 4-beat pattern (no MIDI required)."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4, device=0, mirrors=mirrors)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, device=0, mirrors=mirrors, pulses_per_beat=24)
 
 	return subsequence.pattern_builder.PatternBuilder(
 		pattern, cycle=0, drum_note_map=drum_note_map,
@@ -322,7 +322,7 @@ def test_only_this_build_is_reported () -> None:
 	drawing from ``placed()`` alone sees the cycle, not the sustain.
 	"""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4, device=0)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, device=0, pulses_per_beat=24)
 
 	first = subsequence.pattern_builder.PatternBuilder(pattern, cycle=0)
 	first.drone(48)

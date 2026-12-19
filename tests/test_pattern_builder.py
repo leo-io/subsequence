@@ -25,7 +25,7 @@ def _make_builder (channel: int = 0, length: float = 4, drum_note_map: typing.Op
 	if default_grid is None:
 		default_grid = round(length / subsequence.constants.durations.SIXTEENTH)
 
-	pattern = subsequence.pattern.Pattern(channel=channel, length=length)
+	pattern = subsequence.pattern.Pattern(channel=channel, length=length, pulses_per_beat=24)
 
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern = pattern,
@@ -338,7 +338,7 @@ def test_add_note_origin_passthrough () -> None:
 
 	"""``Pattern.add_note`` forwards ``origin`` to the Note; default is None."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 
 	pattern.add_note(position=0, pitch=44, velocity=100, duration=6, origin="hi_hat_closed")
 	pattern.add_note(position=6, pitch=60, velocity=100, duration=6)
@@ -351,7 +351,7 @@ def test_note_primary_unmapped_when_only_mirror_has_it () -> None:
 
 	"""A name absent from the primary map but present in a mirror's is placed as primary_unmapped."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4, mirrors=[(1, 5, {"crash": 49})])
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, mirrors=[(1, 5, {"crash": 49})], pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pattern, cycle=0, drum_note_map={"kick": 36}, default_grid=16)
 
 	builder.note("crash", beat=0)
@@ -1633,7 +1633,7 @@ def test_hit_steps_probability_partial () -> None:
 
 	"""Intermediate probability should place some but not all hits."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern = pattern,
@@ -1654,7 +1654,7 @@ def test_euclidean_with_rng_deterministic () -> None:
 
 	def build_with_seed (seed: int) -> set:
 
-		pattern = subsequence.pattern.Pattern(channel=0, length=4)
+		pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 
 		builder = subsequence.pattern_builder.PatternBuilder(
 			pattern = pattern,
@@ -1680,7 +1680,7 @@ def test_bresenham_with_rng_deterministic () -> None:
 
 	def build_with_seed (seed: int) -> set:
 
-		pattern = subsequence.pattern.Pattern(channel=0, length=4)
+		pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 
 		builder = subsequence.pattern_builder.PatternBuilder(
 			pattern = pattern,
@@ -1702,7 +1702,7 @@ def test_builder_rng_available () -> None:
 
 	"""Builder should expose an rng attribute."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern = pattern,
@@ -1723,7 +1723,7 @@ def test_builder_rng_default_unseeded () -> None:
 
 	"""When no rng is provided, builder should create a fresh Random."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern = pattern,
@@ -1739,7 +1739,7 @@ def test_dropout_uses_builder_rng () -> None:
 
 	def build_with_seed (seed: int) -> int:
 
-		pattern = subsequence.pattern.Pattern(channel=0, length=4)
+		pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 
 		builder = subsequence.pattern_builder.PatternBuilder(
 			pattern = pattern,
@@ -1765,7 +1765,7 @@ def test_grid_property_default () -> None:
 
 	"""p.grid returns 16 for a standard 4-beat pattern."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern = pattern,
 		cycle = 0,
@@ -1779,7 +1779,7 @@ def test_grid_property_custom () -> None:
 
 	"""p.grid returns the grid set by a unit-based pattern."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=1.5)  # 6 * SIXTEENTH
+	pattern = subsequence.pattern.Pattern(channel=0, length=1.5, pulses_per_beat=24)  # 6 * SIXTEENTH
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern = pattern,
 		cycle = 0,
@@ -1794,7 +1794,7 @@ def test_float_length_hit_steps () -> None:
 
 	"""hit_steps should work with a float pattern length."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=10.5)
+	pattern = subsequence.pattern.Pattern(channel=0, length=10.5, pulses_per_beat=24)
 
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern = pattern,
@@ -1813,7 +1813,7 @@ def test_float_length_repeat () -> None:
 
 	"""fill should work with a float pattern length."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=3.5)
+	pattern = subsequence.pattern.Pattern(channel=0, length=3.5, pulses_per_beat=24)
 
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern = pattern,
@@ -1832,7 +1832,7 @@ def test_float_length_euclidean () -> None:
 
 	"""euclidean should work with a float pattern length."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=10.5)
+	pattern = subsequence.pattern.Pattern(channel=0, length=10.5, pulses_per_beat=24)
 
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern = pattern,
@@ -1851,7 +1851,7 @@ def test_float_length_bresenham () -> None:
 
 	"""bresenham should work with a float pattern length."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=5.5)
+	pattern = subsequence.pattern.Pattern(channel=0, length=5.5, pulses_per_beat=24)
 
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern = pattern,
@@ -1870,7 +1870,7 @@ def test_set_length_updates_pattern () -> None:
 
 	"""set_length should change the underlying pattern's length."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern = pattern,
@@ -1888,7 +1888,7 @@ def test_set_length_affects_repeat () -> None:
 
 	"""After set_length, fill should use the new length."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern = pattern,
@@ -2177,7 +2177,7 @@ def test_every_fires_on_matching_cycle () -> None:
 
 	"""every() should apply the transform when cycle is a multiple of n."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern = pattern,
@@ -2196,7 +2196,7 @@ def test_every_skips_non_matching_cycle () -> None:
 
 	"""every() should skip the transform when cycle is not a multiple of n."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern = pattern,
@@ -2215,7 +2215,7 @@ def test_every_fires_on_cycle_zero () -> None:
 
 	"""every() should fire on cycle 0 (the first cycle)."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern = pattern,
@@ -2918,7 +2918,7 @@ def test_param_returns_tweaked_value () -> None:
 
 	"""p.param() should return the tweaked value when set."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern = pattern,
@@ -3172,7 +3172,7 @@ def test_cc_ramp_resolution_zero_raises () -> None:
 
 	pattern, builder = _make_builder(length=4)
 
-	with pytest.raises(ValueError, match="resolution must be at least 1 pulse"):
+	with pytest.raises(ValueError, match="resolution must be at least 1 control step"):
 		builder.cc_ramp(74, 0, 127, beat_start=0, beat_end=1, resolution=0)
 
 
@@ -3227,7 +3227,7 @@ def test_cc_events_cleared_on_rebuild () -> None:
 
 	"""Pattern.cc_events should be reset to [] each cycle."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 
 	pattern.cc_events.append(
 		subsequence.pattern.CcEvent(pulse=0, message_type='control_change', control=74, value=100)
@@ -3363,7 +3363,7 @@ def test_osc_events_cleared_on_rebuild () -> None:
 
 	"""Pattern.osc_events should be reset to [] each cycle."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 
 	pattern.osc_events.append(
 		subsequence.pattern.OscEvent(pulse=0, address="/fader", args=(0.5,))
@@ -3457,7 +3457,7 @@ def test_bend_resolution_zero_raises () -> None:
 	_, builder = _make_builder(length=4)
 	builder._pattern.add_note(position=0, pitch=40, velocity=80, duration=24)
 
-	with pytest.raises(ValueError, match="resolution must be at least 1 pulse"):
+	with pytest.raises(ValueError, match="resolution must be at least 1 control step"):
 		builder.bend(note=0, amount=0.5, resolution=0)
 
 
@@ -5602,7 +5602,7 @@ def test_nrpn_name_map_resolves_string () -> None:
 
 	"""String parameter names resolve via the pattern's nrpn_name_map."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern = pattern,
 		cycle = 0,
@@ -5800,7 +5800,7 @@ def test_data_read_write () -> None:
 	"""p.data supports standard dict read/write."""
 
 	shared = {}
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern=pattern, cycle=0, default_grid=16, data=shared
 	)
@@ -5815,7 +5815,7 @@ def test_data_get_default_when_missing () -> None:
 	"""p.data.get() returns the default when the key is absent."""
 
 	shared = {}
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern=pattern, cycle=0, default_grid=16, data=shared
 	)
@@ -5829,8 +5829,8 @@ def test_data_cross_pattern () -> None:
 	"""Two builders sharing the same dict can read each other's writes."""
 
 	shared = {}
-	pat_a = subsequence.pattern.Pattern(channel=0, length=4)
-	pat_b = subsequence.pattern.Pattern(channel=1, length=4)
+	pat_a = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
+	pat_b = subsequence.pattern.Pattern(channel=1, length=4, pulses_per_beat=24)
 
 	builder_a = subsequence.pattern_builder.PatternBuilder(
 		pattern=pat_a, cycle=0, default_grid=16, data=shared
@@ -5848,7 +5848,7 @@ def test_data_persists_across_rebuilds () -> None:
 	"""Values survive a rebuild (new builder instance, same dict reference)."""
 
 	shared = {}
-	pat = subsequence.pattern.Pattern(channel=0, length=4)
+	pat = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 
 	builder_1 = subsequence.pattern_builder.PatternBuilder(
 		pattern=pat, cycle=0, default_grid=16, data=shared

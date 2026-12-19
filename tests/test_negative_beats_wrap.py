@@ -34,7 +34,7 @@ def _builder (length: float = 4.0) -> subsequence.pattern_builder.PatternBuilder
 
 	"""A standalone builder over a fresh pattern."""
 
-	pattern = subsequence.pattern.Pattern(channel = 0, length = length)
+	pattern = subsequence.pattern.Pattern(channel = 0, length = length, pulses_per_beat = 24)
 
 	return subsequence.pattern_builder.PatternBuilder(
 		pattern = pattern,
@@ -299,7 +299,7 @@ def test_a_recording_that_starts_with_silence_keeps_it (tmp_path: pathlib.Path, 
 	"""The origin is still pulse 0, so a piece that comes in on bar 2 still does."""
 
 	filename = str(tmp_path / "late.mid")
-	sequencer = subsequence.sequencer.Sequencer(record = True, record_filename = filename)
+	sequencer = subsequence.sequencer.Sequencer(record = True, record_filename = filename, ppqn = 24, export_ppqn = 480)
 	sequencer.recorded_events.clear()
 
 	sequencer._record_event(96, mido.Message("note_on", channel = 0, note = 60, velocity = 100))
@@ -316,7 +316,7 @@ def test_an_event_before_the_start_does_not_shift_the_file (tmp_path: pathlib.Pa
 	"""A negative pulse became the origin's problem: everything after it moved late."""
 
 	filename = str(tmp_path / "early.mid")
-	sequencer = subsequence.sequencer.Sequencer(record = True, record_filename = filename)
+	sequencer = subsequence.sequencer.Sequencer(record = True, record_filename = filename, ppqn = 24, export_ppqn = 480)
 	sequencer.recorded_events.clear()
 
 	sequencer._record_event(-24, mido.Message("control_change", channel = 0, control = 74, value = 64))

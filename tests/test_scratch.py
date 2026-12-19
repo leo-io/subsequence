@@ -27,7 +27,7 @@ def _builder (
 
 	"""A PatternBuilder over a bare 4-beat pattern (no MIDI required)."""
 
-	pattern = subsequence.pattern.Pattern(channel=3, length=4, device=2)
+	pattern = subsequence.pattern.Pattern(channel=3, length=4, device=2, pulses_per_beat=24)
 
 	return subsequence.pattern_builder.PatternBuilder(
 		pattern, cycle=0, rng=rng or random.Random(7), stream_seed=stream_seed, **context,
@@ -216,7 +216,7 @@ def _cycles (fresh_stream_each_cycle: bool, cycles: int = 4) -> typing.List[typi
 		if fresh_stream_each_cycle:
 			stream = random.Random(7)
 
-		pattern = subsequence.pattern.Pattern(channel=3, length=4)
+		pattern = subsequence.pattern.Pattern(channel=3, length=4, pulses_per_beat=24)
 		builder = subsequence.pattern_builder.PatternBuilder(pattern, cycle=cycle, rng=stream, stream_seed=12345)
 		builder.ghost_fill(60, density=0.5)
 		layer = builder.scratch("hats").ghost_fill(42, density=0.5)
@@ -255,7 +255,7 @@ def _rendered_bars (tmp_path: typing.Any, locked: bool, name: str) -> typing.Lis
 	import mido
 	import subsequence
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=3)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=3, ppqn=24, export_ppqn=480)
 
 	@composition.pattern(channel=10, beats=4)
 	def kit (p: typing.Any) -> None:
@@ -303,6 +303,7 @@ def _kit_builder () -> subsequence.pattern_builder.PatternBuilder:
 		channel = 9,
 		length = 4,
 		mirrors = [(0, 10, {"kick": 60, "snare": 62, "clap": 65})],
+		pulses_per_beat = 24,
 	)
 
 	return subsequence.pattern_builder.PatternBuilder(

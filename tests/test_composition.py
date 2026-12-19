@@ -17,7 +17,7 @@ def test_composition_creates_sequencer (patch_midi: None) -> None:
 
 	"""Composition should create a working sequencer with the given device and BPM."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=140, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=140, key="C", ppqn=24)
 
 	assert composition._sequencer is not None
 	assert composition._sequencer.current_bpm == 140
@@ -29,7 +29,7 @@ def test_composition_harmony_creates_state (patch_midi: None) -> None:
 
 	"""Calling harmony() should create a HarmonicState with the given parameters."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="E")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="E", ppqn=24)
 
 	composition.harmony(
 		style = "turnaround_global",
@@ -48,7 +48,7 @@ def test_composition_harmony_without_key_raises (patch_midi: None) -> None:
 
 	"""Calling harmony() without a key should raise ValueError."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, ppqn=24)
 
 	with pytest.raises(ValueError):
 		composition.harmony(style="turnaround_global", cycle_beats=4)
@@ -58,7 +58,7 @@ def test_harmony_preserves_history_across_calls (patch_midi: None) -> None:
 
 	"""Calling harmony() again should preserve chord history from the previous state."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 	composition.harmony(style="functional_major", key_pull=0.5)
 
 	# Build up history by stepping through several chords.
@@ -81,7 +81,7 @@ def test_harmony_drops_current_chord_on_graph_switch (patch_midi: None) -> None:
 
 	"""Switching graph style should not preserve a chord that doesn't exist in the new graph."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 	composition.harmony(style="functional_major", key_pull=0.5)
 
 	# Step a few times to build history and move away from tonic.
@@ -108,7 +108,7 @@ def test_pattern_decorator_registers_pending (patch_midi: None) -> None:
 
 	"""The pattern decorator should register a pending pattern without scheduling immediately."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 
 	@composition.pattern(channel=10, beats=4)
 	def my_pattern (p: "subsequence.pattern_builder.PatternBuilder") -> None:
@@ -123,7 +123,7 @@ def test_pattern_decorator_returns_original_function (patch_midi: None) -> None:
 
 	"""The pattern decorator should return the original function unchanged."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 
 	def my_fn (p: "subsequence.pattern_builder.PatternBuilder") -> None:
 		pass
@@ -137,7 +137,7 @@ def test_build_pattern_from_pending_calls_builder (patch_midi: None) -> None:
 
 	"""Building a pattern from pending should call the builder function."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 	calls = []
 
 	def my_builder (p: "subsequence.pattern_builder.PatternBuilder") -> None:
@@ -164,7 +164,7 @@ def test_build_pattern_rebuilds_on_reschedule (patch_midi: None) -> None:
 
 	"""The decorator pattern should re-run the builder on on_reschedule."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 	call_count = [0]
 
 	def my_builder (p: "subsequence.pattern_builder.PatternBuilder") -> None:
@@ -197,7 +197,7 @@ def test_drone_raw_events_do_not_accumulate_across_cycles (patch_midi: None) -> 
 	``note_off``) accumulated and re-fired on every reschedule instead of once.
 	"""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 
 	def drone_builder (p: "subsequence.pattern_builder.PatternBuilder") -> None:
 		p.drone(60)
@@ -225,7 +225,7 @@ def test_builder_exception_produces_silent_pattern (patch_midi: None) -> None:
 
 	"""A builder that raises should produce an empty (silent) pattern, not crash."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 
 	def bad_builder (p: "subsequence.pattern_builder.PatternBuilder") -> None:
 		raise RuntimeError("intentional test error")
@@ -271,7 +271,7 @@ def test_builder_cycle_injection (patch_midi: None) -> None:
 
 	"""The builder should receive the current cycle count."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 	received_cycles = []
 
 	def my_builder (p: "subsequence.pattern_builder.PatternBuilder") -> None:
@@ -301,7 +301,7 @@ def test_chord_injection (patch_midi: None) -> None:
 
 	"""Builder functions with a chord parameter should receive the current chord."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="E")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="E", ppqn=24)
 
 	composition.harmony(
 		style = "turnaround_global",
@@ -343,7 +343,7 @@ def test_chord_not_injected_without_parameter (patch_midi: None) -> None:
 
 	"""Builder functions without a chord parameter should work without harmony."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 	calls = []
 
 	def my_builder (p: "subsequence.pattern_builder.PatternBuilder") -> None:
@@ -367,7 +367,7 @@ def test_data_store_exists (patch_midi: None) -> None:
 
 	"""Composition should have an empty data dict on creation."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 
 	assert isinstance(composition.data, dict)
 	assert len(composition.data) == 0
@@ -377,7 +377,7 @@ def test_schedule_registers_pending (patch_midi: None) -> None:
 
 	"""Calling schedule() should append to _pending_scheduled."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 
 	def my_task () -> None:
 		pass
@@ -393,7 +393,7 @@ def test_data_accessible_from_builder (patch_midi: None) -> None:
 
 	"""Builder functions should be able to read composition.data via closure."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 	composition.data["test_key"] = 42
 	read_values = []
 
@@ -418,7 +418,7 @@ def test_data_default_when_not_set (patch_midi: None) -> None:
 
 	"""Data store get() should return the default when key is not set."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 
 	assert composition.data.get("missing", 0.5) == 0.5
 
@@ -427,7 +427,7 @@ def test_p_data_is_composition_data (patch_midi: None) -> None:
 
 	"""p.data inside a pattern builder should be the same object as composition.data."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 	composition.data["sentinel"] = "hello"
 	captured = []
 
@@ -457,7 +457,7 @@ def test_composition_seed_constructor (patch_midi: None) -> None:
 
 	"""Composition should store a seed set via the constructor."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=42)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=42, ppqn=24)
 
 	assert composition._seed == 42
 
@@ -466,7 +466,7 @@ def test_composition_seed_property (patch_midi: None) -> None:
 
 	"""Composition.seed is a readable/assignable property; the old call form raises."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	assert composition.seed is None
 
@@ -483,7 +483,7 @@ def test_builder_receives_rng_from_seed (patch_midi: None) -> None:
 
 	"""When a seed is set, pattern builders should receive a deterministic rng."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=42)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=42, ppqn=24)
 	received_rngs = []
 
 	def my_builder (p: "subsequence.pattern_builder.PatternBuilder") -> None:
@@ -513,7 +513,7 @@ def test_seed_produces_deterministic_patterns (patch_midi: None) -> None:
 
 	def build_steps (seed: int) -> set:
 
-		composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=seed)
+		composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=seed, ppqn=24)
 
 		def my_builder (p: "subsequence.pattern_builder.PatternBuilder") -> None:
 			# Use p.rng to make a stochastic pattern.
@@ -546,7 +546,7 @@ def test_no_seed_builder_has_rng () -> None:
 
 	"""Even without a seed, the builder should have an rng attribute."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern = pattern,
@@ -563,7 +563,7 @@ def test_pattern_decorator_float_length (patch_midi: None) -> None:
 
 	"""The pattern decorator should accept a float length."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	@composition.pattern(channel=1, beats=10.5)
 	def my_pattern (p: "subsequence.pattern_builder.PatternBuilder") -> None:
@@ -576,7 +576,7 @@ def test_build_pattern_float_length (patch_midi: None) -> None:
 
 	"""Building a pattern with float length should produce the correct Pattern."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 	calls = []
 
 	def my_builder (p: "subsequence.pattern_builder.PatternBuilder") -> None:
@@ -601,7 +601,7 @@ def test_different_pattern_lengths_coexist (patch_midi: None) -> None:
 
 	"""Multiple patterns with different lengths should all register correctly."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	@composition.pattern(channel=1, beats=4)
 	def short (p: "subsequence.pattern_builder.PatternBuilder") -> None:
@@ -628,7 +628,7 @@ def test_layer_registers_pending (patch_midi: None) -> None:
 
 	"""layer() should register a single pending pattern."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 
 	def kick (p: "subsequence.pattern_builder.PatternBuilder") -> None:
 		pass
@@ -647,7 +647,7 @@ def test_layer_merges_notes (patch_midi: None) -> None:
 
 	"""layer() should merge notes from all builder functions into one pattern."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 
 	def kick (p: "subsequence.pattern_builder.PatternBuilder") -> None:
 		p.note(36, beat=0, velocity=127)
@@ -673,7 +673,7 @@ def test_layer_with_chord_injection (patch_midi: None) -> None:
 
 	"""layer() should inject chord into builders that accept it."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 	composition.harmony(style="diatonic_major", cycle_beats=4)
 
 	def bass (p: "subsequence.pattern_builder.PatternBuilder", chord: "subsequence.chords.Chord") -> None:
@@ -702,7 +702,7 @@ def test_tweak_updates_running_pattern (patch_midi: None) -> None:
 
 	"""tweak() should store values in the pattern's _tweaks dict."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 
 	def my_builder (p: "subsequence.pattern_builder.PatternBuilder") -> None:
 		pass
@@ -728,7 +728,7 @@ def test_tweak_unknown_pattern_raises (patch_midi: None) -> None:
 
 	"""tweak() should raise ValueError for a nonexistent pattern name."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 
 	with pytest.raises(ValueError):
 		composition.tweak("nonexistent", pitches=[60])
@@ -738,7 +738,7 @@ def test_clear_tweak_removes_all (patch_midi: None) -> None:
 
 	"""clear_tweak() with no param names should remove all tweaks."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 
 	def my_builder (p: "subsequence.pattern_builder.PatternBuilder") -> None:
 		pass
@@ -765,7 +765,7 @@ def test_clear_tweak_removes_specific (patch_midi: None) -> None:
 
 	"""clear_tweak() with a name should remove only that param."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 
 	def my_builder (p: "subsequence.pattern_builder.PatternBuilder") -> None:
 		pass
@@ -792,7 +792,7 @@ def test_get_tweaks_returns_copy (patch_midi: None) -> None:
 
 	"""get_tweaks() should return a copy, not a reference."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 
 	def my_builder (p: "subsequence.pattern_builder.PatternBuilder") -> None:
 		pass
@@ -820,7 +820,7 @@ def test_tweaks_in_live_info (patch_midi: None) -> None:
 
 	"""live_info() should include tweaks for each pattern."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 
 	def my_builder (p: "subsequence.pattern_builder.PatternBuilder") -> None:
 		pass
@@ -847,7 +847,7 @@ def test_param_reads_tweak_on_rebuild (patch_midi: None) -> None:
 
 	"""p.param() should return the tweaked value after a rebuild."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 	captured = {}
 
 	def my_builder (p: "subsequence.pattern_builder.PatternBuilder") -> None:
@@ -883,7 +883,7 @@ def test_pattern_unit_sets_beat_length (patch_midi: None) -> None:
 
 	import subsequence.constants.durations as dur
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	@composition.pattern(channel=1, steps=6, step_duration=dur.SIXTEENTH)
 	def my_pattern (p: "subsequence.pattern_builder.PatternBuilder") -> None:
@@ -900,7 +900,7 @@ def test_pattern_unit_sets_default_grid (patch_midi: None) -> None:
 
 	import subsequence.constants.durations as dur
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	@composition.pattern(channel=1, steps=6, step_duration=dur.SIXTEENTH)
 	def my_pattern (p: "subsequence.pattern_builder.PatternBuilder") -> None:
@@ -915,7 +915,7 @@ def test_pattern_no_unit_defaults_to_sixteenth_grid (patch_midi: None) -> None:
 
 	"""beats=4 without unit should produce default_grid=16 (4 / SIXTEENTH)."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	@composition.pattern(channel=1, beats=4)
 	def my_pattern (p: "subsequence.pattern_builder.PatternBuilder") -> None:
@@ -932,7 +932,7 @@ def test_pattern_unit_triplet_grid (patch_midi: None) -> None:
 
 	import subsequence.constants.durations as dur
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	@composition.pattern(channel=1, steps=4, step_duration=dur.TRIPLET_EIGHTH)
 	def my_pattern (p: "subsequence.pattern_builder.PatternBuilder") -> None:
@@ -950,7 +950,7 @@ def test_layer_unit_sets_beat_length (patch_midi: None) -> None:
 
 	import subsequence.constants.durations as dur
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	def kick (p: "subsequence.pattern_builder.PatternBuilder") -> None:
 		pass
@@ -967,7 +967,7 @@ def test_schedule_wait_for_initial_flag (patch_midi: None) -> None:
 
 	"""schedule(wait_for_initial=True) should store the flag on _PendingScheduled."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 
 	def my_task () -> None:
 		pass
@@ -982,7 +982,7 @@ def test_schedule_defer_flag (patch_midi: None) -> None:
 
 	"""schedule(defer=True) should store the flag on _PendingScheduled."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 
 	def my_task () -> None:
 		pass
@@ -997,7 +997,7 @@ def test_schedule_defaults_no_wait_for_initial_no_defer (patch_midi: None) -> No
 
 	"""schedule() without flags should default to wait_for_initial=False, defer=False."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=125, key="C", ppqn=24)
 
 	def my_task () -> None:
 		pass
@@ -1018,7 +1018,7 @@ def test_pattern_lookahead_is_never_clamped (patch_midi: None) -> None:
 	the harmony window always covers a pattern's next cycle when it rebuilds.
 	"""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 	composition.harmony(style="diatonic_major", cycle_beats=4, reschedule_lookahead=0.25)
 
 	@composition.pattern(channel=1, beats=4, reschedule_lookahead=2)
@@ -1036,7 +1036,7 @@ def test_freeze_requires_harmony (patch_midi: None) -> None:
 
 	"""freeze() raises ValueError when harmony() has not been called."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 
 	with pytest.raises(ValueError, match="harmony()"):
 		composition.freeze(4)
@@ -1046,7 +1046,7 @@ def test_freeze_requires_positive_bars (patch_midi: None) -> None:
 
 	"""freeze() raises ValueError for bars < 1."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 	composition.harmony(style="functional_major", cycle_beats=4)
 
 	with pytest.raises(ValueError, match="bars"):
@@ -1057,7 +1057,7 @@ def test_freeze_returns_progression (patch_midi: None) -> None:
 
 	"""freeze() should return a Progression instance."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 	composition.harmony(style="functional_major", cycle_beats=4)
 
 	prog = composition.freeze(4)
@@ -1069,7 +1069,7 @@ def test_freeze_chord_count (patch_midi: None) -> None:
 
 	"""freeze(bars) returns exactly *bars* chords."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 	composition.harmony(style="functional_major", cycle_beats=4)
 
 	for bars in (1, 4, 8):
@@ -1081,7 +1081,7 @@ def test_freeze_captures_current_chord_as_first (patch_midi: None) -> None:
 
 	"""The first chord in the progression is the engine's current chord before freezing."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 	composition.harmony(style="functional_major", cycle_beats=4)
 
 	first_chord = composition._harmonic_state.current_chord  # type: ignore[union-attr]
@@ -1094,7 +1094,7 @@ def test_freeze_advances_engine (patch_midi: None) -> None:
 
 	"""Successive freeze() calls continue from where the previous one left off."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 	composition.harmony(style="functional_major", cycle_beats=4)
 
 	composition.freeze(4)
@@ -1111,7 +1111,7 @@ def test_freeze_extra_step_avoids_duplication (patch_midi: None) -> None:
 
 	"""freeze() takes an extra step so the next freeze starts on a fresh chord."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 	composition.harmony(style="functional_major", cycle_beats=4)
 
 	prog1 = composition.freeze(4)
@@ -1128,7 +1128,7 @@ def test_freeze_trailing_history_max_length (patch_midi: None) -> None:
 
 	"""trailing_history has at most 4 entries (same cap as HarmonicState.history)."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 	composition.harmony(style="functional_major", cycle_beats=4)
 
 	prog = composition.freeze(8)
@@ -1146,7 +1146,7 @@ def test_freeze_deterministic_with_seed (patch_midi: None) -> None:
 	"""
 
 	def _run () -> subsequence.composition.Progression:
-		comp = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+		comp = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 		comp.harmony(style="functional_major", cycle_beats=4)
 		comp._harmonic_state.rng = random.Random(42)  # type: ignore[union-attr]
 		return comp.freeze(8)
@@ -1161,7 +1161,7 @@ def test_freeze_progression_is_immutable (patch_midi: None) -> None:
 
 	"""Progression is a frozen dataclass — attempts to mutate it raise FrozenInstanceError."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 	composition.harmony(style="functional_major", cycle_beats=4)
 	prog = composition.freeze(4)
 
@@ -1177,7 +1177,7 @@ def test_section_chords_stores_progression (patch_midi: None) -> None:
 
 	"""section_chords() stores the progression under the section name."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 	composition.harmony(style="functional_major", cycle_beats=4)
 	prog = composition.freeze(4)
 
@@ -1190,7 +1190,7 @@ def test_section_chords_without_form_succeeds (patch_midi: None) -> None:
 
 	"""section_chords() succeeds even when form() has not yet been called."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 	composition.harmony(style="functional_major", cycle_beats=4)
 	prog = composition.freeze(4)
 
@@ -1203,7 +1203,7 @@ def test_section_chords_unknown_section_raises (patch_midi: None) -> None:
 
 	"""section_chords() raises ValueError for a section not defined in the form."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 	composition.harmony(style="functional_major", cycle_beats=4)
 	composition.form({
 		"verse":  (8, [("chorus", 1)]),
@@ -1219,7 +1219,7 @@ def test_section_chords_multiple_sections (patch_midi: None) -> None:
 
 	"""Multiple progressions can be bound to different sections independently."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 	composition.harmony(style="functional_major", cycle_beats=4)
 
 	verse  = composition.freeze(8)
@@ -1541,7 +1541,7 @@ def test_zero_indexed_channels_default_is_false (patch_midi: None) -> None:
 
 	"""Default zero_indexed_channels=False uses 1-based channel numbering."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	@composition.pattern(channel=10, beats=4)
 	def drums (p: "subsequence.pattern_builder.PatternBuilder") -> None:
@@ -1555,7 +1555,7 @@ def test_one_indexed_channels_subtracts_one (patch_midi: None) -> None:
 
 	"""zero_indexed_channels=False converts channel 10 → internal 9."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, zero_indexed_channels=False)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, zero_indexed_channels=False, ppqn=24)
 
 	@composition.pattern(channel=10, beats=4)
 	def drums (p: "subsequence.pattern_builder.PatternBuilder") -> None:
@@ -1568,7 +1568,7 @@ def test_one_indexed_channels_channel_1 (patch_midi: None) -> None:
 
 	"""zero_indexed_channels=False converts channel 1 → internal 0."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, zero_indexed_channels=False)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, zero_indexed_channels=False, ppqn=24)
 
 	@composition.pattern(channel=1, beats=4)
 	def bass (p: "subsequence.pattern_builder.PatternBuilder") -> None:
@@ -1581,7 +1581,7 @@ def test_one_indexed_channels_rejects_zero (patch_midi: None) -> None:
 
 	"""zero_indexed_channels=False rejects channel=0."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, zero_indexed_channels=False)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, zero_indexed_channels=False, ppqn=24)
 
 	with pytest.raises(ValueError, match="1-16"):
 		@composition.pattern(channel=0, beats=4)
@@ -1593,7 +1593,7 @@ def test_one_indexed_channels_rejects_17 (patch_midi: None) -> None:
 
 	"""zero_indexed_channels=False rejects channel=17."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, zero_indexed_channels=False)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, zero_indexed_channels=False, ppqn=24)
 
 	with pytest.raises(ValueError, match="1-16"):
 		@composition.pattern(channel=17, beats=4)
@@ -1605,7 +1605,7 @@ def test_zero_indexed_channels_rejects_16 (patch_midi: None) -> None:
 
 	"""zero_indexed_channels=True rejects channel=16."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, zero_indexed_channels=True)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, zero_indexed_channels=True, ppqn=24)
 
 	with pytest.raises(ValueError, match="0-15"):
 		@composition.pattern(channel=16, beats=4)
@@ -1617,7 +1617,7 @@ def test_one_indexed_layer (patch_midi: None) -> None:
 
 	"""layer() also resolves channels when 1-indexed."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, zero_indexed_channels=False)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, zero_indexed_channels=False, ppqn=24)
 
 	def kick (p: "subsequence.pattern_builder.PatternBuilder") -> None:
 		pass
@@ -1631,7 +1631,7 @@ def test_live_info_reports_user_convention (patch_midi: None) -> None:
 
 	"""live_info() adds 1 back to channels when 1-indexed."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, zero_indexed_channels=False)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, zero_indexed_channels=False, ppqn=24)
 
 	def my_builder (p: "subsequence.pattern_builder.PatternBuilder") -> None:
 		pass
@@ -1661,7 +1661,7 @@ def test_pattern_beats_alias (patch_midi: None) -> None:
 
 	"""beats= should produce the same beat_length as length=."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	@composition.pattern(channel=1, beats=8)
 	def my_pattern (p: "subsequence.pattern_builder.PatternBuilder") -> None:
@@ -1674,7 +1674,7 @@ def test_pattern_bars_alias (patch_midi: None) -> None:
 
 	"""bars=2 should produce beat_length=8 (2 bars × 4 beats)."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	@composition.pattern(channel=1, bars=2)
 	def my_pattern (p: "subsequence.pattern_builder.PatternBuilder") -> None:
@@ -1687,7 +1687,7 @@ def test_pattern_default_is_four_beats (patch_midi: None) -> None:
 
 	"""Omitting beats/bars should default to 4 beats."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	@composition.pattern(channel=1)
 	def my_pattern (p: "subsequence.pattern_builder.PatternBuilder") -> None:
@@ -1700,7 +1700,7 @@ def test_pattern_multiple_length_params_raises (patch_midi: None) -> None:
 
 	"""Specifying both beats= and bars= should raise ValueError."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	with pytest.raises(ValueError, match="Specify only one"):
 
@@ -1733,7 +1733,7 @@ def test_pattern_steps_unit (patch_midi: None) -> None:
 
 	import subsequence.constants.durations as dur
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	@composition.pattern(channel=1, steps=6, step_duration=dur.SIXTEENTH)
 	def my_pattern (p: "subsequence.pattern_builder.PatternBuilder") -> None:
@@ -1748,7 +1748,7 @@ def test_steps_without_unit_raises (patch_midi: None) -> None:
 
 	"""steps= without step_duration= should raise ValueError."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	with pytest.raises(ValueError, match="steps= requires step_duration="):
 
@@ -1763,7 +1763,7 @@ def test_unit_without_steps_raises (patch_midi: None) -> None:
 
 	import subsequence.constants.durations as dur
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	with pytest.raises(ValueError, match="step_duration= requires steps="):
 
@@ -1778,7 +1778,7 @@ def test_steps_with_beats_raises (patch_midi: None) -> None:
 
 	import subsequence.constants.durations as dur
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	with pytest.raises(ValueError, match="steps= cannot be combined"):
 
@@ -1791,7 +1791,7 @@ def test_layer_beats_alias (patch_midi: None) -> None:
 
 	"""layer() should accept beats= and produce correct beat_length."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	def kick (p: "subsequence.pattern_builder.PatternBuilder") -> None:
 		pass
@@ -1805,7 +1805,7 @@ def test_layer_bars_alias (patch_midi: None) -> None:
 
 	"""layer() should accept bars= and convert to beat_length."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	def kick (p: "subsequence.pattern_builder.PatternBuilder") -> None:
 		pass
@@ -1824,7 +1824,7 @@ def test_section_chords_replay_aligns_with_section_boundaries (tmp_path, patch_m
 	section.
 	"""
 
-	composition = subsequence.Composition(bpm=960, key="C", seed=11)
+	composition = subsequence.Composition(bpm=960, key="C", seed=11, ppqn=24)
 	composition.harmony(style="functional_major", cycle_beats=4)
 	composition.form([("verse", 2), ("chorus", 2)], loop=True)
 
@@ -1865,7 +1865,7 @@ async def test_unregistered_pattern_is_not_resurrected_by_later_graduation (patc
 	live-reload graduation re-scheduled patterns that had been deleted.
 	"""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	@composition.pattern(channel=1, beats=4)
 	def ghost (p) -> None:
@@ -1890,7 +1890,7 @@ def test_schedule_after_play_raises (patch_midi: None) -> None:
 
 	"""schedule() after playback starts must fail loudly, not register silently into the void."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 	composition._sequencer.running = True
 
 	with pytest.raises(RuntimeError, match="before play"):
@@ -1927,7 +1927,7 @@ def test_freeze_end_lands_the_final_bar (patch_midi: None) -> None:
 
 	"""freeze(end=...) — "end on V at bar 8" — completes sketch (a)'s missing line."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=42)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=42, ppqn=24)
 	composition.harmony(cycle_beats=4)
 
 	frozen = composition.freeze(8, end="V")
@@ -1940,7 +1940,7 @@ def test_freeze_pins_and_avoid (patch_midi: None) -> None:
 
 	"""Interior pins land; avoided chords never sound."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=7)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=7, ppqn=24)
 	composition.harmony(cycle_beats=4)
 
 	frozen = composition.freeze(8, pins={4: "F"}, avoid=["vi"])
@@ -1953,7 +1953,7 @@ def test_freeze_bar_one_is_the_journey (patch_midi: None) -> None:
 
 	"""pins={1: ...} that contradicts the current chord refuses — continuity is freeze's identity."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=1)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=1, ppqn=24)
 	composition.harmony(cycle_beats=4)
 
 	with pytest.raises(ValueError, match="journey"):
@@ -1969,7 +1969,7 @@ def test_freeze_constrained_is_reproducible_without_play (patch_midi: None) -> N
 	"""The salted freeze streams cover the constrained path too."""
 
 	def journey () -> typing.Tuple[typing.Any, ...]:
-		composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=42)
+		composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=42, ppqn=24)
 		composition.harmony(cycle_beats=4)
 		return composition.freeze(8, end="V").chords + composition.freeze(4).chords
 
@@ -1980,7 +1980,7 @@ def test_freeze_unsatisfiable_raises_and_engine_state_survives (patch_midi: None
 
 	"""Contradictory constraints fail before any draw — the engine is untouched."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=42)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=42, ppqn=24)
 	composition.harmony(cycle_beats=4)
 
 	hs = composition.harmonic_state

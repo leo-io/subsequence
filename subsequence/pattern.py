@@ -16,6 +16,7 @@ import typing
 import subsequence.constants
 import subsequence.constants.pulses
 import subsequence.constants.velocity
+import subsequence.timebase
 
 
 # A mirror destination: ``(device, channel)`` or, to re-resolve drum names
@@ -65,7 +66,7 @@ def check_midi_range (value: typing.Any, what: str, where: str, low: int = 0, hi
 	return number
 
 
-def spaced_onsets (start: float, end: float, spacing: float, pulses_per_beat: int = subsequence.constants.MIDI_QUARTER_NOTE) -> typing.List[float]:
+def spaced_onsets (start: float, end: float, spacing: float, pulses_per_beat: int = subsequence.timebase.DEFAULT_PPQN) -> typing.List[float]:
 
 	"""Every onset from *start* at *spacing* beats that plays before *end*.
 
@@ -219,7 +220,7 @@ class Pattern:
 	Allows us to define and manipulate music pattern objects.
 	"""
 
-	def __init__ (self, channel: int, length: float = 16, reschedule_lookahead: float = 1, device: int = 0, mirrors: typing.Optional[typing.Iterable[MirrorSpec]] = None) -> None:
+	def __init__ (self, channel: int, length: float = 16, reschedule_lookahead: float = 1, device: int = 0, mirrors: typing.Optional[typing.Iterable[MirrorSpec]] = None, pulses_per_beat: int = subsequence.timebase.DEFAULT_PPQN, control_ppqn: int = subsequence.timebase.DEFAULT_CONTROL_PPQN) -> None:
 
 		"""
 		Initialise a new pattern with MIDI channel, length in beats, and reschedule lookahead.
@@ -241,9 +242,22 @@ class Pattern:
 				third element - a ``drum_note_map`` - so a mirrored drum hit is
 				re-resolved by name to that device's own note number (see
 				``Sequencer.schedule_pattern``).
+			pulses_per_beat: The resolution the pattern's positions and durations
+				are counted in (default 960).  It must match the sequencer that
+				plays the pattern; a ``Composition`` sets it from its own ``ppqn``.
+			control_ppqn: How many control steps a quarter note holds - the grid
+				a ramp's ``resolution=`` counts (default 24).  It must divide
+				*pulses_per_beat*.
 		"""
 
 		self.channel = channel
+		self.pulses_per_beat: int = subsequence.timebase.check_ppqn(pulses_per_beat, "pulses_per_beat")
+
+		# Pulses in one control step: a ramp sends at most once per step, so a
+		# finer resolution places a ramp's messages more exactly without
+		# sending more of them.
+		self.control_ppqn: int = subsequence.timebase.check_divisor_rate(control_ppqn, pulses_per_beat, "control_ppqn")
+		self.control_pulses: int = pulses_per_beat // self.control_ppqn
 		self.length = length
 		self.reschedule_lookahead = reschedule_lookahead
 		self.device = device
@@ -332,7 +346,7 @@ class Pattern:
 			return position
 
 		placed = position - note.nudge
-		total_pulses = subsequence.constants.pulses.beats_to_pulses(self.length)
+		total_pulses = subsequence.constants.pulses.beats_to_pulses(self.length, self.pulses_per_beat)
 
 		# rotate() and reverse() wrap a note round the cycle, which can leave
 		# the pulse it was placed on just outside the cycle: fold it back in.
@@ -375,11 +389,17 @@ class Pattern:
 		self.steps[position].notes.append(note)
 
 
-	def add_sequence (self, sequence: typing.List[int], spacing_pulses: int, pitch: int, velocity: typing.Union[int, typing.List[int]] = subsequence.constants.velocity.DEFAULT_VELOCITY, note_duration: int = 6) -> None:
+	def add_sequence (self, sequence: typing.List[int], spacing_pulses: int, pitch: int, velocity: typing.Union[int, typing.List[int]] = subsequence.constants.velocity.DEFAULT_VELOCITY, note_duration: typing.Optional[int] = None) -> None:
 
 		"""
 		Add a sequence of notes to the pattern.
+
+		Positions and durations are in pulses; *note_duration* defaults to a
+		sixteenth note at the pattern's resolution.
 		"""
+
+		if note_duration is None:
+			note_duration = max(1, self.pulses_per_beat // 4)
 
 		if isinstance(velocity, int):
 			velocity = [velocity] * len(sequence)
@@ -404,7 +424,7 @@ class Pattern:
 					duration = note_duration
 				)
 
-	def add_note_beats (self, beat_position: float, pitch: int, velocity: int, duration_beats: float, pulses_per_beat: int = subsequence.constants.MIDI_QUARTER_NOTE, origin: typing.Optional[str] = None, primary_unmapped: bool = False) -> None:
+	def add_note_beats (self, beat_position: float, pitch: int, velocity: int, duration_beats: float, pulses_per_beat: typing.Optional[int] = None, origin: typing.Optional[str] = None, primary_unmapped: bool = False) -> None:
 
 		"""
 		Add a note to the pattern at a beat position.
@@ -418,6 +438,9 @@ class Pattern:
 
 		if duration_beats <= 0:
 			raise ValueError("Beat duration must be positive")
+
+		if pulses_per_beat is None:
+			pulses_per_beat = self.pulses_per_beat
 
 		if pulses_per_beat <= 0:
 			raise ValueError("Pulses per beat must be positive")
@@ -439,7 +462,7 @@ class Pattern:
 		)
 
 
-	def add_sequence_beats (self, sequence: typing.List[int], spacing_beats: float, pitch: int, velocity: typing.Union[int, typing.List[int]] = subsequence.constants.velocity.DEFAULT_VELOCITY, note_duration_beats: float = 0.25, pulses_per_beat: int = subsequence.constants.MIDI_QUARTER_NOTE) -> None:
+	def add_sequence_beats (self, sequence: typing.List[int], spacing_beats: float, pitch: int, velocity: typing.Union[int, typing.List[int]] = subsequence.constants.velocity.DEFAULT_VELOCITY, note_duration_beats: float = 0.25, pulses_per_beat: typing.Optional[int] = None) -> None:
 
 		"""
 		Add a sequence of notes using beat durations.
@@ -450,6 +473,9 @@ class Pattern:
 
 		if note_duration_beats <= 0:
 			raise ValueError("Note duration must be positive")
+
+		if pulses_per_beat is None:
+			pulses_per_beat = self.pulses_per_beat
 
 		if pulses_per_beat <= 0:
 			raise ValueError("Pulses per beat must be positive")
@@ -471,7 +497,7 @@ class Pattern:
 			note_duration = note_duration
 		)
 
-	def add_arpeggio_beats (self, pitches: typing.List[int], spacing_beats: float, velocity: int = subsequence.constants.velocity.DEFAULT_VELOCITY, duration_beats: typing.Optional[float] = None, pulses_per_beat: int = subsequence.constants.MIDI_QUARTER_NOTE) -> None:
+	def add_arpeggio_beats (self, pitches: typing.List[int], spacing_beats: float, velocity: int = subsequence.constants.velocity.DEFAULT_VELOCITY, duration_beats: typing.Optional[float] = None, pulses_per_beat: typing.Optional[int] = None) -> None:
 
 		"""
 		Add an arpeggio that cycles through pitches at regular intervals.
@@ -482,6 +508,9 @@ class Pattern:
 
 		if spacing_beats <= 0:
 			raise ValueError("Spacing must be positive")
+
+		if pulses_per_beat is None:
+			pulses_per_beat = self.pulses_per_beat
 
 		if pulses_per_beat <= 0:
 			raise ValueError("Pulses per beat must be positive")
@@ -502,7 +531,7 @@ class Pattern:
 			)
 
 
-	def add_raw_note_beats (self, message_type: str, beat_position: float, pitch: int, velocity: int = 0, pulses_per_beat: int = subsequence.constants.MIDI_QUARTER_NOTE, origin: typing.Optional[str] = None) -> None:
+	def add_raw_note_beats (self, message_type: str, beat_position: float, pitch: int, velocity: int = 0, pulses_per_beat: typing.Optional[int] = None, origin: typing.Optional[str] = None) -> None:
 
 		"""
 		Add a raw Note On or Note Off event at a beat position (ignores duration).
@@ -516,6 +545,9 @@ class Pattern:
 
 		if beat_position < 0:
 			raise ValueError("Beat position cannot be negative")
+
+		if pulses_per_beat is None:
+			pulses_per_beat = self.pulses_per_beat
 
 		if pulses_per_beat <= 0:
 			raise ValueError("Pulses per beat must be positive")

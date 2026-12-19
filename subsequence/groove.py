@@ -12,6 +12,7 @@ import typing
 import xml.etree.ElementTree
 
 import subsequence.constants
+import subsequence.timebase
 
 if typing.TYPE_CHECKING:
 	import subsequence.pattern
@@ -74,10 +75,11 @@ class Groove:
 		50% is straight (no swing). 67% is approximately triplet swing.
 		57% is a moderate shuffle - the Ableton default.
 
-		Applied, a note moves by whole pulses (24 to a beat), so percentages
-		that round to the same pulse sound the same: on sixteenths 55–62 all
-		sound as about 58%.  ``PatternBuilder.swing`` lists the steps for
-		sixteenths and eighths.
+		Applied, a note moves by whole pulses of the composition's ``ppqn``.
+		At the default 960 every percentage sounds as written; at
+		``ppqn=24`` percentages that round to the same pulse sound the same
+		(on sixteenths 55–62 all sound as about 58%).  ``PatternBuilder.swing``
+		says more.
 
 		Parameters:
 			percent: Swing amount (50–75 is the useful range).
@@ -270,7 +272,7 @@ class Groove:
 def apply_groove (
 	steps: typing.Dict[int, "subsequence.pattern.Step"],
 	groove: Groove,
-	pulses_per_quarter: int = subsequence.constants.MIDI_QUARTER_NOTE,
+	pulses_per_quarter: int = subsequence.timebase.DEFAULT_PPQN,
 	strength: float = 1.0,
 	origin_pulse: int = 0,
 ) -> typing.Dict[int, "subsequence.pattern.Step"]:
@@ -290,7 +292,7 @@ def apply_groove (
 	Parameters:
 		steps: Step dictionary (pulse → Step).
 		groove: The groove template to apply.
-		pulses_per_quarter: Internal MIDI clock resolution (default 24).
+		pulses_per_quarter: The resolution the steps are counted in (default 960).
 		strength: How much of the groove to apply (0.0–1.0).
 			0.0 leaves all timing and velocity unchanged; 1.0 applies
 			the full groove. Intermediate values blend between the two,

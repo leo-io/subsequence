@@ -47,7 +47,7 @@ class _AmEverywhere:
 
 def _builder (length: float = 4.0, cycle: int = 0) -> subsequence.pattern_builder.PatternBuilder:
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=length)
+	pattern = subsequence.pattern.Pattern(channel=0, length=length, pulses_per_beat=24)
 
 	return subsequence.pattern_builder.PatternBuilder(
 		pattern=pattern, cycle=cycle, key="A", scale="minor", rng=random.Random(1), harmony=_AmEverywhere(),
@@ -222,7 +222,7 @@ def _place_with_no_harmony (m: M) -> typing.List[typing.Tuple[float, int]]:
 
 	"""Where a motif's notes land with no chord under them, so nothing can snap."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	p = subsequence.pattern_builder.PatternBuilder(pattern=pattern, cycle=0, key="A", scale="minor", rng=random.Random(1))
 	p.motif(m, root=60)
 

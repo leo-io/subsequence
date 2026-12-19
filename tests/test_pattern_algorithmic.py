@@ -26,7 +26,7 @@ def _make_builder (
 	"""Create a Pattern and PatternBuilder pair for testing."""
 
 	default_grid = round(length / subsequence.constants.durations.SIXTEENTH)
-	pattern = subsequence.pattern.Pattern(channel=channel, length=length)
+	pattern = subsequence.pattern.Pattern(channel=channel, length=length, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern=pattern,
 		cycle=cycle,
@@ -45,7 +45,7 @@ def _drum_builder (
 	"""A Pattern/PatternBuilder pair carrying a ``drum_note_map`` (for name tests)."""
 
 	default_grid = round(length / subsequence.constants.durations.SIXTEENTH)
-	pattern = subsequence.pattern.Pattern(channel=0, length=length)
+	pattern = subsequence.pattern.Pattern(channel=0, length=length, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern=pattern,
 		cycle=cycle,
@@ -545,7 +545,7 @@ def _mirrored_kit () -> typing.Tuple[subsequence.pattern.Pattern, subsequence.pa
 
 	"""A snare both kits voice on different notes, and a clap only the mirror has."""
 
-	pattern = subsequence.pattern.Pattern(channel=9, length=4, mirrors=[(1, 9, {"snare": 40, "clap": 39})])
+	pattern = subsequence.pattern.Pattern(channel=9, length=4, mirrors=[(1, 9, {"snare": 40, "clap": 39})], pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern=pattern,
 		cycle=0,
@@ -596,7 +596,7 @@ async def test_a_ratcheted_drum_hit_sounds_each_devices_own_voice (patch_midi: N
 	pattern, builder = _mirrored_kit()
 	builder.ratchet(2)
 
-	sequencer = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120)
+	sequencer = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120, ppqn=24)
 	await sequencer.schedule_pattern(pattern, start_pulse=0)
 
 	note_ons = [event for event in sequencer.event_queue if event.message_type == 'note_on']
@@ -676,7 +676,7 @@ def test_thue_morse_zero_resolution_is_noop () -> None:
 
 	"""thue_morse on a zero-resolution pattern no-ops in both single- and two-pitch modes."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern=pattern,
 		cycle=0,

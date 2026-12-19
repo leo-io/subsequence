@@ -37,7 +37,7 @@ def _walked (whole: motifs.Motif, window: float) -> typing.List[typing.Tuple[int
 
 		piece = whole.slice(cycle * window, (cycle + 1) * window)
 
-		pattern = subsequence.pattern.Pattern(channel = 1, length = window)
+		pattern = subsequence.pattern.Pattern(channel = 1, length = window, pulses_per_beat = 24)
 		builder = subsequence.pattern_builder.PatternBuilder(pattern = pattern, cycle = cycle)
 		builder.motif(piece, root = 60)
 		builder._finish_build()
@@ -376,7 +376,7 @@ def _phrase_sends (value: typing.Any, pattern_length: float, song_beats: float =
 
 	for cycle in range(int(round(song_beats / pattern_length))):
 
-		pattern = subsequence.pattern.Pattern(channel = 1, length = pattern_length)
+		pattern = subsequence.pattern.Pattern(channel = 1, length = pattern_length, pulses_per_beat = 24)
 		builder = subsequence.pattern_builder.PatternBuilder(pattern = pattern, cycle = cycle)
 		builder.phrase(value)
 		builder._finish_build()
@@ -394,7 +394,7 @@ def _motif_sends (value: motifs.Motif, song_beats: float = 8.0) -> typing.List[t
 
 	for cycle in range(int(round(song_beats / value.length))):
 
-		pattern = subsequence.pattern.Pattern(channel = 1, length = value.length)
+		pattern = subsequence.pattern.Pattern(channel = 1, length = value.length, pulses_per_beat = 24)
 		builder = subsequence.pattern_builder.PatternBuilder(pattern = pattern, cycle = cycle)
 		builder.motif(value)
 		builder._finish_build()

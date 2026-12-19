@@ -300,7 +300,7 @@ def test_form_freeze_walks_to_the_terminal (patch_midi: None) -> None:
 
 	"""The frozen path starts at the current section and ends at a terminal."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=1337)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=1337, ppqn=24)
 	composition.form({
 		"intro": (8, [("verse", 1)]),
 		"verse": (16, [("drop", 1)]),
@@ -322,7 +322,7 @@ def test_form_freeze_reproduces_the_live_walk (patch_midi: None) -> None:
 	"""The frozen path is the path the live graph would have played."""
 
 	def build () -> subsequence.composition.Composition:
-		composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=7)
+		composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=7, ppqn=24)
 		composition.form({
 			"a": (1, [("b", 1), ("c", 1)]),
 			"b": (1, [("a", 1), ("c", 1)]),
@@ -349,7 +349,7 @@ def test_form_freeze_bounds_and_validation (patch_midi: None) -> None:
 
 	"""sections= bounds the walk; terminal-less graphs require it; lists refuse."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=3)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=3, ppqn=24)
 	composition.form({
 		"a": (4, [("b", 1)]),
 		"b": (4, [("a", 1)]),
@@ -376,7 +376,7 @@ def test_energy_validation (patch_midi: None) -> None:
 
 	"""Levels are 0–1; ramps are 2-tuples."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 
 	with pytest.raises(ValueError, match="0.0–1.0"):
 		composition.energy({"verse": 1.5})
@@ -389,7 +389,7 @@ def test_energy_priority_dict_over_payload_over_default (patch_midi: None) -> No
 
 	"""The energy() dict overrides Section payloads; 0.5 with nothing configured."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 
 	assert composition._current_energy(None) == 0.5
 
@@ -405,7 +405,7 @@ def test_energy_ramp_interpolates_across_the_section (patch_midi: None) -> None:
 
 	"""(start, end) tuples are the build gesture — linear, reaching end on the last bar."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 	composition.form([("build", 4)])
 	composition.energy({"build": (0.2, 1.0)})
 
@@ -425,7 +425,7 @@ def test_energy_ramp_single_bar_section_sits_at_end (patch_midi: None) -> None:
 
 	"""A one-bar build has no span to ramp over, so it plays at its destination level."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 	composition.form([("hit", 1)])
 	composition.energy({"hit": (0.2, 1.0)})
 
@@ -439,7 +439,7 @@ def test_min_energy_gates_the_pattern (patch_midi: None) -> None:
 
 	"""Below the threshold the pattern is silent; raising the energy reopens it."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=1)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=1, ppqn=24)
 	composition.form([("verse", 4)])
 	composition.energy({"verse": 0.3})
 
@@ -459,7 +459,7 @@ def test_p_energy_reaches_the_builder (patch_midi: None) -> None:
 
 	"""p.energy reads the resolved level inside the builder."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=1)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=1, ppqn=24)
 	composition.form([("chorus", 4)])
 	composition.energy({"chorus": 0.9})
 
@@ -477,7 +477,7 @@ def test_section_key_reanchors_degrees (patch_midi: None) -> None:
 
 	"""Section.key moves the tonic for relative content bound in that section."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=1)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=1, ppqn=24)
 	composition.form(subsequence.Form([subsequence.Section("verse", 4, key="D")]))
 
 	placed: typing.List[int] = []
@@ -578,7 +578,7 @@ def test_on_section_registers_on_the_composition (patch_midi: None) -> None:
 
 	"""comp.on_section is sugar over the sequencer's "section" event."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 	heard: typing.List[typing.Any] = []
 
 	composition.on_section(heard.append)
@@ -596,7 +596,7 @@ def test_transition_validation (patch_midi: None) -> None:
 
 	"""Actionless rules and homeless fills raise."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 
 	with pytest.raises(ValueError, match="fill= and/or mute="):
 		composition.transition(before="*")
@@ -614,7 +614,7 @@ def test_transition_device_name_defers_resolution (patch_midi: None) -> None:
 	to device 0 (with a spurious warning) and the fill played on the wrong port.
 	"""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", ppqn=24)
 
 	composition.transition(before="*", fill=subsequence.motif([1]), channel=10, device="Aux Synth")
 
@@ -626,7 +626,7 @@ def test_transition_fill_fires_in_the_final_bar (patch_midi: None) -> None:
 
 	"""The fill one-shot lands at the final bar's start + beat, with a borrowed drum map."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=1)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=1, ppqn=24)
 	composition.form([("verse", 2), ("chorus", 2)])
 
 	fill = subsequence.Motif.hits("snare", beats=[0, 0.5], length=2)
@@ -662,7 +662,7 @@ def test_transition_star_skips_repeats (patch_midi: None) -> None:
 
 	"""before="*" means a DIFFERENT section — verse→verse does not fire."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=1)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=1, ppqn=24)
 	composition.form([("verse", 1), ("verse", 1), ("chorus", 1)])
 	composition.transition(before="*", fill=subsequence.Motif.hits("snare", beats=[0], length=1), channel=10,
 		drum_note_map={"snare": 38})
@@ -684,7 +684,7 @@ def test_transition_mute_closes_and_reopens (patch_midi: None) -> None:
 
 	"""mute= closes named patterns over the approach and restores them at the boundary."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=1)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=1, ppqn=24)
 	composition.form([("verse", 2), ("chorus", 2)])
 	composition.transition(before="chorus", mute=["kick_pattern"], beats=4)
 
@@ -718,7 +718,7 @@ def test_sketch_d_fills_and_energy_layers (tmp_path: pathlib.Path, patch_midi: N
 
 	"""Sketch (d): automatic fill before every section change; energy-driven layers."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=480, key="C", seed=42)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=480, key="C", seed=42, ppqn=24)
 	composition.form([("verse", 2), ("chorus", 2)], loop=True)
 
 	DRUM_MAP = {"kick": 36, "snare": 38, "hh": 42, "conga": 63}
@@ -772,7 +772,7 @@ def test_sketch_e_full_song_runs_as_written (tmp_path: pathlib.Path, patch_midi:
 	"""Sketch (e): explicit form with payload, generated + manual material,
 	frozen, inspected, two hand-edits, rebound."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=480, key="C", scale="major", seed=42)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=480, key="C", scale="major", seed=42, ppqn=24)
 
 	S = subsequence.Section
 	form = subsequence.Form([
@@ -821,7 +821,7 @@ def test_sketch_f_fully_generated_from_one_seed (tmp_path: pathlib.Path, patch_m
 
 	DRUM_MAP = {"kick": 36, "snare": 38, "hh": 42, "conga": 63}
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=480, key="F#", scale="minor", seed=1337)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=480, key="F#", scale="minor", seed=1337, ppqn=24)
 	composition.harmony(style="phrygian_minor", cycle_beats=4)
 	composition.form({
 		"intro": (8, [("verse", 1)]),

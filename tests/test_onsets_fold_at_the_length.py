@@ -24,7 +24,7 @@ def _pulses (m: M) -> typing.List[int]:
 
 	"""The pulses a motif's notes are placed on, in a pattern of its own length."""
 
-	pattern = subsequence.pattern.Pattern(channel=9, length=m.length)
+	pattern = subsequence.pattern.Pattern(channel=9, length=m.length, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pattern, cycle=0, drum_note_map={"kick": 36}, rng=random.Random(1))
 	builder.motif(m)
 

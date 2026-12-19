@@ -58,7 +58,7 @@ def test_a_program_change_on_a_note_s_beat_reaches_the_synth_before_the_note (pa
 
 	"""Bank select, then the program, then the note, whatever order the pattern called them in."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 
 	@composition.pattern(channel=1, beats=4)
 	def bass (p: typing.Any) -> None:
@@ -72,7 +72,7 @@ def test_a_slide_target_starts_after_its_bend_is_reset (patch_midi: None, tmp_pa
 
 	"""At the target's onset the sliding note is released, the bend lands and resets, and only then does the target sound."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 
 	@composition.pattern(channel=2, beats=4)
 	def acid (p: typing.Any) -> None:
@@ -86,7 +86,7 @@ def test_a_pitch_released_on_the_beat_another_part_starts_it_does_not_cut_the_ne
 
 	"""Two parts on one channel: the release pushed after the new note-on still goes out before it."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 
 	@composition.pattern(channel=1, beats=4)
 	def later (p: typing.Any) -> None:
@@ -103,7 +103,7 @@ def test_a_zero_length_note_is_released_a_pulse_after_it_starts (patch_midi: Non
 
 	"""Note-offs lead their moment, so a note-off due at its own note-on's pulse would hang the note."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 
 	@composition.pattern(channel=1, beats=4)
 	def blip (p: typing.Any) -> None:

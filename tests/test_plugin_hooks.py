@@ -42,7 +42,7 @@ def _render (composition: subsequence.Composition, tmp_path: pathlib.Path, bars:
 
 def _composition (seed: typing.Optional[int] = 1) -> subsequence.Composition:
 
-	return subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=seed)
+	return subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=seed, ppqn=24, export_ppqn=480)
 
 
 # p.step_beats
@@ -287,7 +287,7 @@ def test_an_after_build_that_raises_fails_its_build (patch_midi: None, tmp_path:
 
 def test_after_build_takes_only_a_function (patch_midi: None) -> None:
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern, cycle=0)
 
 	with pytest.raises(TypeError, match="takes a function"):
@@ -298,7 +298,7 @@ def test_a_hand_made_builder_s_after_build_runs_when_its_pattern_is_finished (pa
 
 	"""The Direct Pattern API: a builder made by hand is finished when the sequencer schedules its pattern (#2959), and its after_build() runs then, once."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern, cycle=0)
 	ran: typing.List[str] = []
 
@@ -370,7 +370,7 @@ def test_a_build_knows_its_pattern_s_name_from_the_first_cycle (patch_midi: None
 
 def test_a_hand_made_builder_has_no_name (patch_midi: None) -> None:
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 
 	assert subsequence.pattern_builder.PatternBuilder(pattern, cycle=0).name is None
 
@@ -446,7 +446,7 @@ def test_a_build_finished_twice_runs_its_after_build_once (patch_midi: None) -> 
 
 	"""Finishing forgets what it ran, as it forgets the glides it laid."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern, cycle=0)
 	ran: typing.List[str] = []
 

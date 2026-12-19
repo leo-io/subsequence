@@ -29,7 +29,7 @@ def _expected (length: float, spacing: typing.Tuple[int, int]) -> int:
 
 def _builder (length: float) -> typing.Tuple[subsequence.pattern.Pattern, subsequence.pattern_builder.PatternBuilder]:
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=length)
+	pattern = subsequence.pattern.Pattern(channel=0, length=length, pulses_per_beat=24)
 
 	return pattern, subsequence.pattern_builder.PatternBuilder(pattern, cycle=0)
 
@@ -82,7 +82,7 @@ def test_a_two_bar_triplet_hat_line_does_not_double_the_downbeat (patch_midi: No
 
 	"""Rendered over three cycles, every bar line carries exactly one hat."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	@composition.pattern(channel=10, bars=2)
 	def hats (p: typing.Any) -> None:
@@ -109,7 +109,7 @@ def test_an_onset_float_noise_puts_a_hair_before_the_end_is_not_placed_on_it () 
 
 	assert 49 * (1 / 49) < 1
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=1)
+	pattern = subsequence.pattern.Pattern(channel=0, length=1, pulses_per_beat=24)
 	pattern.add_arpeggio_beats([60], spacing_beats=1 / 49)
 	pulses = _pulses(pattern)
 
@@ -156,7 +156,7 @@ def test_a_spaced_generator_places_every_onset_before_the_end (name: str, length
 	that starts before the end is placed now, as repeat() places them.
 	"""
 
-	pattern = subsequence.pattern.Pattern(channel = 0, length = float(length))
+	pattern = subsequence.pattern.Pattern(channel = 0, length = float(length), pulses_per_beat = 24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern, cycle = 0, key = "C", scale = "ionian", rng = random.Random(1))
 
 	_GENERATORS[name](builder, float(spacing))

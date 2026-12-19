@@ -18,7 +18,7 @@ def _bar_builder (repeating: bool = False, lookahead: float = 1) -> typing.Tuple
 
 	"""A sixteen-step, four-beat pattern and a builder over it."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4, reschedule_lookahead=lookahead)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, reschedule_lookahead=lookahead, pulses_per_beat=24)
 
 	return pattern, subsequence.pattern_builder.PatternBuilder(pattern, cycle=0, default_grid=16, repeating=repeating)
 
@@ -159,7 +159,7 @@ def test_a_step_count_carries_into_later_cycles (patch_midi: None, tmp_path: pat
 
 	"""Set once on the first cycle, the twelve steps hold: every later build sees grid 12 and three beats."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 	seen: typing.List[typing.Tuple[int, int, float]] = []
 
 	@composition.pattern(channel=1, beats=4)
@@ -181,7 +181,7 @@ def test_a_step_count_counts_the_declared_step_across_cycles (patch_midi: None, 
 
 	"""A squeeze on one cycle does not redefine the step for a later steps= call."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 	lengths: typing.List[float] = []
 
 	@composition.pattern(channel=1, beats=4)
@@ -202,7 +202,7 @@ def test_a_step_mode_pattern_counts_in_its_own_step (patch_midi: None, tmp_path:
 
 	"""Declared as six eighths, four steps is two beats — and seven triplet eighths is 56 whole pulses."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	@composition.pattern(channel=1, steps=6, step_duration=dur.EIGHTH, reschedule_lookahead=0.5)
 	def eighths (p: typing.Any) -> None:
@@ -231,7 +231,7 @@ def test_a_refused_length_costs_one_cycle_not_the_pattern (patch_midi: None, tmp
 	the pattern stayed silent until something set a longer one.
 	"""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	@composition.pattern(channel=1, beats=4, reschedule_lookahead=1)
 	def once_too_short (p: typing.Any) -> None:

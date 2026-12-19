@@ -10,7 +10,9 @@ This package contains the following sets of constants:
 - ``subsequence.constants.instruments.gm_cc`` - Named MIDI Continuous Controller (CC) numbers
 
 Pulse constants are re-exported here for backwards compatibility, so
-``subsequence.constants.MIDI_QUARTER_NOTE`` continues to work.
+``subsequence.constants.MIDI_QUARTER_NOTE`` continues to work.  They count
+pulses at 24 to the beat (MIDI clock's rate, and the legacy resolution); a
+piece runs at ``Composition(ppqn=...)``, 960 by default.
 """
 
 # Re-export pulse constants for backwards compatibility.

@@ -27,7 +27,7 @@ def _bar (build: typing.Callable[[subsequence.pattern_builder.PatternBuilder], t
 
 	"""What one bar plays: (pulse, pitch) for every note, in order."""
 
-	pattern = subsequence.pattern.Pattern(channel=9, length=grid / 4)
+	pattern = subsequence.pattern.Pattern(channel=9, length=grid / 4, pulses_per_beat=24)
 	build(subsequence.pattern_builder.PatternBuilder(pattern=pattern, cycle=cycle, default_grid=grid))
 
 	return tuple(sorted((position, note.pitch) for position, step in pattern.steps.items() for note in step.notes))

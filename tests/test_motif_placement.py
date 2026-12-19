@@ -31,7 +31,7 @@ def _builder (key: str = "A", scale: str = "minor", length: float = 4.0, seed: i
 
 	"""A standalone builder over a fresh pattern (no engine required)."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=length)
+	pattern = subsequence.pattern.Pattern(channel=0, length=length, pulses_per_beat=24)
 
 	return subsequence.pattern_builder.PatternBuilder(
 		pattern = pattern,

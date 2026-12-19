@@ -363,7 +363,7 @@ class PatternAlgorithmicMixin:
 		if spacing <= 0:
 			raise ValueError(f"{verb}() spacing is the time between {noun} in beats - it must be positive, got {spacing}")
 
-		return subsequence.pattern.spaced_onsets(0.0, self._pattern.length, spacing)
+		return subsequence.pattern.spaced_onsets(0.0, self._pattern.length, spacing, self._pattern.pulses_per_beat)
 
 	@subsequence.declarations.bounded
 	def euclidean (self, pitch: subsequence.declarations.Pitch, pulses: int, velocity: subsequence.declarations.VelocityValue = subsequence.constants.velocity.DEFAULT_VELOCITY, duration: subsequence.declarations.GateBeats = 0.1, probability: subsequence.declarations.UnitInterval = 1.0, no_overlap: bool = False, seed: typing.Optional[int] = None, rng: typing.Optional[random.Random] = None) -> "subsequence.pattern_builder.PatternBuilder":
@@ -1127,7 +1127,7 @@ class PatternAlgorithmicMixin:
 
 		state = start
 
-		for beat in subsequence.pattern.spaced_onsets(0.0, self._pattern.length, spacing):
+		for beat in subsequence.pattern.spaced_onsets(0.0, self._pattern.length, spacing, self._pattern.pulses_per_beat):
 
 			if state in pitch_map:
 				vel = self._resolve_velocity(velocity, rng)
@@ -1198,7 +1198,7 @@ class PatternAlgorithmicMixin:
 		if spacing <= 0:
 			raise ValueError(f"melody() spacing is the time between notes in beats - it must be positive, got {spacing}")
 
-		for beat in subsequence.pattern.spaced_onsets(0.0, self._pattern.length, spacing):
+		for beat in subsequence.pattern.spaced_onsets(0.0, self._pattern.length, spacing, self._pattern.pulses_per_beat):
 
 			pitch = state.choose_next(chord_tones, rng, beat=beat)
 
@@ -1891,7 +1891,7 @@ class PatternAlgorithmicMixin:
 
 		# One trajectory, carried on bar by bar: this cycle plays the stretch after
 		# the last one's (#3472).
-		onsets = subsequence.pattern.spaced_onsets(0.0, self._pattern.length, spacing)
+		onsets = subsequence.pattern.spaced_onsets(0.0, self._pattern.length, spacing, self._pattern.pulses_per_beat)
 		n_steps = len(onsets)
 		points = subsequence.sequence_utils.lorenz_attractor(
 			n_steps, dt=dt, sigma=sigma, rho=rho, beta=beta, x0=x0, y0=y0, z0=z0, start=self.cycle * n_steps
@@ -2128,7 +2128,7 @@ class PatternAlgorithmicMixin:
 		if spacing <= 0:
 			raise ValueError(f"self_avoiding_walk() spacing is the time between notes in beats - it must be positive, got {spacing}")
 
-		onsets = subsequence.pattern.spaced_onsets(0.0, self._pattern.length, spacing)
+		onsets = subsequence.pattern.spaced_onsets(0.0, self._pattern.length, spacing, self._pattern.pulses_per_beat)
 		n_steps = len(onsets)
 		call = self._self_avoiding_walk_calls
 		self._self_avoiding_walk_calls += 1
@@ -2338,7 +2338,7 @@ class PatternAlgorithmicMixin:
 		# Zone-based classification: zone N owns pulses in
 		# [ N * step_pulses, (N+1) * step_pulses ), and each note counts in the
 		# zone it was placed in, however far the feel has moved it (#3447).
-		total_pulses = self._pattern.length * subsequence.constants.MIDI_QUARTER_NOTE
+		total_pulses = self._pattern.length * self._pattern.pulses_per_beat
 		step_pulses = total_pulses / grid
 
 		pulses_to_remove: typing.List[int] = []
@@ -2479,7 +2479,7 @@ class PatternAlgorithmicMixin:
 		if steps is not None:
 			target_zones = set(steps)
 
-		total_pulses = self._pattern.length * subsequence.constants.MIDI_QUARTER_NOTE
+		total_pulses = self._pattern.length * self._pattern.pulses_per_beat
 		step_pulses = total_pulses / grid
 
 		new_steps: typing.Dict[int, subsequence.pattern.Step] = {}

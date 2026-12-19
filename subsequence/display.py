@@ -353,7 +353,7 @@ class GridDisplay:
 		the highest velocity from any note at that position is stored.
 		"""
 
-		total_pulses = subsequence.constants.pulses.beats_to_pulses(pattern.length)
+		total_pulses = subsequence.constants.pulses.beats_to_pulses(pattern.length, pattern.pulses_per_beat)
 
 		if total_pulses <= 0 or grid_size <= 0:
 			return {}

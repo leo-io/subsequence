@@ -77,12 +77,13 @@ async def test_resume_after_a_pause_does_not_burst (patch_midi: None) -> None:
 		sequencer.resume()
 		await asyncio.sleep(0.03)
 
-		advanced = sequencer.pulse_count - at_pause
+		# Counted in twenty-fourths of a beat, whatever the resolution.
+		advanced = (sequencer.pulse_count - at_pause) * 24 / sequencer.pulses_per_beat
 
-		# Real elapsed time since resume allows ~7 pulses; the burst this guards
+		# Real elapsed time since resume allows ~7 of them; the burst this guards
 		# against would be the whole held span, ~48.  The bound is loose enough
 		# for a busy machine and still an order of magnitude below a burst.
-		assert advanced <= 20, f"resumed with a burst of {advanced} pulses"
+		assert advanced <= 20, f"resumed with a burst of {advanced} 24ths of a beat"
 
 	finally:
 		await sequencer.stop()

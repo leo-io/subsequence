@@ -15,8 +15,9 @@ import typing
 import subsequence.constants.pulses
 
 
-# A thirty-second note is three pulses at 24 PPQN, so every one of these units,
-# and every bar made of them, is a whole number of pulses.
+# A thirty-second note is three pulses at 24 PPQN, and a resolution is always a
+# multiple of 24 (see subsequence.timebase), so every one of these units, and
+# every bar made of them, is a whole number of pulses at any resolution.
 UNITS: typing.Tuple[int, ...] = (1, 2, 4, 8, 16, 32)
 
 
@@ -47,16 +48,16 @@ def bar_beats (time_signature: typing.Any) -> float:
 	return beats * 4 / unit
 
 
-def pulses_per_bar (time_signature: typing.Any, pulses_per_beat: int = subsequence.constants.pulses.MIDI_QUARTER_NOTE) -> int:
+def pulses_per_bar (time_signature: typing.Any, pulses_per_beat: int) -> int:
 
-	"""How many pulses one bar of *time_signature* lasts: 84 for ``(7, 8)``."""
+	"""How many pulses one bar of *time_signature* lasts at *pulses_per_beat*: 84 for ``(7, 8)`` at 24."""
 
 	return subsequence.constants.pulses.beats_to_pulses(bar_beats(time_signature), pulses_per_beat)
 
 
-def pulses_per_unit (time_signature: typing.Any, pulses_per_beat: int = subsequence.constants.pulses.MIDI_QUARTER_NOTE) -> int:
+def pulses_per_unit (time_signature: typing.Any, pulses_per_beat: int) -> int:
 
-	"""How many pulses one written unit lasts, which is what the beat counter counts: 12 for any ``/8``."""
+	"""How many pulses one written unit lasts, which is what the beat counter counts: 12 for any ``/8`` at 24."""
 
 	_, unit = check(time_signature)
 

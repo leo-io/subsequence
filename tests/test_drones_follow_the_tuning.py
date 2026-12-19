@@ -18,7 +18,7 @@ NINETEEN = subsequence.tuning.Tuning.equal(19)
 
 def _built (build: typing.Callable[[subsequence.pattern_builder.PatternBuilder], typing.Any], cycle: int = 0) -> subsequence.pattern.Pattern:
 
-	pattern = subsequence.pattern.Pattern(channel=3, length=4)
+	pattern = subsequence.pattern.Pattern(channel=3, length=4, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pattern, cycle=cycle, default_grid=16)
 	build(builder)
 	builder.apply_tuning(NINETEEN)

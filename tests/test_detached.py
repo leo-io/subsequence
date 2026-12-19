@@ -10,7 +10,7 @@ def test_detached_uniform_gap () -> None:
 	"""Test detached transform with uniform note spacing."""
 
 	# 4-beat pattern (96 pulses)
-	pat = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pat = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pat, cycle=0)
 
 	# Notes at beat 0 and 2 (pulses 0 and 48)
@@ -31,7 +31,7 @@ def test_detached_varying_gaps () -> None:
 	"""Test detached transform with irregular spacing and wrap-around."""
 
 	# 4-beat pattern (96 pulses)
-	pat = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pat = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pat, cycle=0)
 
 	# Notes at 0, 1.0 (24), 3.0 (72)
@@ -54,7 +54,7 @@ def test_detached_explicit_beats () -> None:
 
 	"""Test detached with an explicit beats value larger than the default."""
 
-	pat = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pat = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pat, cycle=0)
 
 	# Notes at 0 and 2.0 (48)
@@ -73,7 +73,7 @@ def test_detached_single_note () -> None:
 
 	"""Test detached with a single note — wraps to itself."""
 
-	pat = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pat = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pat, cycle=0)
 
 	# Note at beat 1.0 (24)
@@ -90,7 +90,7 @@ def test_detached_empty () -> None:
 
 	"""Test detached on empty pattern (no-op)."""
 
-	pat = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pat = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pat, cycle=0)
 
 	builder.detached()
@@ -101,7 +101,7 @@ def test_detached_minimum_duration () -> None:
 
 	"""Ensure duration is at least 1 pulse when the gap is fully consumed."""
 
-	pat = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pat = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pat, cycle=0)
 
 	# Two notes very close together: gap = 24 pulses (1 beat).
@@ -119,7 +119,7 @@ def test_detached_invalid_beats () -> None:
 
 	"""beats <= 0 must raise ValueError."""
 
-	pat = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pat = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pat, cycle=0)
 
 	with pytest.raises(ValueError, match="detached beats must be positive"):
@@ -133,7 +133,7 @@ def test_detached_returns_self () -> None:
 
 	"""detached() must return self for chaining."""
 
-	pat = subsequence.pattern.Pattern(channel=0, length=4.0)
+	pat = subsequence.pattern.Pattern(channel=0, length=4.0, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pat, cycle=0)
 
 	builder.note(pitch=60, beat=0.0)

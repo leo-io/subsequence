@@ -42,7 +42,7 @@ def _builder (length: float, grid: int) -> typing.Tuple[subsequence.pattern.Patt
 
 	"""A bare pattern of *length* beats and a builder over it with *grid* steps."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=length)
+	pattern = subsequence.pattern.Pattern(channel=0, length=length, pulses_per_beat=24)
 
 	return pattern, subsequence.pattern_builder.PatternBuilder(pattern, cycle=0, default_grid=grid)
 
@@ -155,7 +155,7 @@ def test_a_seven_step_triplet_pattern_stays_on_its_cycle (patch_midi: None, tmp_
 
 	monkeypatch.setattr(subsequence.sequencer.Sequencer, "_dispatch_with_compensation", _record)
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24)
 
 	@composition.pattern(channel=1, steps=7, step_duration=dur.TRIPLET_EIGHTH, reschedule_lookahead=0.25)
 	def seven (p: typing.Any) -> None:

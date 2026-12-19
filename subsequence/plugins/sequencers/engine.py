@@ -61,6 +61,11 @@ Note = typing.Annotated[int, subsequence.declarations.PitchParameter()]
 # agree on what a semitone is, and voltages summed into a pitch transpose exactly.
 SEMITONES = 60
 
+# How long a held note outlasts the next one when the pitch changes under a held
+# gate, in beats: long enough for a mono synth to hear the overlap as legato,
+# the same at any resolution the composition runs at.
+LEGATO_OVERLAP = 1 / 24
+
 # The name a control surface's settings travel under, as a tweak on the pattern.
 TWEAK = "sequencer"
 
@@ -585,7 +590,7 @@ def midi_out (
 	Pitch is ``lowest`` plus 60 semitones across 0 to 1.  With a gate patched, a note starts as the
 	gate rises and ends as it falls, so neighbouring stages tie.  A pitch that changes while the
 	gate is held plays legato, as a voltage under a held gate does: the new note starts and the old
-	one ends a pulse later, which a mono synth hears as legato or glide.  A voltage into ``cc`` is
+	one ends a twenty-fourth of a beat later, which a mono synth hears as legato or glide.  A voltage into ``cc`` is
 	sent as controller ``cc_number`` whenever it changes.
 	"""
 
@@ -609,7 +614,7 @@ def midi_out (
 			s.memory["held"] = None
 		elif held is not None and pitch != held:
 			s.note_on(pitch, velocity)
-			s.note_off(held, at=1 / subsequence.constants.MIDI_QUARTER_NOTE)
+			s.note_off(held, at=LEGATO_OVERLAP)
 			s.memory["held"] = pitch
 		elif high and held is None:
 			s.note_on(pitch, velocity)

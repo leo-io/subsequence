@@ -78,7 +78,10 @@ def test_the_run_ends_while_a_scheduled_function_is_still_running (patch_midi: N
 		release.set()
 
 	assert took < 5, f"the run waited {took:.1f} s for a scheduled function that had not returned"
-	assert "'stuck' was still running" in caplog.text
+	# One call or two: the backshifted first cycle and the cycle at pulse 0
+	# fire a pulse apart, which at the default resolution is half a
+	# millisecond, so both may still be running when the piece stops.
+	assert "'stuck'" in caplog.text and "still running" in caplog.text
 
 
 @pytest.mark.asyncio

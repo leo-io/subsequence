@@ -38,7 +38,7 @@ def _builder (cycle: int = 0, length: float = 4.0, section: typing.Any = None, r
 
 	"""A standalone builder over a fresh pattern."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=length)
+	pattern = subsequence.pattern.Pattern(channel=0, length=length, pulses_per_beat=24)
 
 	return subsequence.pattern_builder.PatternBuilder(
 		pattern = pattern,
@@ -438,7 +438,7 @@ def test_section_motifs_binder_validates (patch_midi: None) -> None:
 
 	"""Unknown form sections and non-values are rejected."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="A", scale="minor")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="A", scale="minor", ppqn=24)
 	composition.form({"verse": (4, [("verse", 1)])}, start="verse")
 
 	with pytest.raises(ValueError, match="not found"):
@@ -455,7 +455,7 @@ def test_phrase_part_follows_sections_and_silences_unbound (tmp_path: pathlib.Pa
 	"""Each section sounds its bound line; a section with no binding is silent."""
 
 	filename = str(tmp_path / "parts.mid")
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=480, key="C")
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=480, key="C", ppqn=24)
 	composition.form([("verse", 1), ("chorus", 1), ("outro", 1)])
 
 	composition.section_motifs("verse", M.notes([60, 62, 64, 65]), part="lead")
@@ -485,7 +485,7 @@ def test_sketch_b_motif_to_phrase_to_placement_to_reroll (tmp_path: pathlib.Path
 
 	"""Sketch (b): hand-written 2-bar motif → 8-bar phrase → placement → reroll bar 7."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=480, key="A", scale="minor", seed=42)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=480, key="A", scale="minor", seed=42, ppqn=24)
 
 	call = subsequence.motif([5, 6, 5, 3, None, 1, 2, 3]).accent(0)
 	lead_line = subsequence.Phrase.develop(call, bars=8, plan="call_response", seed=11)

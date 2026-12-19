@@ -28,7 +28,7 @@ def _sixteenths (steps: typing.Iterable[int] = range(16)) -> typing.Tuple[subseq
 
 	"""One bar of sixteenths, each pitched 60 plus the step it is placed on."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(pattern=pattern, cycle=0, default_grid=16)
 
 	for step in steps:

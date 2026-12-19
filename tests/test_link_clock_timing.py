@@ -73,7 +73,7 @@ async def _play (
 
 	"""Run the Link loop for *pulses* pulses; report the session beat at each."""
 
-	sequencer = subsequence.sequencer.Sequencer(output_device_name = "Dummy MIDI", initial_bpm = 120)
+	sequencer = subsequence.sequencer.Sequencer(output_device_name = "Dummy MIDI", initial_bpm = 120, ppqn = 24)
 	sequencer._event_loop = asyncio.get_running_loop()
 	sequencer.running = True
 
@@ -252,7 +252,7 @@ async def test_a_long_stall_leaves_the_pulse_count_where_the_session_is (patch_m
 	"""Resyncing means the counter moves too, or the bars drift for the rest of the piece."""
 
 	session = FakeLinkSession()
-	sequencer = subsequence.sequencer.Sequencer(output_device_name = "Dummy MIDI", initial_bpm = 120)
+	sequencer = subsequence.sequencer.Sequencer(output_device_name = "Dummy MIDI", initial_bpm = 120, ppqn = 24)
 	sequencer._event_loop = asyncio.get_running_loop()
 	sequencer.running = True
 	sequencer.active_notes.add((0, 0, 60))

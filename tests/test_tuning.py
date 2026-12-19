@@ -28,7 +28,7 @@ def _make_builder (
 	"""Create a Pattern and PatternBuilder pair for testing."""
 
 	default_grid = round(length / subsequence.constants.durations.SIXTEENTH)
-	pattern = subsequence.pattern.Pattern(channel=channel, length=length)
+	pattern = subsequence.pattern.Pattern(channel=channel, length=length, pulses_per_beat=24)
 	builder = subsequence.pattern_builder.PatternBuilder(
 		pattern=pattern,
 		cycle=cycle,
@@ -364,7 +364,7 @@ def test_monophonic_all_on_same_channel () -> None:
 def test_polyphonic_channel_rotation () -> None:
 	"""Overlapping notes get different channels from the pool."""
 	# Two notes at the same beat (pulse 0) — polyphonic
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 	qn = subsequence.constants.MIDI_QUARTER_NOTE
 	dur = qn * 2  # 2 beat duration — notes overlap
 
@@ -383,7 +383,7 @@ def test_polyphonic_channel_rotation () -> None:
 
 def test_bend_events_have_correct_channel () -> None:
 	"""Pitchwheel events for channel-rotated notes must carry the note's channel."""
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 	qn = subsequence.constants.MIDI_QUARTER_NOTE
 	dur = qn * 2
 
@@ -445,7 +445,7 @@ def test_bend_reset_becomes_tuning_offset () -> None:
 
 def test_empty_pattern_no_error () -> None:
 	"""apply_tuning_to_pattern on an empty pattern raises no error."""
-	pattern = subsequence.pattern.Pattern(channel=0, length=4)
+	pattern = subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24)
 	t = subsequence.tuning.Tuning.equal(12)
 	subsequence.tuning.apply_tuning_to_pattern(pattern, t)  # should not raise
 
@@ -464,7 +464,7 @@ def test_drums_not_affected_by_global_tuning (patch_midi: None) -> None:
 
 	import subsequence
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 	composition.tuning(equal=19, bend_range=2.0)
 
 	@composition.pattern(channel=10, beats=4, drum_note_map={"kick": 36})
@@ -486,7 +486,7 @@ def test_drums_not_affected_by_global_tuning (patch_midi: None) -> None:
 	assert [e for e in bass_pattern.cc_events if e.message_type == "pitchwheel"] != []
 
 	# Control: with the guard off, the SAME drum pattern is tuned.
-	unguarded = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	unguarded = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 	unguarded.tuning(equal=19, bend_range=2.0, exclude_drums=False)
 
 	@unguarded.pattern(channel=10, beats=4, drum_note_map={"kick": 36})
@@ -542,7 +542,7 @@ def _warnings_rendering (caplog: pytest.LogCaptureFixture, tmp_path: pathlib.Pat
 
 	"""Render four bars of a part playing *pitches* together under a composition tuning; return the tuning warnings."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 	composition.tuning(equal=19, reference_note=64, channels=channels)
 
 	@composition.pattern(channel=3, beats=4)
@@ -581,7 +581,7 @@ def test_a_bare_pattern_is_named_by_its_channel (caplog: pytest.LogCaptureFixtur
 
 	"""Direct use with no builder function says which channel the overlapping notes are on."""
 
-	pattern = subsequence.pattern.Pattern(channel=2, length=4)
+	pattern = subsequence.pattern.Pattern(channel=2, length=4, pulses_per_beat=24)
 	pattern.add_note(0, 60, 100, 96)
 	pattern.add_note(0, 64, 100, 96)
 
@@ -639,7 +639,7 @@ def test_a_part_s_own_pool_is_numbered_as_its_channel_is (patch_midi: None, tmp_
 
 	"""The report's own case: a chord on channel 3 tuned through channels=[2, 6, 7] plays on channels 2, 6 and 7."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 
 	@composition.pattern(channel=3, beats=4)
 	def chord (p: typing.Any) -> None:
@@ -654,7 +654,7 @@ def test_the_composition_s_pool_is_numbered_as_every_channel_is (patch_midi: Non
 
 	"""channels=[4, 5, 6] means channels 4, 5 and 6."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 	composition.tuning(equal=19, reference_note=64, channels=[4, 5, 6])
 	_pad(composition)
 
@@ -665,7 +665,7 @@ def test_a_pool_follows_zero_indexed_channels_too (patch_midi: None, tmp_path: p
 
 	"""Numbered from 0, [4, 5, 6] is channels 5, 6 and 7 counting from 1, as a pattern's channel=4 would be."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, zero_indexed_channels=True)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, zero_indexed_channels=True, ppqn=24, export_ppqn=480)
 	composition.tuning(equal=19, reference_note=64, channels=[4, 5, 6])
 	_pad(composition, channel=2)
 
@@ -676,7 +676,7 @@ def test_a_part_s_own_pool_follows_zero_indexed_channels_too (patch_midi: None, 
 
 	"""Numbered from 0, a part's own channels=[8, 9, 10] is channels 9, 10 and 11 counting from 1."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, zero_indexed_channels=True)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, zero_indexed_channels=True, ppqn=24, export_ppqn=480)
 
 	@composition.pattern(channel=2, beats=4)
 	def chord (p: typing.Any) -> None:
@@ -691,8 +691,8 @@ def test_a_pool_written_for_the_old_numbering_is_refused_by_name (patch_midi: No
 
 	"""A 0 in a 1-16 pool was written when pools counted from 0; both ways in say so, and name the same pool one up."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
-	builder = subsequence.pattern_builder.PatternBuilder(pattern=subsequence.pattern.Pattern(channel=0, length=4), cycle=0)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
+	builder = subsequence.pattern_builder.PatternBuilder(pattern=subsequence.pattern.Pattern(channel=0, length=4, pulses_per_beat=24), cycle=0)
 
 	with pytest.raises(ValueError, match=r"0 is not a channel.*\[1, 2, 3\] is the same pool now"):
 		composition.tuning(equal=19, channels=[0, 1, 2])
@@ -712,7 +712,7 @@ def test_a_part_playing_one_note_at_a_time_keeps_its_own_channel (patch_midi: No
 
 	"""The lead stays on channel 2 while the pad's chord spreads over the composition's pool."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 	composition.tuning(equal=19, reference_note=64, channels=[4, 5, 6])
 	_pad(composition)
 	_lead(composition, channel=2)
@@ -724,7 +724,7 @@ def test_a_part_given_its_own_pool_plays_through_it_even_one_note_at_a_time (pat
 
 	"""p.apply_tuning(channels=) is the part asking for the pool, so it keeps playing on the pool's first channel."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 	_lead(composition, channel=2, pool=[7, 8])
 
 	assert _channels_played(composition, tmp_path)["high"] == {7}
@@ -744,7 +744,7 @@ def test_two_parts_rotating_through_one_pool_are_named_once (patch_midi: None, c
 
 	"""Both chords need the pool, so they retune each other: said once, naming both."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 	composition.tuning(equal=19, reference_note=64, channels=[4, 5, 6])
 	_pad(composition)
 	_pad(composition, channel=7, name="strings")
@@ -759,7 +759,7 @@ def test_a_part_on_a_channel_inside_the_pool_is_named_once (patch_midi: None, ca
 
 	"""The report's shape: a lead on a channel the pad's chord also uses would be retuned by it, so it is named."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 	composition.tuning(equal=19, reference_note=64, channels=[4, 5, 6])
 	_pad(composition)
 	_lead(composition, channel=5)
@@ -774,7 +774,7 @@ def test_parts_that_share_nothing_are_not_warned_about (patch_midi: None, caplog
 
 	"""One chord through the pool and a lead on its own channel: nothing to say."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 	composition.tuning(equal=19, reference_note=64, channels=[4, 5, 6])
 	_pad(composition)
 	_lead(composition, channel=2)
@@ -786,7 +786,7 @@ def test_a_chord_part_s_single_note_bar_stays_on_the_pool (patch_midi: None, tmp
 
 	"""A pad that plays a chord, then a bar of one note: that note sits on the pool's first channel, not the pad's own (#2925)."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 	composition.tuning(equal=19, reference_note=64, channels=[5, 6, 7])
 
 	@composition.pattern(channel=3, beats=4)
@@ -843,7 +843,7 @@ def test_a_triggered_note_is_tuned_as_a_part_s_note_is (patch_midi: None) -> Non
 
 	"""Under 19-EDO a triggered 63 plays at its tuned pitch and bend, where it used to play in 12-TET against the tuned parts."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 	composition.tuning(equal=19, reference_note=60)
 	fired = _one_shots(composition)
 
@@ -858,7 +858,7 @@ def test_a_triggered_drum_is_left_untuned_as_a_drum_part_is (patch_midi: None) -
 
 	"""exclude_drums reaches one-shots too: a kick keeps its note and gets no bend."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 	composition.tuning(equal=19, reference_note=60)
 	fired = _one_shots(composition)
 
@@ -872,7 +872,7 @@ def test_a_triggered_builder_that_tunes_itself_is_tuned_once (patch_midi: None) 
 
 	"""p.apply_tuning() inside the one-shot wins, and the composition's tuning is not laid on top."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 	composition.tuning(equal=19, reference_note=60)
 	fired = _one_shots(composition)
 	twenty_four = subsequence.tuning.Tuning.equal(24)
@@ -891,7 +891,7 @@ def test_a_transition_fill_is_tuned_as_a_part_s_note_is (patch_midi: None) -> No
 
 	"""A melodic fill into the chorus plays in the composition's tuning."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=1)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, key="C", seed=1, ppqn=24, export_ppqn=480)
 	composition.tuning(equal=19, reference_note=64)
 	composition.form(subsequence.Form([subsequence.Section("verse", 2), subsequence.Section("chorus", 2)]))
 	composition.transition(before="*", fill=subsequence.motif([1], length=2), channel=1, beat=0.0)
@@ -910,7 +910,7 @@ def test_a_triggered_chord_rotates_through_the_pool_without_joining_it (patch_mi
 
 	"""The chord spreads over the pool to be in tune, but a one-shot is not a part, so it is never named as one."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, ppqn=24, export_ppqn=480)
 	composition.tuning(equal=19, reference_note=64, channels=[5, 6, 7])
 	fired = _one_shots(composition)
 

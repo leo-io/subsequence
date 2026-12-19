@@ -32,16 +32,17 @@ import subsequence.event_emitter
 import subsequence.held_notes
 import subsequence.metre
 import subsequence.midi_utils
+import subsequence.timebase
 
 
 logger = logging.getLogger(__name__)
 
 # How far behind the clock may fall and still play through what it missed,
-# pulse by pulse.  One beat: past that, working through the backlog is a burst
+# in beats, whatever the resolution.  One beat: past that, working through the backlog is a burst
 # of noise rather than music - eight hats in 0.2 ms after a one-second stall at
 # 120 BPM.  So the internal clock carries on from where it stopped, just later
 # (#3374), and the Link clock moves to where the session actually is (#2993).
-_CATCH_UP_PULSES = 24
+_CATCH_UP_BEATS = 1
 
 # The device a recorded tempo or metre marking belongs to: none of them.  Those
 # describe the file, so they are saved on its first track whatever synths played
@@ -465,6 +466,14 @@ def _destination_pitch (note: typing.Any, target: _MirrorTarget, primary: bool) 
 _RunResult = typing.TypeVar("_RunResult")
 
 
+def _resolve_if_pending (waiting: "asyncio.Future[bool]", value: bool) -> None:
+
+	"""Give *waiting* its result unless something already has: the clock's timer and a wake can race."""
+
+	if not waiting.done():
+		waiting.set_result(value)
+
+
 def new_event_loop () -> asyncio.AbstractEventLoop:
 
 	"""Create an event loop that wakes the clock when it asked to be woken.
@@ -634,15 +643,16 @@ class Sequencer:
 	"""
 
 	# How often a paused clock loop checks whether it has been resumed.  Resume
-	# latency is bounded by this, and 5 ms is comfortably inside one pulse at any
-	# usable tempo (20.8 ms at 120 BPM, 24 PPQN) — so a resumed transport lands
-	# on the same pulse it would have without the polling.
+	# latency is bounded by this, and 5 ms is comfortably inside one wake step
+	# at any usable tempo (20.8 ms at 120 BPM, a twenty-fourth of a beat) - so a
+	# resumed transport lands where it would have without the polling.
 	_PAUSE_POLL_SECONDS: float = 0.005
 
 	# A silence longer than this between clock ticks is the master stopping,
 	# not slowing down, so the tempo window starts again rather than averaging
-	# across it.  Half a second a tick is 5 BPM at 24 PPQN — an order of
-	# magnitude below anything anybody plays, so no real tempo trips it.
+	# across it.  Half a second a tick is 5 BPM (MIDI clock is always 24 ticks
+	# a beat) - an order of magnitude below anything anybody plays, so no real
+	# tempo trips it.
 	_CLOCK_GAP_SECONDS: float = 0.5
 
 	# How far past the last deferred send for a device the next one is held, so
@@ -661,6 +671,10 @@ class Sequencer:
 		record: bool = False,
 		record_filename: typing.Optional[str] = None,
 		spin_wait: bool = True,
+		ppqn: int = subsequence.timebase.DEFAULT_PPQN,
+		export_ppqn: typing.Optional[int] = None,
+		control_ppqn: int = subsequence.timebase.DEFAULT_CONTROL_PPQN,
+		wake_ppqn: int = subsequence.timebase.DEFAULT_WAKE_PPQN,
 		_jitter_log: typing.Optional[typing.List[float]] = None
 	) -> None:
 
@@ -686,7 +700,18 @@ class Sequencer:
 				final sub-millisecond of each pulse interval.  This significantly
 				reduces clock jitter at the cost of ~1–5% extra CPU.  Set to False
 				to use pure ``asyncio.sleep()`` (lower CPU, higher jitter).
-			_jitter_log: Optional list to append per-pulse jitter values (seconds)
+			ppqn: Internal resolution in pulses per quarter note (default 960).
+				A positive multiple of 24; fixed for the sequencer's life.
+			export_ppqn: Ticks per quarter note in a recorded ``.mid`` file.
+				``None`` (default) means 960, or *ppqn* if that is finer.
+			control_ppqn: Steps per quarter note a tempo ramp moves in
+				(default 24, the density a recording's tempo map has always
+				had).  Must divide *ppqn*.
+			wake_ppqn: The fewest times a quarter note the real-time clock
+				wakes when nothing is due (default 24).  It goes straight from
+				one due pulse to the next otherwise, so this only bounds how
+				soon it notices input from another thread.  Must divide *ppqn*.
+			_jitter_log: Optional list to append per-wake jitter values (seconds)
 				to during playback.  Intended for the clock jitter benchmark - not
 				for general use.
 		"""
@@ -700,7 +725,19 @@ class Sequencer:
 		self.clock_follow = clock_follow
 		self.clock_device_idx: int = 0
 		self.clock_output = clock_output and not clock_follow
-		self.pulses_per_beat = subsequence.constants.MIDI_QUARTER_NOTE
+		# The resolution is fixed for the sequencer's life: every queued event,
+		# pattern and callback is counted in it, so changing it under a running
+		# clock would move them all.
+		self.timebase = subsequence.timebase.Timebase(subsequence.timebase.check_ppqn(ppqn))
+		self.pulses_per_beat: int = self.timebase.ppqn
+		self.export_ppqn: int = subsequence.timebase.check_export_ppqn(export_ppqn, ppqn)
+		self.control_ppqn: int = subsequence.timebase.check_divisor_rate(control_ppqn, ppqn, "control_ppqn")
+		self.wake_ppqn: int = subsequence.timebase.check_divisor_rate(wake_ppqn, ppqn, "wake_ppqn")
+		# Pulses between MIDI clock ticks, between tempo-ramp steps, and at
+		# most between two wakes of the real-time clock.
+		self._clock_pulses: int = self.timebase.clock_divisor
+		self._control_pulses: int = ppqn // self.control_ppqn
+		self._wake_pulses: int = ppqn // self.wake_ppqn
 		# What the beat counter counts: the time signature's written unit.
 		self._pulses_per_unit = subsequence.metre.pulses_per_unit(self.time_signature, self.pulses_per_beat)
 
@@ -762,6 +799,9 @@ class Sequencer:
 		self._input_loop: typing.Optional[asyncio.AbstractEventLoop] = None
 		self._event_loop: typing.Optional[asyncio.AbstractEventLoop] = None
 		self._clock_tick_times: typing.List[float] = []
+		# The smoothed time between incoming clock ticks, or None before two
+		# have arrived.  The pulses between two ticks are spaced by it.
+		self._clock_tick_interval: typing.Optional[float] = None
 
 		# True while an external transport is not running, so incoming clock
 		# ticks prime the BPM estimate but advance nothing.  It covers both of
@@ -872,6 +912,25 @@ class Sequencer:
 		# while keeping spin time short enough not to starve the event loop.
 		self._spin_threshold: float = 0.001
 		self._jitter_log: typing.Optional[typing.List[float]] = _jitter_log
+
+		# The real-time clock's anchor: a pulse and the perf_counter time it
+		# is due.  Every other pulse's time is counted from it at the current
+		# tempo, and it moves only when the tempo changes or the transport is
+		# held, so pulse times never accumulate error.
+		self._anchor_time: float = 0.0
+		self._anchor_pulse: int = 0
+
+		# What the clock is waiting on, while it waits: a future a wake can
+		# resolve early, and the pulse it is waiting for.
+		self._wake_future: typing.Optional["asyncio.Future[bool]"] = None
+		self._waiting_for_pulse: int = 0
+
+		# How many due pulses the clock has played: what a finer resolution
+		# must not multiply.
+		self._points_played: int = 0
+
+		# The pulse the next incoming MIDI clock tick plays, when following one.
+		self._next_tick_pulse: int = 0
 
 		self.set_bpm(initial_bpm)
 
@@ -1042,13 +1101,17 @@ class Sequencer:
 
 		mid = mido.MidiFile(type=1)
 
-		# Resolution (ticks per beat). Standard is 480.
-		# Subsequence uses 24 PPQN internal.
-		# To get 480 PPQN output without losing precision, we scale up by 20.
-		ticks_per_pulse = 20
-		mid.ticks_per_beat = 480
+		# The file states its own tick rate, export_ppqn, which need not be the
+		# internal resolution.  Every event's ABSOLUTE pulse becomes an absolute
+		# tick before any delta is taken, so rounding to a coarser rate cannot
+		# accumulate along a track: each event is within half a tick of where it
+		# played, however long the piece.
+		ticks_per_beat = self.export_ppqn
+		mid.ticks_per_beat = ticks_per_beat
 
-		# Sort events by pulse just in case
+		# Sort events by pulse just in case.  Stable, so events on one pulse
+		# keep the order they were dispatched in (note-offs before note-ons,
+		# NRPN bursts in sequence).
 		self.recorded_events.sort(key=lambda x: x[0])
 
 		# Which devices actually recorded anything, lowest first.  The lowest
@@ -1074,42 +1137,74 @@ class Sequencer:
 				if name is not None:
 					tracks[track_of[device]].append(mido.MetaMessage('track_name', name=name, time=0))
 
-		# Each track carries its own delta times, so each needs its own clock.
-		last_pulse = dict.fromkeys(range(len(tracks)), 0.0)
+		# Each track's messages, in recorded order, each holding its ABSOLUTE
+		# tick in ``time`` until the deltas are taken below.  Plain references,
+		# so a long recording costs no copy of itself to write.
+		placed: typing.List[typing.List[typing.Union[mido.Message, mido.MetaMessage]]] = [[] for _ in tracks]
+
+		# Tracks where a note-off was moved past a later event, and so need
+		# sorting back into tick order.
+		unsorted: typing.Set[int] = set()
+		last_tick = [0 for _ in tracks]
+
+		# The tick each sounding note started on, per track, so a note a coarser
+		# file would squeeze to nothing can be given one tick back (below).
+		started: typing.Dict[typing.Tuple[int, int, int], int] = {}
 
 		for pulse, message, device in self.recorded_events:
 
 			# An event recorded before the session's start sounds at its start.
-			# Clamping the *delta* instead left `last_pulse` negative, so every
-			# event after it — the tempo and the time signature among them —
-			# moved later by as much as the stray event was early (#3005).
-			pulse = max(0.0, pulse)
+			# Clamping the *delta* instead moved every event after it - the
+			# tempo and the time signature among them - later by as much as the
+			# stray event was early (#3005).
+			tick = self.timebase.to_ticks(max(0.0, pulse), ticks_per_beat)
 
 			index = track_of.get(device, 0)
 
-			delta_pulses = pulse - last_pulse[index]
-			delta_ticks = int(delta_pulses * ticks_per_pulse)
+			if message.type == 'note_on' and message.velocity > 0:
+				started[(index, message.channel, message.note)] = tick
 
-			# Ensure delta is non-negative (floating point jitter?)
-			if delta_ticks < 0:
-				delta_ticks = 0
+			elif message.type == 'note_off' or message.type == 'note_on':
+				began = started.pop((index, message.channel, message.note), None)
 
-			message.time = delta_ticks
-			tracks[index].append(message)
+				# Written coarser than it was played, a note shorter than a tick
+				# would start and stop on the same tick, and a DAW drops it or
+				# leaves it hanging.  It ends one tick later instead.
+				if began is not None and tick <= began:
+					tick = began + 1
 
-			last_pulse[index] = pulse
+			if tick < last_tick[index]:
+				unsorted.add(index)
+			else:
+				last_tick[index] = tick
+
+			message.time = tick
+			placed[index].append(message)
 
 		# The file ends where playback stopped, not at its last event, so a
 		# render of N bars is N bars long in a DAW even when its last bar ends
 		# in silence.  A recording saved without playing ends at its last event.
-		# Every track is closed at that same point, or a DAW reads the shorter
+		# Every track is closed at that same tick, or a DAW reads the shorter
 		# ones as the piece ending early on those synths.
-		end_pulse = max(list(last_pulse.values()) + [float(self.pulse_count)])
+		end_tick = max(last_tick + [self.timebase.to_ticks(float(self.pulse_count), ticks_per_beat)])
 
 		for index, track in enumerate(tracks):
-			track.append(mido.MetaMessage(
-				'end_of_track', time=int((end_pulse - last_pulse[index]) * ticks_per_pulse)
-			))
+
+			# A note-off moved a tick later may now sit after an event that
+			# followed it; a stable sort on the tick puts it back in place and
+			# keeps recorded order within a tick.
+			if index in unsorted:
+				placed[index].sort(key=lambda message: message.time)
+
+			previous = 0
+
+			for message in placed[index]:
+				tick = message.time
+				message.time = tick - previous
+				track.append(message)
+				previous = tick
+
+			track.append(mido.MetaMessage('end_of_track', time=end_tick - previous))
 
 		try:
 			mid.save(filename)
@@ -1170,10 +1265,18 @@ class Sequencer:
 
 		"""Set the tempo now, ending any ramp: on the clock's loop, or before it runs."""
 
+		# The next pulse is due when the old tempo said it was; the ones after
+		# it follow at the new tempo.
+		if self.seconds_per_pulse > 0:
+			self._reanchor()
+
 		self._bpm_transition = None
 		self.current_bpm = bpm
 		self.seconds_per_beat = 60.0 / self.current_bpm
 		self.seconds_per_pulse = self.seconds_per_beat / self.pulses_per_beat
+
+		# A clock waiting for a pulse at the old tempo looks again.
+		self._wake()
 
 		logger.info(f"BPM set to {self.current_bpm:.2f}")
 
@@ -1257,6 +1360,9 @@ class Sequencer:
 			total_pulses=total_pulses,
 			easing_fn=easing_fn
 		)
+
+		# The ramp's first step may be due before what the clock is waiting for.
+		self._wake()
 
 		logger.info(f"BPM transition: {self.current_bpm:.2f} → {target_bpm:.2f} {described}")
 
@@ -1449,6 +1555,7 @@ class Sequencer:
 					# drain can route it (dropping it sent everything to device 0).
 					out_dev = fwd.get('output_device')
 					self._forward_buffer.append((self.pulse_count, out_msg, 0 if out_dev is None else out_dev))
+					self._wake_from_anywhere()
 
 		# Buffer incoming note on/off for the held-note tracker.  Only the
 		# GIL-atomic deque.append happens here; the tracker is updated when the
@@ -1492,13 +1599,23 @@ class Sequencer:
 		if len(self._clock_tick_times) > 48:
 			self._clock_tick_times = self._clock_tick_times[-48:]
 
-		if len(self._clock_tick_times) >= 24:
-			# Average interval over last 24 ticks (1 beat).
-			recent = self._clock_tick_times[-24:]
+		ticks_per_beat = subsequence.timebase.MIDI_CLOCK_PPQN
+
+		# The interval the clock loop spaces the pulses between two ticks by:
+		# the mean over up to a beat of ticks, so one late tick moves it by a
+		# twenty-third of its lateness rather than all of it.
+		if len(self._clock_tick_times) >= 2:
+			window = self._clock_tick_times[-ticks_per_beat:]
+			self._clock_tick_interval = (window[-1] - window[0]) / (len(window) - 1)
+
+		if len(self._clock_tick_times) >= ticks_per_beat:
+			# Average interval over the last beat of ticks.  MIDI clock is 24
+			# ticks to the beat whatever the internal resolution.
+			recent = self._clock_tick_times[-ticks_per_beat:]
 			interval = (recent[-1] - recent[0]) / (len(recent) - 1)
 
 			if interval > 0:
-				new_bpm = int(round(60.0 / (interval * self.pulses_per_beat)))
+				new_bpm = int(round(60.0 / (interval * ticks_per_beat)))
 
 				# The review's "current_bpm reads 0 after a gap" is fixed by the
 				# reset above rather than by a guard here, and that is why there
@@ -1578,6 +1695,10 @@ class Sequencer:
 		event.sequence = next(self._event_counter)
 		heapq.heappush(self.event_queue, event)
 
+		# Placed before the pulse the clock is waiting for (a trigger, a live
+		# edit, an immediate one-shot): it wakes now rather than late.
+		self._wake(before=event.pulse)
+
 
 	def _remember_owner (self, event: MidiEvent) -> None:
 
@@ -1646,6 +1767,18 @@ class Sequencer:
 		isolation on that destination.  Apply tuning per-pattern if both ends
 		need it.
 		"""
+
+		# A pattern counts its positions in its own resolution.  Played by a
+		# sequencer at another, every note would land at the wrong time - a
+		# 24 PPQN pattern on a 960 PPQN clock plays forty times too fast - so it
+		# is refused, naming both.  A Composition makes its patterns at its own.
+		pattern_ppqn = getattr(pattern, 'pulses_per_beat', self.pulses_per_beat)
+
+		if pattern_ppqn != self.pulses_per_beat:
+			raise ValueError(
+				f"This pattern counts {pattern_ppqn} pulses to the beat but the sequencer plays {self.pulses_per_beat} - "
+				f"make it with Pattern(..., pulses_per_beat={self.pulses_per_beat}) or the sequencer with ppqn={pattern_ppqn}"
+			)
 
 		# A pattern built by hand may still hold the glides and tunings its
 		# builder left for the end of the build; lay them against its final
@@ -2108,6 +2241,9 @@ class Sequencer:
 
 		self.running = False
 
+		# The internal clock may be waiting for a pulse up to a wake step off.
+		self._wake_from_anywhere()
+
 		# Wake the external-clock loop, which is parked on its input queue for
 		# up to two seconds at a time.  It used to be a master's Stop that ended
 		# that loop; a Stop holds the position now (#3053), so Ctrl+C is the way
@@ -2280,6 +2416,9 @@ class Sequencer:
 			return
 
 		self._paused = True
+
+		# The clock may be waiting for a pulse far off; it holds now instead.
+		self._wake_from_anywhere()
 
 
 	def resume (self) -> None:
@@ -2637,22 +2776,42 @@ class Sequencer:
 
 	async def _advance_pulse (self) -> None:
 
-		"""Send this pulse's events, reschedule patterns, and increment the pulse counter."""
+		"""Send this pulse's events, reschedule patterns, and increment the pulse counter.
+
+		This is one pulse, the one ``pulse_count`` names.  The clock loops do
+		not call it for every pulse: :meth:`_play_point` skips the empty ones
+		before a due pulse and then calls this for the due one.
+		"""
 
 		if self._bpm_transition is not None:
 			self._bpm_transition.elapsed_pulses += 1
+			elapsed = self._bpm_transition.elapsed_pulses
+			total = self._bpm_transition.total_pulses
 
-			if self._bpm_transition.elapsed_pulses >= self._bpm_transition.total_pulses:
+			# A ramp moves once a control step, not once a pulse, so a finer
+			# resolution writes the same tempo map as 24 PPQN always did: the
+			# first pulse of each step takes the tempo the step ends on, and
+			# the step that reaches the end lands on the target.  At one pulse
+			# a step (24 PPQN) that is every pulse, as it always was.
+			stepping = (elapsed - 1) % self._control_pulses == 0
+			reached = min(total, elapsed - 1 + self._control_pulses) if stepping else elapsed
+
+			if reached >= total:
 				target = self._bpm_transition.target_bpm
 				self._bpm_transition = None
 				self.set_bpm(target)
-			else:
-				progress = self._bpm_transition.elapsed_pulses / self._bpm_transition.total_pulses
+
+			elif stepping:
+				progress = reached / total
 				eased = self._bpm_transition.easing_fn(progress)
 				interpolated = (
 					self._bpm_transition.start_bpm +
 					(self._bpm_transition.target_bpm - self._bpm_transition.start_bpm) * eased
 				)
+
+				# This pulse is due at the time the old tempo gives it; the
+				# next one follows at the new tempo.
+				self._reanchor()
 				self.current_bpm = interpolated
 				self.seconds_per_beat = 60.0 / self.current_bpm
 				self.seconds_per_pulse = self.seconds_per_beat / self.pulses_per_beat
@@ -2669,12 +2828,7 @@ class Sequencer:
 				self.render_max_seconds is not None
 				and self._render_elapsed_seconds >= self.render_max_seconds
 			):
-				max_min = self.render_max_seconds / 60.0
-				logger.warning(
-					f"Render stopped at {max_min:.1f}-minute safety limit. "
-					f"Pass max_minutes=None with an explicit bars= count to remove this limit."
-				)
-				self.running = False
+				self._stop_at_render_cap()
 				return
 
 		# Drain buffered note input into the held-note tracker BEFORE patterns
@@ -2703,25 +2857,304 @@ class Sequencer:
 		self.pulse_count += 1
 
 
+	def _stop_at_render_cap (self) -> None:
+
+		"""End a render that has reached its time cap, and say so."""
+
+		max_min = (self.render_max_seconds or 0.0) / 60.0
+		logger.warning(
+			f"Render stopped at {max_min:.1f}-minute safety limit. "
+			f"Pass max_minutes=None with an explicit bars= count to remove this limit."
+		)
+		self.running = False
+
+
+	def _skip_pulses (self, count: int) -> bool:
+
+		"""Pass over *count* pulses on which nothing is due, and say whether the clock is still running.
+
+		Each skipped pulse is accounted for exactly as :meth:`_advance_pulse`
+		would account for it - a tempo ramp's progress and a render's simulated
+		time - so jumping to the next due pulse is the same as visiting every
+		pulse on the way.  A tempo-ramp step is itself a due pulse, so the
+		tempo cannot change inside a skipped span.  A render's time cap reached
+		inside the span stops the render on the pulse it was reached at, as
+		visiting every pulse would have.
+		"""
+
+		if count <= 0:
+			return True
+
+		if self._bpm_transition is not None:
+			self._bpm_transition.elapsed_pulses += count
+
+		if self.render_mode:
+
+			if self.render_max_seconds is not None:
+
+				remaining = self.render_max_seconds - self._render_elapsed_seconds
+				reached_after = max(1, math.ceil(remaining / self.seconds_per_pulse))
+
+				if reached_after <= count:
+					self._render_elapsed_seconds += reached_after * self.seconds_per_pulse
+					self.pulse_count += reached_after - 1
+					self._stop_at_render_cap()
+					return False
+
+			self._render_elapsed_seconds += count * self.seconds_per_pulse
+
+		self.pulse_count += count
+
+		return True
+
+
+	def _next_due_pulse (self, pulses_per_bar: int, cap: typing.Optional[int]) -> int:
+
+		"""The first pulse, from ``pulse_count`` on, on which the clock has something to do.
+
+		That is the earliest of: the next queued event, pattern rebuild,
+		callback or callback-sequence step; the next bar line and the next beat
+		of the time signature; the next MIDI clock tick when clock output is
+		on; and the next step of a tempo ramp.  Everything else the clock does
+		happens on one of those.  An event already late gives ``pulse_count``
+		itself, so it is sent at once.
+
+		*cap* bounds how far ahead it looks, in pulses after the last one
+		played: the real-time clock passes ``ppqn / wake_ppqn``, so it still
+		wakes that often to notice input that arrived on another thread.  A
+		render passes None.
+		"""
+
+		now = self.pulse_count
+
+		# Counted from the last pulse played (``pulse_count - 1``), so a cap
+		# of one visits every pulse, as the clock did at 24 PPQN.
+		due = max(now, now - 1 + cap) if cap is not None else None
+
+		def earlier (pulse: int) -> None:
+			nonlocal due
+			if due is None or pulse < due:
+				due = pulse
+
+		if self._forward_buffer:
+			return now
+
+		if self.event_queue:
+			earlier(self.event_queue[0].pulse)
+
+		if self.reschedule_queue:
+			earlier(self.reschedule_queue[0][0])
+
+		if self.callback_queue:
+			earlier(self.callback_queue[0][0])
+
+		if self.callback_sequence_queue:
+			earlier(self.callback_sequence_queue[0][0])
+
+		# The next bar line and beat at or after now: a boundary is due on the
+		# pulse it falls on, so a pulse that is one is due itself.
+		earlier(-(-now // pulses_per_bar) * pulses_per_bar)
+		earlier(-(-now // self._pulses_per_unit) * self._pulses_per_unit)
+
+		if self.clock_output:
+			earlier(-(-now // self._clock_pulses) * self._clock_pulses)
+
+		if self._bpm_transition is not None:
+			# _advance_pulse moves the ramp on the first pulse of each control
+			# step, and ends it on the step that reaches its length.
+			elapsed = self._bpm_transition.elapsed_pulses
+			to_step = (-elapsed) % self._control_pulses
+			to_end = max(0, self._bpm_transition.total_pulses - elapsed - 1)
+			earlier(now + min(to_step, to_end))
+
+		assert due is not None
+		return max(now, due)
+
+
+	async def _play_point (self, target: int, pulses_per_bar: int) -> None:
+
+		"""Move the clock to *target* and play it: bar and beat bookkeeping, a MIDI clock tick if one falls there, and the pulse itself.
+
+		The pulses between ``pulse_count`` and *target* have nothing due, so
+		they are passed over (:meth:`_skip_pulses`) rather than visited.
+
+		Ordering within the pulse:
+
+		1. ``_check_bar/beat_change()`` - update counters and queue "bar" and
+		   "beat" event tasks (not run yet).
+		2. Send a MIDI clock tick (if clock output is on and one falls on this
+		   pulse) so hardware receives it at the same time as the notes.
+		3. ``_advance_pulse()`` - send this pulse's MIDI, fire callbacks and
+		   rebuild patterns, then send anything they placed on this pulse.
+		4. After the await returns, the event loop runs the queued event tasks,
+		   which update the terminal display.  The display therefore trails the
+		   audio a little; that is expected for a status line.
+		"""
+
+		if not self._skip_pulses(target - self.pulse_count):
+			return
+
+		self._check_bar_change(self.pulse_count, pulses_per_bar)
+
+		if not self.running:
+			# A render bar-limit trips inside _check_bar_change; stop before
+			# dispatching this pulse so the first beat of the next (unrendered)
+			# bar never leaks into the recording.
+			return
+
+		self._check_beat_change(self.pulse_count, self._pulses_per_unit)
+
+		if self.clock_output and self.pulse_count % self._clock_pulses == 0:
+			self._send_clock_message("clock")
+
+		await self._advance_pulse()
+		self._points_played += 1
+
+
+	# ------------------------------------------------------------------
+	# Waiting for the next due pulse
+	# ------------------------------------------------------------------
+
+	def _pulse_time (self, pulse: int) -> float:
+
+		"""When *pulse* is due on the wall clock, at the current tempo.
+
+		Counted from an anchor - a pulse and the time it was due - that moves
+		whenever the tempo does, so a pulse's time is one multiplication from a
+		fixed point rather than a running sum, and cannot drift however long
+		the piece.
+		"""
+
+		return self._anchor_time + (pulse - self._anchor_pulse) * self.seconds_per_pulse
+
+
+	def _reanchor (self) -> None:
+
+		"""Fix the next unplayed pulse to the time the current tempo gives it, before the tempo changes."""
+
+		self._anchor_time = self._pulse_time(self.pulse_count)
+		self._anchor_pulse = self.pulse_count
+
+
+	def _wake (self, before: typing.Optional[int] = None) -> None:
+
+		"""Cut the clock's wait short, so it looks again at what is due - on the loop's thread only.
+
+		With *before*, only when the clock is waiting for a pulse after it: a
+		new event later than the one it is waiting for changes nothing.
+		"""
+
+		waiting = getattr(self, "_wake_future", None)
+
+		if waiting is None or waiting.done():
+			return
+
+		if before is not None and before >= self._waiting_for_pulse:
+			return
+
+		waiting.set_result(True)
+
+
+	def _wake_from_anywhere (self) -> None:
+
+		"""Cut the clock's wait short from any thread: a UI, an OSC handler, a MIDI input callback."""
+
+		loop = self._event_loop
+
+		if loop is None or not loop.is_running():
+			return
+
+		try:
+			on_loop = asyncio.get_running_loop() is loop
+		except RuntimeError:
+			on_loop = False
+
+		if on_loop:
+			self._wake()
+		else:
+			loop.call_soon_threadsafe(self._wake)
+
+
+	async def _sleep_until (self, deadline: float, pulse: int) -> bool:
+
+		"""Wait until *deadline* (a ``perf_counter`` time), when *pulse* is due; True if woken before it.
+
+		Sleeps to within ``_spin_threshold`` of the deadline and spins the rest
+		when spin-wait is on, as the clock always has.  The sleep is a future
+		with a timer rather than ``asyncio.sleep``, so :meth:`_wake` can end it
+		at once - an event inserted earlier than *pulse*, a tempo change, a
+		pause or a stop - and the clock looks again at what is now due.
+		"""
+
+		delay = deadline - time.perf_counter()
+
+		if delay <= 0:
+			return False
+
+		spin = self._spin_wait and delay > self._spin_threshold
+		sleep_for = delay - self._spin_threshold if spin else delay
+
+		loop = asyncio.get_running_loop()
+		waiting: "asyncio.Future[bool]" = loop.create_future()
+		timer = loop.call_later(sleep_for, _resolve_if_pending, waiting, False)
+
+		self._wake_future = waiting
+		self._waiting_for_pulse = pulse
+
+		try:
+			woken = await waiting
+		finally:
+			timer.cancel()
+			self._wake_future = None
+
+		if woken:
+			return True
+
+		if spin:
+			while time.perf_counter() < deadline:
+				pass
+
+		return False
+
+
+	def _nothing_left (self) -> bool:
+
+		"""Whether every queue is empty and nothing is sounding: a finished piece."""
+
+		return (
+			not self.event_queue and not self.active_notes
+			and not self.reschedule_queue and not self.callback_queue
+			and not self.callback_sequence_queue
+		)
+
+
 	async def _run_loop_internal_clock (self, pulses_per_bar: int) -> None:
 
 		"""Playback loop driven by the internal wall clock.
 
-		In normal mode the loop sleeps between pulses to maintain tempo.
-		In render mode it runs as fast as possible (simulates time rather than
-		waiting for the wall clock), stopping after *render_bars* bars.
+		The loop goes from one due pulse to the next (:meth:`_next_due_pulse`)
+		rather than visiting every pulse, so a finer resolution costs no more
+		wake-ups than a coarse one: at 960 PPQN it still wakes about as often
+		as there are notes, bar lines and beats, and at least ``wake_ppqn``
+		times a beat.
+
+		In normal mode it sleeps until each due pulse's time, counted from an
+		anchor that moves only when the tempo does, so nothing drifts.  In
+		render mode it jumps straight from one due pulse to the next with no
+		wall clock at all, stopping after *render_bars* bars.
 		"""
 
-		next_pulse_time = self.start_time
+		self._anchor_time = self.start_time
+		self._anchor_pulse = self.pulse_count
 
 		while self.running:
 
-			# Held between pulses, never mid-catch-up, so a pause cannot split
-			# the ordering within one pulse.  Returns the deadline rebased past
-			# the hold — without that the inner while below would fire every
-			# pulse the pause spanned, in one burst.
+			# Held between pulses, never mid-pulse, so a pause cannot split the
+			# ordering within one.  The anchor is rebased past the hold —
+			# without that the clock would play every pulse the pause spanned,
+			# in one burst.
 			if self._paused:
-				next_pulse_time = await self._hold_while_paused(next_pulse_time)
+				self._anchor_time = await self._hold_while_paused(self._anchor_time)
 
 				if not self.running:
 					# Reachable: stop() while paused clears running, which is
@@ -2729,100 +3162,82 @@ class Sequencer:
 					# while condition and cannot see across the await.
 					break  # type: ignore[unreachable]
 
-			# In render mode, simulate time advancing one pulse at a time so
-			# the inner loop always fires exactly once without spin-waiting.
-			current_time = next_pulse_time if self.render_mode else time.perf_counter()
+			if self.render_mode:
 
-			# Held for longer than a beat - by a slow build, a runaway line that was
-			# stopped, the machine itself - the loop would play every missed pulse
-			# in one burst.  Carry on from where it stopped instead, just later, as
-			# after a pause (#3374, Simon's decision).  A shorter stall plays
-			# through, as the Link clock's does.
-			behind = (current_time - next_pulse_time) / self.seconds_per_pulse
+				# Spawned bar and beat tasks get the same turns they had when
+				# the clock visited every pulse: while any is still running, the
+				# render moves no further than a wake step at a time.
+				cap = self._wake_pulses if self._background_tasks else None
+				await self._play_point(self._next_due_pulse(pulses_per_bar, cap), pulses_per_bar)
 
-			if behind > _CATCH_UP_PULSES:
+				# Yield to the event loop so queued tasks (bar and beat events,
+				# asyncio.create_task callbacks) can run before the next due
+				# pulse is worked out - they may place something before it.
+				await asyncio.sleep(0)
+				continue
+
+			target = self._next_due_pulse(pulses_per_bar, self._wake_pulses)
+			now = time.perf_counter()
+
+			# Held for longer than a beat - by a slow build, a runaway line that
+			# was stopped, the machine itself - the loop would play every missed
+			# pulse in one burst.  Carry on from where it stopped instead, just
+			# later, as after a pause (#3374, Simon's decision).  A shorter
+			# stall plays through, as the Link clock's does.
+			behind = (now - self._pulse_time(self.pulse_count)) / self.seconds_per_pulse
+
+			if behind > _CATCH_UP_BEATS * self.pulses_per_beat:
 				logger.warning(
 					"The clock was held for %.2f s (%.1f beats); carrying on from where it stopped "
 					"instead of playing everything it missed at once.",
-					current_time - next_pulse_time, behind / self.pulses_per_beat,
+					now - self._pulse_time(self.pulse_count), behind / self.pulses_per_beat,
 				)
-				next_pulse_time = current_time
+				self._anchor_time = now
+				self._anchor_pulse = self.pulse_count
 
-			while current_time >= next_pulse_time:
-				# Ordering within each pulse:
-				#   1. _check_bar/beat_change() — update counters and queue "bar"/"beat"
-				#      event tasks (asyncio.create_task; not run yet).
-				#   2. Send MIDI clock tick (if clock_output) so hardware receives it at
-				#      the same time as note events for tight sync.
-				#   3. _advance_pulse() — send this pulse's MIDI via _process_pulse(), then
-				#      fire callbacks and rebuild patterns, then send anything they placed
-				#      on this same pulse.
-				#   4. After the await returns, the event loop runs the queued event tasks,
-				#      which update the terminal display.
-				#
-				# Consequence: MIDI notes are sent *before* the display updates. The display
-				# always trails the audio by roughly one pulse-processing cycle plus any
-				# terminal rendering latency (~10-50 ms). This is expected and acceptable for
-				# a visual status line — it cannot be tightened without restructuring the loop.
-				self._check_bar_change(self.pulse_count, pulses_per_bar)
+			deadline = self._pulse_time(target)
 
-				if not self.running:
-					# A render bar-limit trips inside _check_bar_change; stop before
-					# dispatching this pulse so the first beat of the next (unrendered)
-					# bar never leaks into the recording.
-					break  # type: ignore[unreachable]
+			if deadline > now:
 
-				self._check_beat_change(self.pulse_count, self._pulses_per_unit)
-				if self.clock_output:
-					self._send_clock_message("clock")
-				await self._advance_pulse()
-				next_pulse_time += self.seconds_per_pulse
-
-				if not self.running:
-					break  # type: ignore[unreachable]
-
-			if not self.running:
-				break  # type: ignore[unreachable]
-
-			if not self.render_mode:
-				# Check if queue is empty and we are past the last event.
-				# Skipped in benchmark mode (_jitter_log set) so the clock
-				# runs until explicitly cancelled via asyncio.
+				# Check whether the piece has finished before waiting for more
+				# of it.  Skipped in benchmark mode (_jitter_log set) so the
+				# clock runs until explicitly cancelled via asyncio.
 				if self._jitter_log is None:
 					async with self.queue_lock:
-						if (not self.event_queue and not self.active_notes
-								and not self.reschedule_queue and not self.callback_queue
-								and not self.callback_sequence_queue):
+						if self._nothing_left():
 							logger.info("Sequence complete (no more events or active notes).")
 							self.running = False
 							break
 
-				sleep_time = next_pulse_time - time.perf_counter()
-
-				if sleep_time > 0:
-					if self._spin_wait and sleep_time > self._spin_threshold:
-						# Sleep to within _spin_threshold of the target, then busy-wait
-						# for the remaining sub-millisecond.  Trades ~1ms of CPU spin per
-						# pulse for significantly tighter timing than asyncio.sleep alone.
-						await asyncio.sleep(sleep_time - self._spin_threshold)
-						while time.perf_counter() < next_pulse_time:
-							pass
-					else:
-						await asyncio.sleep(sleep_time)
+				if await self._sleep_until(deadline, target):
+					# Something earlier was inserted, the tempo changed, or the
+					# transport was paused or stopped: look again.
+					continue
 
 				if self._jitter_log is not None:
-					self._jitter_log.append(time.perf_counter() - next_pulse_time)
-			else:
-				# Yield to the event loop so queued tasks (pattern rescheduling,
-				# asyncio.create_task callbacks) can run between pulses.
-				await asyncio.sleep(0)
+					self._jitter_log.append(time.perf_counter() - deadline)
+
+			await self._play_point(target, pulses_per_bar)
 
 
 	async def _run_loop_external_clock (self, pulses_per_bar: int) -> None:
 
 		"""Playback loop driven by incoming MIDI clock messages.
 
-		Each MIDI ``clock`` tick advances exactly one pulse (24 ppqn = internal ppqn).
+		MIDI clock is 24 ticks to the quarter note whatever the internal
+		resolution, so each tick is ``ppqn / 24`` pulses: 40 at 960 PPQN.  A
+		tick plays the pulse it lands on.  The pulses between it and the next
+		tick are spaced across the gap the master is keeping - the smoothed
+		interval between recent ticks - so a note placed a third of the way
+		through a tick sounds a third of the way through it, rather than every
+		note in the tick bursting out when it arrives.
+
+		The clock never runs ahead of the master: nothing past the next tick's
+		pulse plays until that tick arrives, and each tick re-anchors the
+		spacing, so phase errors cannot build up.  When the ticks stop, the
+		piece holds at the last tick's span.  At ``ppqn=24`` there is nothing
+		between ticks, and each tick advances exactly one pulse, as always.
+
 		The loop waits for a ``start`` or ``continue`` before advancing pulses,
 		but still uses incoming ticks to estimate BPM for display.
 
@@ -2841,13 +3256,44 @@ class Sequencer:
 
 		assert self._midi_input_queue is not None, "MIDI input queue must be initialized for external clock"
 
+		divisor = self._clock_pulses
+
+		# The pulse the next tick plays, and when the last tick arrived and
+		# which pulse it played: the anchor the pulses between ticks are
+		# spaced from.
+		self._next_tick_pulse = self.pulse_count
+		tick_anchor: typing.Optional[typing.Tuple[float, int]] = None
+
 		while self.running:
+
+			timeout = 2.0
+			between: typing.Optional[int] = None
+
+			# A pulse due between the last tick and the next one is played at
+			# its share of the tick interval, unless the next tick comes first.
+			if divisor > 1 and not self._transport_held and tick_anchor is not None and self._clock_tick_interval is not None:
+
+				target = self._next_due_pulse(pulses_per_bar, None)
+
+				if target < self._next_tick_pulse:
+					anchored_at, anchor_pulse = tick_anchor
+					deadline = anchored_at + (target - anchor_pulse) / divisor * self._clock_tick_interval
+					delay = deadline - time.perf_counter()
+
+					if delay <= 0:
+						await self._play_point(target, pulses_per_bar)
+						continue
+
+					timeout = delay
+					between = target
 
 			try:
 				device_idx, message, arrived_at = await asyncio.wait_for(
-					self._midi_input_queue.get(), timeout=2.0
+					self._midi_input_queue.get(), timeout=timeout
 				)
 			except asyncio.TimeoutError:
+				if between is not None and not self._transport_held:
+					await self._play_point(between, pulses_per_bar)
 				continue
 
 			if device_idx != self.clock_device_idx:
@@ -2862,13 +3308,31 @@ class Sequencer:
 					continue
 
 				self._estimate_bpm(arrived_at)
-				self._check_bar_change(self.pulse_count, pulses_per_bar)
-				self._check_beat_change(self.pulse_count, self._pulses_per_unit)
-				await self._advance_pulse()
+
+				tick_pulse = self._next_tick_pulse
+
+				# Anything still due before this tick - the master ran a little
+				# fast, or the spacing had not reached it - plays now, in order,
+				# then the tick's own pulse.
+				while self.running:
+					target = self._next_due_pulse(pulses_per_bar, None)
+					if target >= tick_pulse:
+						break
+					await self._play_point(target, pulses_per_bar)
+
+				if not self.running:
+					break  # type: ignore[unreachable]
+
+				await self._play_point(tick_pulse, pulses_per_bar)
+
+				self._next_tick_pulse = tick_pulse + divisor
+				tick_anchor = (arrived_at, tick_pulse)
 
 			elif message.type == "start":
 				logger.info("MIDI start received - restarting from bar 0")
 				await self._restart_from_the_top()
+				self._next_tick_pulse = self.pulse_count
+				tick_anchor = None
 
 			elif message.type == "stop":
 				logger.info("MIDI stop received - holding position")
@@ -2889,17 +3353,23 @@ class Sequencer:
 		waited for a multiple of itself.  Pulse 0 waited for two bars, and every
 		pulse after it landed on a lattice twice as coarse as intended, so the
 		piece played at exactly **half tempo** while the display showed the
-		right BPM (#2993).  It stepped with ``sync(1 / PPQN)`` - the next pulse
-		lattice point - and reads the beat it is handed.
+		right BPM (#2993).
 
-		A stall is caught up pulse by pulse, exactly as the internal clock's
-		inner loop does, up to a beat's worth.  Past that, playing every missed
-		pulse would be a burst of noise, so the position moves to where Link
-		actually is and says so.
+		It steps in **cells** of ``1 / wake_ppqn`` beat - a twenty-fourth by
+		default - with ``sync(1 / wake_ppqn)``, whatever the internal
+		resolution, so 960 PPQN asks the Link session no more often than 24
+		does.  Each cell's first pulse plays on the lattice point; anything due
+		later in the cell plays at its share of the cell, timed from the
+		session's tempo.  Link's beat timeline is the session's own and never
+		depends on the resolution.
 
-		Typical jitter at 24 PPQN is ~0.3–0.5 ms, dominated by asyncio and OS
-		scheduling.  Playback starts on the next bar boundary so bar 0 aligns
-		with every other participant in the session.
+		A stall is caught up, exactly as the internal clock catches up, up to
+		a beat's worth.  Past that, playing every missed pulse would be a burst
+		of noise, so the position moves to where Link actually is and says so.
+
+		Typical jitter is ~0.3–0.5 ms, dominated by asyncio and OS scheduling.
+		Playback starts on the next bar boundary so bar 0 aligns with every
+		other participant in the session.
 		"""
 
 		logger.info("Ableton Link clock mode: waiting for bar boundary…")
@@ -2914,17 +3384,10 @@ class Sequencer:
 		self.current_bar = -1
 		self.current_beat = -1
 
-		pulse_period = 1.0 / self.pulses_per_beat
-		sounded_beat = beat_origin		# pulse 0 belongs to the bar line itself
-
-		def play_one_pulse () -> None:
-			"""Bar and beat bookkeeping, and a clock tick if one is due."""
-
-			self._check_bar_change(self.pulse_count, pulses_per_bar)
-			self._check_beat_change(self.pulse_count, self._pulses_per_unit)
-
-			if self.clock_output:
-				self._send_clock_message("clock")
+		cell_pulses = self._wake_pulses
+		cell_period = 1.0 / self.wake_ppqn
+		sounded_beat = beat_origin		# cell 0 belongs to the bar line itself
+		cell_start = 0
 
 		while self.running:
 
@@ -2940,33 +3403,45 @@ class Sequencer:
 				self.seconds_per_pulse = self.seconds_per_beat / self.pulses_per_beat
 				logger.debug(f"Link tempo update: {link_bpm:.2f} BPM")
 
-			play_one_pulse()
+			# The cell's first pulse plays on the lattice point, whatever is
+			# due; the rest of the cell plays at its share of it.
+			cell_end = cell_start + cell_pulses
+			cell_time = time.perf_counter()
 
-			if not self.running:
-				# A render bar-limit trips inside _check_bar_change.
-				break  # type: ignore[unreachable]
+			await self._play_point(cell_start, pulses_per_bar)
 
-			await self._advance_pulse()
+			while self.running:
+
+				target = self._next_due_pulse(pulses_per_bar, None)
+
+				if target >= cell_end:
+					break
+
+				deadline = cell_time + (target - cell_start) * self.seconds_per_pulse
+
+				if await self._sleep_until(deadline, target):
+					continue
+
+				await self._play_point(target, pulses_per_bar)
 
 			# Stop when all events are exhausted (same check as internal clock).
 			async with self.queue_lock:
-				if (not self.event_queue and not self.active_notes
-						and not self.reschedule_queue and not self.callback_queue
-						and not self.callback_sequence_queue):
+				if self._nothing_left():
 					logger.info("Sequence complete (no more events or active notes).")
 					self.running = False
 					break
 
-			# The next point on the pulse lattice, wherever the session has got
+			# The next point on the cell lattice, wherever the session has got
 			# to.  A PERIOD, not a position — that is the whole of #2993.
-			beat = await link_clock.sync(pulse_period)
+			beat = await link_clock.sync(cell_period)
 
-			# How far the session moved while we were away.  One pulse is the
+			# How far the session moved while we were away.  One cell is the
 			# ordinary case; anything more was missed while we were busy.
-			missed = int(round((beat - sounded_beat) * self.pulses_per_beat)) - 1
+			missed = int(round((beat - sounded_beat) * self.wake_ppqn)) - 1
 			sounded_beat = beat
+			cell_start = cell_end
 
-			if missed > _CATCH_UP_PULSES:
+			if missed * cell_pulses > _CATCH_UP_BEATS * self.pulses_per_beat:
 				# Too far behind to play through.  Working the backlog off is a
 				# burst of noise and then a piece running at a fraction of the
 				# session's tempo, which is what a 42 ms stall used to cause —
@@ -2974,21 +3449,29 @@ class Sequencer:
 				logger.warning(
 					"Ableton Link: %d pulses behind (%.2f beats) - moving to the session's "
 					"position instead of playing the backlog.",
-					missed, missed / self.pulses_per_beat,
+					missed * cell_pulses, missed * cell_pulses / self.pulses_per_beat,
 				)
-				self.pulse_count += missed
+				cell_start = cell_end + missed * cell_pulses
+				self.pulse_count = cell_start
 
 			elif missed > 0:
-				# A short stall: play through it, as the internal clock's inner
-				# loop does when the wall clock has run ahead of it.
+				# A short stall: play through it, as the internal clock does
+				# when the wall clock has run ahead of it - each missed cell's
+				# lattice pulse and everything due in it.
 				for _ in range(missed):
-
-					play_one_pulse()
 
 					if not self.running:
 						break  # type: ignore[unreachable]
 
-					await self._advance_pulse()
+					await self._play_point(cell_start, pulses_per_bar)
+
+					while self.running:
+						target = self._next_due_pulse(pulses_per_bar, None)
+						if target >= cell_start + cell_pulses:
+							break
+						await self._play_point(target, pulses_per_bar)
+
+					cell_start += cell_pulses
 
 
 	async def _maybe_reschedule_patterns (self, pulse: int) -> None:

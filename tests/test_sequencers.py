@@ -82,7 +82,7 @@ def _render_with_ccs (declare: Declare, tmp_path: pathlib.Path, bars: int = 2, w
 
 	"""As ``_render``, with channel 1's controllers too."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=seed)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=seed, ppqn=24)
 	declare(composition)
 	caught = _Warnings()
 	logging.getLogger("subsequence").addHandler(caught)
@@ -683,7 +683,7 @@ def test_a_live_save_keeps_every_module_where_it_was (tmp_path: pathlib.Path) ->
 
 	"""A save re-declares the pattern; the 960 carries on from the stage it was on, and the save's new lane plays from the next cycle."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=1)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=1, ppqn=24)
 	composition._is_live = True
 
 	def lead (p: typing.Any) -> None:
@@ -845,7 +845,7 @@ def test_playing_says_which_stage_each_module_was_on_at_each_step (tmp_path: pat
 		seq.patch("clock.out", "midi.trigger")
 		seq.patch("960.lane_a", "midi.pitch")
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=1)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=1, ppqn=24)
 	_lead(body, steps=8)(composition)
 	reports = _record(composition)
 	composition.render(bars=2, filename=str(tmp_path / "playing.mid"))
@@ -861,7 +861,7 @@ def test_playing_says_which_stage_each_module_was_on_at_each_step (tmp_path: pat
 
 def test_playing_is_kept_out_of_the_revision (tmp_path: pathlib.Path) -> None:
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=1)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=1, ppqn=24)
 	_lead(_plain, steps=4)(composition)
 	reports = _record(composition)
 	composition.render(bars=2, filename=str(tmp_path / "revision.mid"))
@@ -874,7 +874,7 @@ def test_the_build_hook_reports_from_the_first_cycle_in_both_forms (tmp_path: pa
 
 	"""Named by p.name (#5202), so the first build reports before the pattern has joined running_patterns."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=1)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=1, ppqn=24)
 	_lead(_plain)(composition)
 
 	@sequencers.pattern(composition, channel=2, steps=16, step_duration=dur.SIXTEENTH)
@@ -892,7 +892,7 @@ def test_the_build_hook_reports_from_the_first_cycle_in_both_forms (tmp_path: pa
 
 def test_the_build_hook_hands_over_copies_nothing_changes (tmp_path: pathlib.Path) -> None:
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=1)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=1, ppqn=24)
 	_lead(_plain)(composition)
 	firsts: typing.List[typing.Any] = []
 
@@ -918,7 +918,7 @@ def test_a_failed_build_reports_nothing (tmp_path: pathlib.Path, caplog: pytest.
 		if p.cycle == 1:
 			raise RuntimeError("a mistake after the sequencer played")
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=1)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=1, ppqn=24)
 	_lead(_plain, after=after)(composition)
 	reports = _record(composition)
 
@@ -930,7 +930,7 @@ def test_a_failed_build_reports_nothing (tmp_path: pathlib.Path, caplog: pytest.
 
 def test_a_listener_that_raises_does_not_stop_the_music_and_is_logged_once (tmp_path: pathlib.Path, caplog: pytest.LogCaptureFixture) -> None:
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=1)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=1, ppqn=24)
 	_lead(_plain)(composition)
 
 	def broken (name: str, state: typing.Any, playing: typing.Any) -> None:
@@ -951,8 +951,8 @@ def test_a_listener_that_raises_does_not_stop_the_music_and_is_logged_once (tmp_
 
 def test_a_listener_hears_only_its_own_composition (tmp_path: pathlib.Path) -> None:
 
-	first = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=1)
-	second = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=1)
+	first = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=1, ppqn=24)
+	second = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=1, ppqn=24)
 	_lead(_plain)(first)
 	_lead(_plain)(second)
 	heard = _record(second)
@@ -967,7 +967,7 @@ def test_a_listener_hears_only_its_own_composition (tmp_path: pathlib.Path) -> N
 
 def test_on_build_takes_only_a_function () -> None:
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=1)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=1, ppqn=24)
 
 	with pytest.raises(TypeError, match="takes a function"):
 		sequencers.on_build(composition, "print")  # type: ignore[arg-type]
@@ -1040,7 +1040,7 @@ def test_a_gate_note_inside_a_cycle_is_placed_whole_and_one_across_its_end_is_no
 
 	"""Placed with p.note(), so the verbs that act on notes act on it; one still sounding at the cycle's end starts with p.note_on()."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=1.0)
+	pattern = subsequence.pattern.Pattern(channel=0, length=1.0, pulses_per_beat=24)
 	placed: typing.List[typing.Tuple[int, typing.List[typing.Tuple[int, int]], int]] = []
 
 	for cycle in range(2):
@@ -1068,7 +1068,7 @@ def test_a_document_applied_in_code_lays_its_entries_and_warns_of_the_rest (tmp_
 
 def test_state_names_a_pattern_with_no_sequencer (tmp_path: pathlib.Path) -> None:
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=1)
+	composition = subsequence.Composition(output_device="Dummy MIDI", bpm=120, seed=1, ppqn=24)
 	composition.pattern(channel=1, beats=4)(lambda p: p.note(60, beat=0))
 	composition.render(bars=1, filename=str(tmp_path / "none.mid"))
 
@@ -1081,7 +1081,7 @@ def test_state_names_a_pattern_with_no_sequencer (tmp_path: pathlib.Path) -> Non
 
 def test_a_sequencer_plays_once_a_cycle () -> None:
 
-	p = subsequence.pattern_builder.PatternBuilder(subsequence.pattern.Pattern(channel=0, length=1.0), cycle=0, default_grid=4)
+	p = subsequence.pattern_builder.PatternBuilder(subsequence.pattern.Pattern(channel=0, length=1.0, pulses_per_beat=24), cycle=0, default_grid=4)
 	seq = sequencers.sequencer(p)
 	seq.play()
 
@@ -1094,7 +1094,7 @@ def test_a_sequencer_plays_once_a_cycle () -> None:
 @pytest.mark.parametrize("name", ["", "9.60", 960])
 def test_a_module_s_name_is_a_word_with_no_dot (name: typing.Any) -> None:
 
-	p = subsequence.pattern_builder.PatternBuilder(subsequence.pattern.Pattern(channel=0, length=1.0), cycle=0, default_grid=4)
+	p = subsequence.pattern_builder.PatternBuilder(subsequence.pattern.Pattern(channel=0, length=1.0, pulses_per_beat=24), cycle=0, default_grid=4)
 
 	with pytest.raises(ValueError, match="no dot"):
 		sequencers.sequencer(p).add(sequencers.knob, name)
@@ -1117,7 +1117,7 @@ def test_a_model_s_controls_need_defaults_and_its_jacks_a_kind () -> None:
 
 def test_a_cable_to_a_module_not_declared_this_cycle_is_refused_in_code () -> None:
 
-	p = subsequence.pattern_builder.PatternBuilder(subsequence.pattern.Pattern(channel=0, length=1.0), cycle=0, default_grid=4)
+	p = subsequence.pattern_builder.PatternBuilder(subsequence.pattern.Pattern(channel=0, length=1.0, pulses_per_beat=24), cycle=0, default_grid=4)
 
 	with pytest.raises(ValueError, match="add it first"):
 		sequencers.sequencer(p).patch("960.lane_a", "midi.pitch")
@@ -1127,7 +1127,7 @@ def test_the_engine_keeps_its_sequencer_where_it_says () -> None:
 
 	"""Under MEMORY in p.memory, and only once the build has finished."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=1.0)
+	pattern = subsequence.pattern.Pattern(channel=0, length=1.0, pulses_per_beat=24)
 	p = subsequence.pattern_builder.PatternBuilder(pattern, cycle=0, default_grid=4)
 	seq = sequencers.sequencer(p)
 	seq.play()

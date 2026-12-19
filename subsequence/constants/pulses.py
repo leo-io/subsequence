@@ -1,10 +1,14 @@
 """Pulse-based MIDI timing constants.
 
-The sequencer uses **24 pulses per quarter note** (PPQN = 24) as its internal time base.
-These constants represent the number of pulses for each standard note duration.
+These are pulse counts at **24 pulses per quarter note**: the rate of MIDI clock,
+and the sequencer's resolution before it became configurable.  The sequencer
+now counts ``Composition(ppqn=...)`` pulses to the beat, 960 by default (see
+``subsequence.timebase``), so these are only right for a piece made with
+``ppqn=24``.  Read ``p.ppqn`` or ``composition.ppqn`` for the resolution a
+piece runs at.
 
-These are used internally by the sequencer engine. Pattern builders work in beats
-(see ``subsequence.constants.durations`` for beat-based constants).
+Pattern builders work in beats (see ``subsequence.constants.durations`` for
+beat-based constants), which mean the same at every resolution.
 """
 
 # MIDI Standards - number of pulses in each

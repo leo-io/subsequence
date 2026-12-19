@@ -27,7 +27,7 @@ def _builder (time_signature: typing.Tuple[int, int], length: float, grid: int, 
 
 	"""A builder over a *length*-beat pattern of *grid* steps, in *time_signature*."""
 
-	pattern = subsequence.pattern.Pattern(channel=0, length=length)
+	pattern = subsequence.pattern.Pattern(channel=0, length=length, pulses_per_beat=24)
 
 	return subsequence.pattern_builder.PatternBuilder(pattern, cycle=0, default_grid=grid, time_signature=time_signature, **arguments)
 
@@ -42,7 +42,7 @@ def test_a_bar_is_beats_times_four_over_the_unit_wherever_it_is_read (patch_midi
 
 	"""The composition, its sequencer and a builder all publish the same bar."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", time_signature=time_signature)
+	composition = subsequence.Composition(output_device="Dummy MIDI", time_signature=time_signature, ppqn=24)
 	builder = _builder(time_signature, length=4, grid=16)
 
 	assert subsequence.metre.bar_beats(time_signature) == bar_beats
@@ -55,8 +55,8 @@ def test_every_allowed_metre_has_a_bar_and_a_unit_of_whole_pulses (beats: int, u
 
 	"""So nothing that counts bars or units in pulses ever rounds."""
 
-	assert subsequence.metre.pulses_per_bar((beats, unit)) * unit == beats * 96
-	assert subsequence.metre.pulses_per_unit((beats, unit)) * unit == 96
+	assert subsequence.metre.pulses_per_bar((beats, unit), 24) * unit == beats * 96
+	assert subsequence.metre.pulses_per_unit((beats, unit), 24) * unit == 96
 
 
 @pytest.mark.parametrize("time_signature", [
@@ -78,10 +78,10 @@ def test_a_metre_the_bar_cannot_be_built_from_is_refused_at_construction (patch_
 	"""Loudly, and before playback, by the composition, the sequencer and a builder alike."""
 
 	with pytest.raises(ValueError, match="time signature"):
-		subsequence.Composition(output_device="Dummy MIDI", time_signature=time_signature)
+		subsequence.Composition(output_device="Dummy MIDI", time_signature=time_signature, ppqn=24)
 
 	with pytest.raises(ValueError, match="time signature"):
-		subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", time_signature=time_signature)
+		subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", time_signature=time_signature, ppqn=24)
 
 	with pytest.raises(ValueError, match="time signature"):
 		_builder(time_signature, length=4, grid=16)
@@ -160,7 +160,7 @@ def test_a_bar_of_seven_eighths_is_eighty_four_pulses_for_lengths_bars_and_the_f
 
 	"""bars=1 is 3.5 beats, p.bar counts a bar every 84 pulses, and a render of three bars stops after three."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", time_signature=(7, 8))
+	composition = subsequence.Composition(output_device="Dummy MIDI", time_signature=(7, 8), ppqn=24)
 	seen: typing.List[typing.Tuple[int, int, float, int]] = []
 
 	@composition.pattern(channel=1, bars=1)
@@ -178,7 +178,7 @@ def test_a_bpm_ramp_of_two_bars_lasts_two_bars_of_the_metre (patch_midi: None) -
 
 	"""Two bars of 7/8 is 168 pulses, not 336."""
 
-	sequencer = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120, time_signature=(7, 8))
+	sequencer = subsequence.sequencer.Sequencer(output_device_name="Dummy MIDI", initial_bpm=120, time_signature=(7, 8), ppqn=24)
 	sequencer.set_target_bpm(140, bars=2)
 
 	assert sequencer._bpm_transition is not None
@@ -221,7 +221,7 @@ def test_a_transition_mute_defaults_to_one_bar_of_the_metre (patch_midi: None) -
 
 	"""In 6/8 the default mute window is three beats."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", time_signature=(6, 8))
+	composition = subsequence.Composition(output_device="Dummy MIDI", time_signature=(6, 8), ppqn=24)
 	composition.transition(before="chorus", mute=["hats"])
 
 	assert composition._transitions[0].beats == 3.0
@@ -231,7 +231,7 @@ def test_a_bar_shorter_than_a_beat_plays_once_its_patterns_fit_it (patch_midi: N
 
 	"""3/16 with harmony: a note and a chord every 18 pulses, and no warning about a lookahead no pattern set."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", key="C", seed=7, time_signature=(3, 16))
+	composition = subsequence.Composition(output_device="Dummy MIDI", key="C", seed=7, time_signature=(3, 16), ppqn=24)
 	composition.harmony(style="functional_major")
 
 	@composition.pattern(channel=1, bars=1, reschedule_lookahead=0.25)
@@ -250,7 +250,7 @@ def test_harmony_alone_in_a_short_bar_warns_of_no_pattern (patch_midi: None, tmp
 
 	"""With no patterns there is no pattern lookahead to warn about, whatever the bar."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", key="C", seed=7, time_signature=(1, 8))
+	composition = subsequence.Composition(output_device="Dummy MIDI", key="C", seed=7, time_signature=(1, 8), ppqn=24)
 	composition.harmony(style="functional_major")
 
 	with caplog.at_level(logging.WARNING):
@@ -263,7 +263,7 @@ def test_a_pattern_whose_lookahead_outlasts_a_short_bar_is_told_what_to_set (pat
 
 	"""A one-bar pattern of 3/16 keeps the default one-beat lookahead, and the refusal names the number that fits."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", time_signature=(3, 16))
+	composition = subsequence.Composition(output_device="Dummy MIDI", time_signature=(3, 16), ppqn=24)
 
 	@composition.pattern(channel=1, bars=1)
 	def downbeats (p: typing.Any) -> None:
@@ -285,7 +285,7 @@ def test_the_beat_counter_counts_the_written_unit (patch_midi: None, tmp_path: p
 
 	"""Two bars of 6/8 count 1–6 twice, which is what Live and Logic show; 4/4 and 3/4 are unchanged."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", time_signature=time_signature)
+	composition = subsequence.Composition(output_device="Dummy MIDI", time_signature=time_signature, ppqn=24)
 	beats: typing.List[int] = []
 	bars: typing.List[int] = []
 	composition.on_event("beat", beats.append)
@@ -375,7 +375,7 @@ def test_chords_change_once_a_bar_by_default (patch_midi: None, tmp_path: pathli
 
 	"""Every chord the clock laid down starts on its cycle and lasts it."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", key="C", seed=7, time_signature=time_signature)
+	composition = subsequence.Composition(output_device="Dummy MIDI", key="C", seed=7, time_signature=time_signature, ppqn=24)
 	composition.harmony(style="functional_major", cycle_beats=cycle_beats)
 
 	@composition.pattern(channel=1, bars=1)
@@ -393,7 +393,7 @@ def test_freeze_captures_a_chord_a_bar_by_default (patch_midi: None) -> None:
 
 	"""In 3/4, two frozen chords are two spans of three beats."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", key="C", seed=7, time_signature=(3, 4))
+	composition = subsequence.Composition(output_device="Dummy MIDI", key="C", seed=7, time_signature=(3, 4), ppqn=24)
 	composition.harmony(style="functional_major")
 
 	assert [span.beats for span in composition.freeze(bars=2).spans] == [3.0, 3.0]
@@ -408,7 +408,7 @@ def test_link_aligns_peers_on_the_bar_by_default (patch_midi: None, time_signatu
 
 	"""The Link quantum is the bar unless one is given."""
 
-	composition = subsequence.Composition(output_device="Dummy MIDI", time_signature=time_signature)
+	composition = subsequence.Composition(output_device="Dummy MIDI", time_signature=time_signature, ppqn=24)
 
 	with unittest.mock.patch.dict(sys.modules, {"aalink": types.ModuleType("aalink")}):
 		composition.link() if quantum is None else composition.link(quantum=quantum)

@@ -313,7 +313,7 @@ class PatternBuilder(
 
 		"""The pulse a beat position lands on, wrapping a negative beat from the end."""
 
-		return subsequence.constants.pulses.beats_to_pulses(self._wrapped_beat(beat))
+		return subsequence.constants.pulses.beats_to_pulses(self._wrapped_beat(beat), self._pattern.pulses_per_beat)
 
 	def _has_pitch_at_beat (self, pitch: subsequence.declarations.Pitch, beat: subsequence.declarations.GridBeats) -> bool:
 		"""Helper to check if a pitch is already sounding at a specific beat.
@@ -327,7 +327,7 @@ class PatternBuilder(
 			midi_pitch = self._drum_note_map[pitch]
 		else:
 			midi_pitch = pitch
-		pulse = subsequence.constants.pulses.beats_to_pulses(beat)
+		pulse = subsequence.constants.pulses.beats_to_pulses(beat, self._pattern.pulses_per_beat)
 		if pulse in self._pattern.steps:
 			return any(n.pitch == midi_pitch for n in self._pattern.steps[pulse].notes)
 		return False
@@ -363,6 +363,24 @@ class PatternBuilder(
 		return self._pattern.length / self._default_grid if self._default_grid > 0 else self._pattern.length
 
 	@property
+	def ppqn (self) -> int:
+
+		"""The composition's timing resolution, in pulses per quarter note: 960 by default.
+
+		Every note lands on a whole pulse of it.  Read it to size something in
+		pulses, such as the shortest gap a ``strum()`` can tell apart
+		(``1 / p.ppqn`` beats).
+
+		Example::
+
+			@composition.pattern(channel=1, beats=4)
+			def keys (p):
+				p.strum([60, 64, 67], spacing=4 / p.ppqn)
+		"""
+
+		return self._pattern.pulses_per_beat
+
+	@property
 	def start_beat (self) -> float:
 
 		"""The beat this cycle starts on, counted from the start of the composition.
@@ -379,7 +397,7 @@ class PatternBuilder(
 					p.note(84, beat=0, duration=1)
 		"""
 
-		return self._pattern._cycle_start_pulse / subsequence.constants.MIDI_QUARTER_NOTE
+		return self._pattern._cycle_start_pulse / self._pattern.pulses_per_beat
 
 	@property
 	def memory (self) -> typing.Dict[str, typing.Any]:
@@ -638,10 +656,10 @@ class PatternBuilder(
 		if length <= 0:
 			raise ValueError("Pattern length must be positive")
 
-		length_pulses = subsequence.constants.pulses.beats_to_pulses(length)
+		length_pulses = subsequence.constants.pulses.beats_to_pulses(length, self._pattern.pulses_per_beat)
 
 		if length_pulses < 1:
-			raise ValueError(f"A length of {length:g} beats is shorter than one pulse (1/24 of a beat)")
+			raise ValueError(f"A length of {length:g} beats is shorter than one pulse (1/{self._pattern.pulses_per_beat} of a beat)")
 
 		# Refused here rather than stored: the sequencer cannot reschedule a
 		# pattern whose lookahead runs past its end, so the length would silence
@@ -649,7 +667,7 @@ class PatternBuilder(
 		# never reschedules, so its lookahead is no limit.
 		lookahead = self._pattern.reschedule_lookahead
 
-		if self._repeating and length_pulses < subsequence.constants.pulses.beats_to_pulses(lookahead):
+		if self._repeating and length_pulses < subsequence.constants.pulses.beats_to_pulses(lookahead, self._pattern.pulses_per_beat):
 			raise ValueError(
 				f"A length of {length:g} beats is shorter than this pattern's "
 				f"reschedule_lookahead of {lookahead:g} beats, which would silence it - "
@@ -1146,7 +1164,7 @@ class PatternBuilder(
 				``build_ghost_bias`` precedent) for additive or
 				non-isochronous metres; defaults to the time signature's
 				table.
-			resolution: Pulses between control-ramp messages (defaults to
+			resolution: Control steps between control-ramp messages (defaults to
 				each control verb's own default).  Kept out of the value by
 				design: beats and shapes are music, traffic density is wire.
 		"""
@@ -1609,6 +1627,8 @@ class PatternBuilder(
 			# resolves here: without them a scratch dropped it, and the layer
 			# lost a part of the kit that plays perfectly well (#2968).
 			mirrors = self._pattern.mirrors,
+			pulses_per_beat = self._pattern.pulses_per_beat,
+			control_ppqn = self._pattern.control_ppqn,
 		)
 
 		# One pattern as far as warnings go: a drum name nothing maps is
@@ -1775,8 +1795,8 @@ class PatternBuilder(
 		"""
 
 		beat = self._wrapped_beat(beat)
-		ppq = subsequence.constants.MIDI_QUARTER_NOTE
-		lo, hi = subsequence.constants.pulses.beats_to_pulses(beat), subsequence.constants.pulses.beats_to_pulses(beat + span)
+		ppq = self._pattern.pulses_per_beat
+		lo, hi = subsequence.constants.pulses.beats_to_pulses(beat, ppq), subsequence.constants.pulses.beats_to_pulses(beat + span, ppq)
 		events = []
 
 		for pulse in sorted(self._pattern.steps):
@@ -1973,7 +1993,7 @@ class PatternBuilder(
 		if spacing <= 0:
 			raise ValueError("Spacing must be positive")
 
-		for beat in subsequence.pattern.spaced_onsets(0.0, self._pattern.length, spacing):
+		for beat in subsequence.pattern.spaced_onsets(0.0, self._pattern.length, spacing, self._pattern.pulses_per_beat):
 			self.note(pitch=pitch, beat=beat, velocity=velocity, duration=duration)
 		return self
 
@@ -2134,7 +2154,7 @@ class PatternBuilder(
 
 		# Place notes one at a time via self.note() so a (low, high)
 		# velocity tuple produces a fresh random draw per arp note.
-		for i, position in enumerate(subsequence.pattern.spaced_onsets(beat, end, spacing)):
+		for i, position in enumerate(subsequence.pattern.spaced_onsets(beat, end, spacing, self._pattern.pulses_per_beat)):
 			midi, origin, _ = resolved[i % len(resolved)]
 			self.note(
 				# The name where there is one, so note() resolves and carries it
@@ -2407,8 +2427,9 @@ class PatternBuilder(
 			count: Number of notes to play (cycles tones if higher than
 				the chord's natural size).
 			spacing: Time in beats between each note onset (default 0.05).
-				Onsets fall on whole pulses, 24 to a beat, so a spacing
-				below about 0.04 puts some strings together.
+				Onsets fall on whole pulses of the composition's ``ppqn``
+				(960 to a beat by default), so only a spacing below about a
+				thousandth of a beat puts strings together.
 			direction: ``"forward"`` staggers the pitches in the order they were
 				given (ascending for a chord, whose tones arrive sorted) and
 				``"reverse"`` staggers them backwards; ``"low_to_high"`` and
@@ -2604,7 +2625,7 @@ class PatternBuilder(
 	def swing (self, percent: typing.Annotated[float, subsequence.declarations.Unit("percent"), subsequence.declarations.Step(1.0)] = 57.0, grid: subsequence.declarations.GridBeats = 0.25, strength: subsequence.declarations.UnitInterval = 1.0) -> "PatternBuilder":
 
 		"""
-		Apply swing feel to all notes in the pattern, in steps of a whole pulse (a 24th of a beat).
+		Apply swing feel to all notes in the pattern, in steps of a whole pulse (a 960th of a beat by default).
 
 		A shortcut for ``p.groove(Groove.swing(percent, grid), strength)``. Swing is a
 		groove where every other grid note is delayed - the simplest way to
@@ -2613,13 +2634,15 @@ class PatternBuilder(
 		50% is perfectly straight (no swing). 57% is the Ableton default
 		(a gentle shuffle). 67% is classic triplet swing.
 
-		**A swung note moves by whole pulses**, 24 to a beat, so neighbouring
-		percentages often sound the same.  On sixteenths (``grid=0.25``) a
-		swung pair lasts 12 pulses: 50–54 play straight, 55–62 all sound as
-		about 58%, 63–70 as 67% and 71–79 as 75%.  On eighths (``grid=0.5``)
-		each pulse is about 4%: 53–56 sound as 54%, 57–60 as 58%, 61–64 as
-		62.5%, 65–68 as 67% and 69–72 as 71%.  ``strength`` scales the delay
-		before it is rounded, so it moves in the same whole pulses.
+		**A swung note moves by whole pulses** of the composition's ``ppqn``.
+		At the default 960 a swung sixteenth pair lasts 480 pulses, so every
+		percentage sounds as written.  At ``ppqn=24`` the pair lasts only 12
+		pulses and neighbouring percentages sound the same: on sixteenths
+		(``grid=0.25``) 50–54 play straight, 55–62 all sound as about 58%,
+		63–70 as 67% and 71–79 as 75%; on eighths (``grid=0.5``) each pulse is
+		about 4%, so 53–56 sound as 54%, 57–60 as 58%, 61–64 as 62.5%, 65–68 as
+		67% and 69–72 as 71%.  ``strength`` scales the delay before it is
+		rounded, so it moves in the same whole pulses.
 
 		Swing is counted from the start of the piece rather than the start of
 		this pattern, so a three-sixteenth hat line and a one-bar kick given
@@ -2704,8 +2727,8 @@ class PatternBuilder(
 			self._groove_chain_broken = True
 
 		self._pattern.steps = subsequence.groove.apply_groove(
-			self._pattern.steps, template, strength=strength,
-			origin_pulse=origin,
+			self._pattern.steps, template, pulses_per_quarter=self._pattern.pulses_per_beat,
+			strength=strength, origin_pulse=origin,
 		)
 
 		# A glide that wraps into the next cycle's first note needs to know
@@ -2915,7 +2938,7 @@ class PatternBuilder(
 			return self
 
 		step_duration = self._pattern.length / grid
-		pulses_per_step = step_duration * subsequence.constants.MIDI_QUARTER_NOTE
+		pulses_per_step = step_duration * self._pattern.pulses_per_beat
 
 		for pulse, step in self._pattern.steps.items():
 
@@ -2961,17 +2984,18 @@ class PatternBuilder(
 		    # Stronger feel
 		    p.randomize(timing=0.08, velocity=0.15)
 
-		Resolution note: the sequencer runs at 24 PPQN. At 120 BPM, one
-		pulse ≈ 20ms. Timing shifts smaller than roughly 0.04 beats may
-		have no audible effect because they round to zero pulses.
+		Resolution note: a shift rounds to whole pulses of the composition's
+		``ppqn``.  At the default 960 a pulse lasts about 0.5 ms at 120 BPM,
+		so every shift is heard as drawn; at ``ppqn=24`` a pulse is about
+		20 ms and shifts below about 0.02 beats round to nothing.
 		Recommended range: timing=0.02–0.08, velocity=0.05–0.15.
 
 		When the composition has a seed set, ``p.rng`` is deterministic,
 		so ``p.randomize()`` produces the same result on every run.
 
 		Parameters:
-			timing: Maximum timing offset in beats (e.g. 0.05 = ±1.2
-				pulses at 24 PPQN). Notes shift by a random amount
+			timing: Maximum timing offset in beats (e.g. 0.05 = ±48
+				pulses at 960 PPQN). Notes shift by a random amount
 				within ``[-timing, +timing]`` beats. Clamped to
 				pulse 0 at the lower bound.
 			velocity: Maximum velocity scale factor (0.0 to 1.0). Each
@@ -2984,7 +3008,7 @@ class PatternBuilder(
 
 		rng = self._rng_from(seed, rng)
 
-		max_timing_pulses = timing * subsequence.constants.MIDI_QUARTER_NOTE
+		max_timing_pulses = timing * self._pattern.pulses_per_beat
 		new_steps: typing.Dict[int, subsequence.pattern.Step] = {}
 
 		for pulse, step in self._pattern.steps.items():
@@ -3027,7 +3051,7 @@ class PatternBuilder(
 			return self
 
 		sorted_positions = sorted(self._pattern.steps.keys())
-		total_pulses = subsequence.constants.pulses.beats_to_pulses(self._pattern.length)
+		total_pulses = subsequence.constants.pulses.beats_to_pulses(self._pattern.length, self._pattern.pulses_per_beat)
 
 		for i, position in enumerate(sorted_positions):
 
@@ -3067,7 +3091,7 @@ class PatternBuilder(
 		if beats <= 0:
 			raise ValueError("Note duration (beats) must be positive")
 
-		duration_pulses = subsequence.constants.pulses.beats_to_pulses(beats)
+		duration_pulses = subsequence.constants.pulses.beats_to_pulses(beats, self._pattern.pulses_per_beat)
 		duration_pulses = max(1, duration_pulses)
 
 		for step in self._pattern.steps.values():
@@ -3108,8 +3132,8 @@ class PatternBuilder(
 			return self
 
 		sorted_positions = sorted(self._pattern.steps.keys())
-		total_pulses    = subsequence.constants.pulses.beats_to_pulses(self._pattern.length)
-		detached_pulses = subsequence.constants.pulses.beats_to_pulses(beats)
+		total_pulses    = subsequence.constants.pulses.beats_to_pulses(self._pattern.length, self._pattern.pulses_per_beat)
+		detached_pulses = subsequence.constants.pulses.beats_to_pulses(beats, self._pattern.pulses_per_beat)
 
 		for i, position in enumerate(sorted_positions):
 
@@ -3408,7 +3432,7 @@ class PatternBuilder(
 
 		# Round the cycle, the next attack is the next cycle's first, which may
 		# be this call's own: it plays again there.
-		following = later[0] if later else onsets[0] + subsequence.constants.pulses.beats_to_pulses(self._pattern.length)
+		following = later[0] if later else onsets[0] + subsequence.constants.pulses.beats_to_pulses(self._pattern.length, self._pattern.pulses_per_beat)
 
 		ring = max(1, int((following - attack) * ratio) - (last - attack))
 
@@ -3459,7 +3483,7 @@ class PatternBuilder(
 		Flip the pattern backwards in time (retrograde).
 		"""
 
-		total_pulses = subsequence.constants.pulses.beats_to_pulses(self._pattern.length)
+		total_pulses = subsequence.constants.pulses.beats_to_pulses(self._pattern.length, self._pattern.pulses_per_beat)
 		old_steps = self._pattern.steps
 		new_steps: typing.Dict[int, subsequence.pattern.Step] = {}
 
@@ -3511,7 +3535,7 @@ class PatternBuilder(
 		if factor <= 0:
 			raise ValueError("Stretch factor must be positive")
 
-		total_pulses = subsequence.constants.pulses.beats_to_pulses(self._pattern.length)
+		total_pulses = subsequence.constants.pulses.beats_to_pulses(self._pattern.length, self._pattern.pulses_per_beat)
 		old_steps = self._pattern.steps
 		new_steps: typing.Dict[int, subsequence.pattern.Step] = {}
 
@@ -3560,7 +3584,7 @@ class PatternBuilder(
 		if grid <= 0:
 			return self
 
-		total_pulses = subsequence.constants.pulses.beats_to_pulses(self._pattern.length)
+		total_pulses = subsequence.constants.pulses.beats_to_pulses(self._pattern.length, self._pattern.pulses_per_beat)
 		pulses_per_step = total_pulses / grid
 		shift_pulses = int(steps * pulses_per_step)
 
