@@ -117,6 +117,8 @@ Measured at 120 BPM on a Core Ultra 7 155H under Linux 7.0:
 
 <sub>\* Occasional spikes are Python GC pauses, not clock instability. Disable spin-wait (`composition.sequencer.disable_spin_wait()`) for ~0.4 ms jitter and lower CPU. Reproduce with `python benchmarks/clock_jitter.py --sweep 60:200:5`, or `--compare` for one tempo with spin-wait on and off.</sub>
 
+**Resolution.** The clock counts 960 pulses to the beat by default (`Composition(ppqn=...)`, any multiple of 24), so swing, grooves and humanised timing are no longer rounded to a twenty-fourth of a beat, and files are written at 960 ticks to the beat. The clock wakes only when something is due, at least 24 times a beat, so a finer resolution does not mean more wake-ups. MIDI clock out stays at 24 a beat, and automation is sent on its own 24-a-beat grid (`control_ppqn`). `ppqn=24` plays and exports exactly as earlier versions did. See [docs/high-resolution-timing.md](docs/high-resolution-timing.md) for the rounding rules, migration notes and measurements.
+
 ## Examples
 
 The `examples/` directory holds self-documenting compositions. Because Subsequence emits pure MIDI, what you hear depends on the instruments you route to - the same code can drive a hardware monosynth, a VST orchestra, or anything between.
