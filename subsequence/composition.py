@@ -20,9 +20,11 @@ import pathlib
 import random
 import re
 import signal
+import tempfile
 import types
 import typing
 import zlib
+import subsequence.audio_render
 import subsequence.cadences
 import subsequence.chord_graphs
 import subsequence.chords
@@ -6941,6 +6943,120 @@ class Composition:
 		self._sequencer.render_bars = bars if bars is not None else 0
 		self._sequencer.render_max_seconds = max_minutes * 60.0 if max_minutes is not None else None
 		subsequence.sequencer.run(self._run())
+
+	def render_audio (
+		self,
+		bars: typing.Optional[int] = None,
+		filename: str = "render.wav",
+		soundfont: typing.Optional[str] = None,
+		max_minutes: typing.Optional[float] = 60.0,
+		sample_rate: int = 44100,
+		gain: typing.Optional[float] = None,
+		keep_midi: bool = False,
+		midi_filename: typing.Optional[str] = None,
+	) -> None:
+
+		"""Render the composition to an audio file using FluidSynth.
+
+		Renders the composition to a standard MIDI file via :meth:`render`,
+		then invokes the ``fluidsynth`` executable in fast offline mode to
+		synthesise audio using the chosen SoundFont.  The output format is
+		determined from *filename*'s extension (WAV by default; FLAC, OGA,
+		and other FluidSynth-supported formats also work).
+
+		``fluidsynth`` and the SoundFont (and *sample_rate* / *gain*) are
+		validated before :meth:`render` runs, so a missing binary or SoundFont
+		fails immediately without consuming this Composition.
+
+		Parameters:
+			bars: Number of bars to render, or ``None`` for no bar limit
+			      (default ``None``).
+			filename: Output audio filename (default ``"render.wav"``).
+			soundfont: Path to a ``.sf2`` or ``.sf3`` SoundFont file, or
+			           ``None`` to search standard system directories.
+			max_minutes: Safety cap on rendered length in minutes
+			             (default ``60.0``).  Pass ``None`` to disable the cap
+			             (requires *bars*).
+			sample_rate: Output sample rate in Hz (default ``44100``).
+			gain: Optional FluidSynth master gain strictly between ``0`` and ``10``.
+			keep_midi: When ``True``, keep the intermediate MIDI file alongside
+			           *filename* (with a ``.mid`` suffix) unless *midi_filename*
+			           is given.
+			midi_filename: Explicit path for the intermediate MIDI file.  When
+			               provided, that MIDI file is kept after rendering.
+
+		Raises:
+			ValueError: If *bars*, *max_minutes*, *sample_rate*, or *gain* is invalid.
+			FileNotFoundError: If ``fluidsynth`` or the SoundFont cannot be found.
+			RuntimeError: If this Composition has already played or rendered, if
+			              no MIDI events were recorded, or if FluidSynth fails.
+
+		Examples:
+			```python
+			# Render 16 bars to WAV using the system default GM SoundFont.
+			composition.render_audio(bars=16, filename="demo.wav")
+
+			# Render with an explicit SoundFont and keep the MIDI file.
+			composition.render_audio(
+				bars=32,
+				filename="demo.wav",
+				soundfont="/usr/share/sounds/sf2/FluidR3_GM.sf2",
+				keep_midi=True,
+			)
+			```
+		"""
+
+		subsequence.audio_render.validate_render_audio_options(
+			soundfont=soundfont,
+			sample_rate=sample_rate,
+			gain=gain,
+		)
+
+		if midi_filename is not None:
+			self.render(bars=bars, filename=midi_filename, max_minutes=max_minutes)
+			if not pathlib.Path(midi_filename).is_file():
+				raise RuntimeError(
+					f"No MIDI file was written to {midi_filename!r} - the composition produced no events to render."
+				)
+			subsequence.audio_render.render_midi_to_audio(
+				midi_filename=midi_filename,
+				output_filename=filename,
+				soundfont=soundfont,
+				sample_rate=sample_rate,
+				gain=gain,
+			)
+			return
+
+		if keep_midi:
+			derived_midi = str(pathlib.Path(filename).with_suffix(".mid"))
+			self.render(bars=bars, filename=derived_midi, max_minutes=max_minutes)
+			if not pathlib.Path(derived_midi).is_file():
+				raise RuntimeError(
+					f"No MIDI file was written to {derived_midi!r} - the composition produced no events to render."
+				)
+			subsequence.audio_render.render_midi_to_audio(
+				midi_filename=derived_midi,
+				output_filename=filename,
+				soundfont=soundfont,
+				sample_rate=sample_rate,
+				gain=gain,
+			)
+			return
+
+		with tempfile.TemporaryDirectory(prefix="subsequence_audio_") as temp_dir:
+			temp_midi = str(pathlib.Path(temp_dir) / "render.mid")
+			self.render(bars=bars, filename=temp_midi, max_minutes=max_minutes)
+			if not pathlib.Path(temp_midi).is_file():
+				raise RuntimeError(
+					"No MIDI file was produced - the composition produced no events to render."
+				)
+			subsequence.audio_render.render_midi_to_audio(
+				midi_filename=temp_midi,
+				output_filename=filename,
+				soundfont=soundfont,
+				sample_rate=sample_rate,
+				gain=gain,
+			)
 
 	def _broadcast_osc_status (self, bar: int) -> None:
 

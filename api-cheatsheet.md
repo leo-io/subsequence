@@ -101,6 +101,7 @@ The top-level controller for a musical piece.
 | `play() -> None` | Start the composition. |
 | `ppqn *(property)*` | The internal timing resolution, in pulses per quarter note: 960 unless ``Composition(ppqn=)`` chose another. |
 | `render(bars, filename, max_minutes) -> None` | Render the composition to a MIDI file without real-time playback. |
+| `render_audio(bars, filename, soundfont, max_minutes, sample_rate, gain, keep_midi, midi_filename) -> None` | Render the composition to an audio file using FluidSynth. |
 | `request_cadence(cadence, bar) -> None` | Ask the live engine to approach a cadence arriving at a bar. |
 | `reroll(name, seed) -> None` | Deal a named stream a fresh deterministic seed to try a new variation, or give it back one you noted. |
 | `resume() -> None` | Continue playback from where `pause` held it. |
