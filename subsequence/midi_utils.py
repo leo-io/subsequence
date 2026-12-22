@@ -12,6 +12,7 @@ full name tends to break; a pattern like ``"*U6MIDI Pro *:0"`` survives.
 
 import fnmatch
 import logging
+import pathlib
 import sys
 import typing
 import mido
@@ -529,3 +530,70 @@ def select_input_device (device_name: typing.Optional[str] = None, callback: typ
 	except (OSError, RuntimeError) as e:
 		logger.error(f"Failed to open MIDI input: {e}")
 		return None, None
+
+
+def split_midi_by_channel (
+	midi_filename: str,
+	output_dir: typing.Optional[str] = None,
+) -> typing.List[str]:
+
+	"""Write one standard MIDI file per active MIDI channel alongside *midi_filename*.
+
+	Preserves meta messages (tempo, time signature, markers, end of track) from
+	the source file so each split file lines up with the full mix.  Files are
+	named ``<stem>_ch01.mid``, ``<stem>_ch02.mid``, and so on (1-based
+	MIDI channel numbering).
+
+	Parameters:
+		midi_filename: Path to the source standard MIDI file.
+		output_dir: Optional directory for the split files.  Defaults to
+		            *midi_filename*'s parent directory.
+
+	Returns:
+		List of written split MIDI file paths, sorted by MIDI channel.
+	"""
+
+	source = pathlib.Path(midi_filename)
+	midi = mido.MidiFile(str(source))
+	dest_dir = pathlib.Path(output_dir) if output_dir is not None else source.parent
+	dest_dir.mkdir(parents=True, exist_ok=True)
+
+	active_channels: typing.Set[int] = set()
+	for track in midi.tracks:
+		for msg in track:
+			if msg.type == "note_on" and msg.velocity > 0:
+				active_channels.add(msg.channel)
+
+	written: typing.List[str] = []
+	suffix = source.suffix or ".mid"
+
+	for channel in sorted(active_channels):
+		channel_midi = mido.MidiFile(type=midi.type, ticks_per_beat=midi.ticks_per_beat)
+
+		for track_index, track in enumerate(midi.tracks):
+			new_track = mido.MidiTrack()
+			abs_tick = 0
+			last_tick = 0
+			has_channel_event = False
+
+			for msg in track:
+				abs_tick += msg.time
+				keep = False
+				if msg.is_meta:
+					keep = True
+				elif hasattr(msg, "channel") and msg.channel == channel:
+					keep = True
+					has_channel_event = True
+
+				if keep:
+					new_track.append(msg.copy(time=abs_tick - last_tick))
+					last_tick = abs_tick
+
+			if track_index == 0 or has_channel_event:
+				channel_midi.tracks.append(new_track)
+
+		out_path = dest_dir / f"{source.stem}_ch{channel + 1:02d}{suffix}"
+		channel_midi.save(str(out_path))
+		written.append(str(out_path))
+
+	return written
