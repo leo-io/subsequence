@@ -10,8 +10,11 @@ systems put a number in the name that moves between runs, so pinning the
 full name tends to break; a pattern like ``"*U6MIDI Pro *:0"`` survives.
 """
 
+import collections
 import fnmatch
 import logging
+import pathlib
+import re
 import sys
 import typing
 import mido
@@ -529,3 +532,175 @@ def select_input_device (device_name: typing.Optional[str] = None, callback: typ
 	except (OSError, RuntimeError) as e:
 		logger.error(f"Failed to open MIDI input: {e}")
 		return None, None
+
+
+_FLAT_NOTE_NAMES = ("C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B")
+
+
+def _midi_to_note_name (pitch: int) -> str:
+
+	"""Return a scientific pitch name using flats (MIDI 60 -> ``C4``)."""
+
+	return f"{_FLAT_NOTE_NAMES[pitch % 12]}{(pitch // 12) - 1}"
+
+
+def midi_channel_to_csv (
+	midi_filename: str,
+	track_name: typing.Optional[str] = None,
+	output_filename: typing.Optional[str] = None,
+) -> str:
+
+	"""Convert a single-channel MIDI file to a compact LLM-friendly CSV.
+
+	Writes a metadata header comment (``# track: <name> | bpm: <bpm> | time_sig: <n>/<d>``),
+	the column header ``bar,beat,note,dur,vel``, and one row per onset group
+	(simultaneous notes with the same rounded duration are joined with ``|``).
+
+	Parameters:
+		midi_filename: Path to the source MIDI file.
+		track_name: Optional track label for the header comment.  Defaults to
+		            *midi_filename*'s stem.
+		output_filename: Optional destination CSV path.  Defaults to
+		                 *midi_filename* with a ``.csv`` suffix.
+
+	Returns:
+		Path to the written CSV file.
+	"""
+
+	source = pathlib.Path(midi_filename)
+	midi = mido.MidiFile(str(source))
+	ticks_per_beat = midi.ticks_per_beat or 480
+
+	bpm = 120
+	numerator, denominator = 4, 4
+	found_tempo = False
+	found_time_sig = False
+	note_events: typing.List[typing.Tuple[int, int, float, int]] = []
+
+	for track in midi.tracks:
+		abs_tick = 0
+		open_notes: typing.Dict[typing.Tuple[int, int], typing.Deque[typing.Tuple[int, int]]] = collections.defaultdict(collections.deque)
+
+		for msg in track:
+			abs_tick += msg.time
+			if msg.type == "set_tempo" and not found_tempo:
+				bpm = round(mido.tempo2bpm(msg.tempo))
+				found_tempo = True
+			elif msg.type == "time_signature" and not found_time_sig:
+				numerator, denominator = msg.numerator, msg.denominator
+				found_time_sig = True
+			elif msg.type == "note_on" and msg.velocity > 0:
+				open_notes[(msg.channel, msg.note)].append((abs_tick, msg.velocity))
+			elif msg.type == "note_off" or (msg.type == "note_on" and msg.velocity == 0):
+				queue = open_notes.get((msg.channel, msg.note))
+				if queue:
+					start_tick, vel = queue.popleft()
+					dur_beats = (abs_tick - start_tick) / ticks_per_beat
+					note_events.append((start_tick, msg.note, dur_beats, vel))
+
+		for (_, pitch), queue in open_notes.items():
+			while queue:
+				start_tick, vel = queue.popleft()
+				dur_beats = (abs_tick - start_tick) / ticks_per_beat
+				note_events.append((start_tick, pitch, dur_beats, vel))
+
+	beats_per_bar = numerator * (4.0 / denominator)
+	grouped: typing.Dict[typing.Tuple[int, float], typing.List[typing.Tuple[int, int]]] = collections.defaultdict(list)
+	for start_tick, pitch, dur_beats, vel in note_events:
+		grouped[(start_tick, round(dur_beats, 2))].append((pitch, vel))
+
+	label = track_name if track_name is not None else source.stem
+	lines = [
+		f"# track: {label} | bpm: {bpm} | time_sig: {numerator}/{denominator}",
+		"bar,beat,note,dur,vel",
+	]
+
+	for (start_tick, dur_beats) in sorted(grouped.keys()):
+		total_beats = start_tick / ticks_per_beat
+		bar = int(total_beats // beats_per_bar) + 1
+		beat = (total_beats % beats_per_bar) + 1.0
+		entries = sorted(grouped[(start_tick, dur_beats)], key=lambda item: item[0])
+		notes = "|".join(_midi_to_note_name(pitch) for pitch, _ in entries)
+		vel = round(sum(v for _, v in entries) / len(entries))
+		lines.append(f"{bar},{beat:.2f},{notes},{dur_beats:.2f},{vel}")
+
+	out_path = pathlib.Path(output_filename) if output_filename is not None else source.with_suffix(".csv")
+	out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+	return str(out_path)
+
+
+def split_midi_by_channel (
+	midi_filename: str,
+	output_dir: typing.Optional[str] = None,
+	channel_names: typing.Optional[typing.Dict[int, str]] = None,
+) -> typing.List[str]:
+
+	"""Write one standard MIDI file and CSV per active MIDI channel alongside *midi_filename*.
+
+	Preserves meta messages (tempo, time signature, markers, end of track) from
+	the source file so each split file lines up with the full mix.  Files are
+	named ``<stem>_ch01.mid``, ``<stem>_ch02.mid``, and so on (1-based
+	MIDI channel numbering), or ``<stem>_ch01_<name>.mid`` when
+	*channel_names* provides a label for the 0-based MIDI channel.  Each written
+	MIDI channel file is also converted to a sibling ``.csv`` file with the
+	same stem.
+
+	Parameters:
+		midi_filename: Path to the source standard MIDI file.
+		output_dir: Optional directory for the split files.  Defaults to
+		            *midi_filename*'s parent directory.
+		channel_names: Optional mapping of 0-based MIDI channel index to an
+		               instrument or pattern name appended to the filename.
+
+	Returns:
+		List of written split MIDI file paths, sorted by MIDI channel.
+	"""
+
+	source = pathlib.Path(midi_filename)
+	midi = mido.MidiFile(str(source))
+	dest_dir = pathlib.Path(output_dir) if output_dir is not None else source.parent
+	dest_dir.mkdir(parents=True, exist_ok=True)
+
+	active_channels: typing.Set[int] = set()
+	for track in midi.tracks:
+		for msg in track:
+			if msg.type == "note_on" and msg.velocity > 0:
+				active_channels.add(msg.channel)
+
+	written: typing.List[str] = []
+	suffix = source.suffix or ".mid"
+
+	for channel in sorted(active_channels):
+		channel_midi = mido.MidiFile(type=midi.type, ticks_per_beat=midi.ticks_per_beat)
+
+		for track_index, track in enumerate(midi.tracks):
+			new_track = mido.MidiTrack()
+			abs_tick = 0
+			last_tick = 0
+			has_channel_event = False
+
+			for msg in track:
+				abs_tick += msg.time
+				keep = False
+				if msg.is_meta:
+					keep = True
+				elif hasattr(msg, "channel") and msg.channel == channel:
+					keep = True
+					has_channel_event = True
+
+				if keep:
+					new_track.append(msg.copy(time=abs_tick - last_tick))
+					last_tick = abs_tick
+
+			if track_index == 0 or has_channel_event:
+				channel_midi.tracks.append(new_track)
+
+		raw_name = channel_names.get(channel, "") if channel_names else ""
+		label = re.sub(r"[^A-Za-z0-9_-]+", "_", raw_name).strip("_")
+		name_part = f"_{label}" if label else ""
+		out_path = dest_dir / f"{source.stem}_ch{channel + 1:02d}{name_part}{suffix}"
+		channel_midi.save(str(out_path))
+		midi_channel_to_csv(str(out_path), track_name=label or f"ch{channel + 1:02d}")
+		written.append(str(out_path))
+
+	return written
