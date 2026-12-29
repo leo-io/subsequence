@@ -1,151 +1,77 @@
 """Didactic example 02 - comp.conductor.lfo periodic global oscillators.
 
-Focuses on ``Composition.conductor.lfo()`` and every one of its parameters:
-
-- ``name``: Identifier used to read the oscillator via ``p.signal(name)`` or
-  ``comp.conductor.get(name, beat)``.
-- ``shape``: Waveform shape - must be one of ``"sine"``, ``"triangle"``,
-  ``"saw"``, or ``"square"``. Any other value raises ``ValueError``.
-- ``cycle_beats``: Beats per full oscillator period (must be positive;
-  ``cycle_beats <= 0`` raises ``ValueError``).
-- ``min_val``: Lower bound of the output range (default ``0.0``).
-- ``max_val``: Upper bound of the output range (default ``1.0``).
-- ``phase``: Normalised cycle fraction offset (``0.0..1.0``); evaluated as
-  ``progress = (beat / cycle_beats + phase) % 1.0``.
-
-Registers oscillators sharing ``min_val=0.1, max_val=0.9`` to compare:
-
-1. All 4 valid waveforms (``"sine"``, ``"triangle"``, ``"saw"``, ``"square"``)
-   at ``cycle_beats=16.0, phase=0.0``.
-2. Cycle length variation (``"sine_fast"`` with ``cycle_beats=8.0`` vs
-   ``"sine"`` with ``cycle_beats=16.0``).
-3. Phase offsets (``0.0`` vs ``0.25`` vs ``0.5``) on a 16-beat sine LFO.
+Demonstrates ``Composition.conductor.lfo()`` across all four built-in shapes
+(``"sine"``, ``"triangle"``, ``"saw"``, ``"square"``) modulating four
+chord-aware voices over D-dorian harmony.
 
 Renders 16 bars to ``02_comp_conductor_lfo.mid``.
 """
 
-import math
 import pathlib
 
 import subsequence
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
-SINE_CHANNEL = 1
-TRIANGLE_CHANNEL = 2
-SAW_CHANNEL = 3
-SQUARE_CHANNEL = 4
-
 composition = subsequence.Composition(bpm=116, key="D", scale="dorian", seed=22)
 composition.harmony(style="dorian_minor", cycle_beats=8, key_pull=0.3)
 
 cond = composition.conductor
-MIN_VAL = 0.1
-MAX_VAL = 0.9
-
-# 1. All four valid waveforms at cycle_beats=16.0, phase=0.0.
-cond.lfo("sine", shape="sine", cycle_beats=16.0, min_val=MIN_VAL, max_val=MAX_VAL, phase=0.0)
-cond.lfo("triangle", shape="triangle", cycle_beats=16.0, min_val=MIN_VAL, max_val=MAX_VAL, phase=0.0)
-cond.lfo("saw", shape="saw", cycle_beats=16.0, min_val=MIN_VAL, max_val=MAX_VAL, phase=0.0)
-cond.lfo("square", shape="square", cycle_beats=16.0, min_val=MIN_VAL, max_val=MAX_VAL, phase=0.0)
-
-# 2. Cycle length comparison: 8.0 vs 16.0 beats.
-cond.lfo("sine_fast", shape="sine", cycle_beats=8.0, min_val=MIN_VAL, max_val=MAX_VAL, phase=0.0)
-
-# 3. Phase offset comparison: 0.0 vs 0.25 vs 0.5.
-cond.lfo("sine_q", shape="sine", cycle_beats=16.0, min_val=MIN_VAL, max_val=MAX_VAL, phase=0.25)
-cond.lfo("sine_half", shape="sine", cycle_beats=16.0, min_val=MIN_VAL, max_val=MAX_VAL, phase=0.5)
-
-# Assert quarter-cycle offsets (0, 0.25*T, 0.5*T, 0.75*T, T) for T = 16.0.
-T = 16.0
-MID = 0.5
-
-# sine: mid -> max -> mid -> min -> mid
-for beat, expected in [(0.0, MID), (0.25 * T, MAX_VAL), (0.5 * T, MID), (0.75 * T, MIN_VAL), (T, MID)]:
-	assert math.isclose(cond.get("sine", beat), expected, abs_tol=1e-9)
-
-# triangle: min -> mid -> max -> mid -> min
-for beat, expected in [(0.0, MIN_VAL), (0.25 * T, MID), (0.5 * T, MAX_VAL), (0.75 * T, MID), (T, MIN_VAL)]:
-	assert math.isclose(cond.get("triangle", beat), expected, abs_tol=1e-9)
-
-# saw: min -> 0.3 -> mid -> 0.7 -> wraps to min
-for beat, expected in [(0.0, MIN_VAL), (0.25 * T, 0.3), (0.5 * T, MID), (0.75 * T, 0.7), (T, MIN_VAL)]:
-	assert math.isclose(cond.get("saw", beat), expected, abs_tol=1e-9)
-
-# square: max -> max -> min -> min -> wraps to max
-for beat, expected in [(0.0, MAX_VAL), (0.25 * T, MAX_VAL), (0.5 * T, MIN_VAL), (0.75 * T, MIN_VAL), (T, MAX_VAL)]:
-	assert math.isclose(cond.get("square", beat), expected, abs_tol=1e-9)
-
-# Cycle length 8.0 completes a full cycle by beat 8.0 and peaks at beat 2.0.
-assert math.isclose(cond.get("sine_fast", 2.0), MAX_VAL, abs_tol=1e-9)
-assert math.isclose(cond.get("sine_fast", 6.0), MIN_VAL, abs_tol=1e-9)
-assert math.isclose(cond.get("sine_fast", 8.0), MID, abs_tol=1e-9)
-
-# Phase offsets shift the sine waveform by exact fractions of T.
-assert math.isclose(cond.get("sine_q", 0.0), MAX_VAL, abs_tol=1e-9)
-assert math.isclose(cond.get("sine_q", 4.0), MID, abs_tol=1e-9)
-assert math.isclose(cond.get("sine_half", 0.0), MID, abs_tol=1e-9)
-assert math.isclose(cond.get("sine_half", 4.0), MIN_VAL, abs_tol=1e-9)
-
-# Invalid cycle_beats and shape raise ValueError.
-try:
-	cond.lfo("bad_cycle", cycle_beats=0.0)
-	raise AssertionError("Expected ValueError for cycle_beats <= 0")
-except ValueError:
-	pass
-
-try:
-	cond.lfo("bad_shape", shape="pulse")
-	raise AssertionError("Expected ValueError for unknown LFO shape")
-except ValueError:
-	pass
+cond.lfo("sine", shape="sine", cycle_beats=16.0, min_val=0.1, max_val=0.9, phase=0.0)
+cond.lfo("triangle", shape="triangle", cycle_beats=16.0, min_val=0.1, max_val=0.9, phase=0.0)
+cond.lfo("saw", shape="saw", cycle_beats=16.0, min_val=0.1, max_val=0.9, phase=0.0)
+cond.lfo("square", shape="square", cycle_beats=16.0, min_val=0.1, max_val=0.9, phase=0.0)
 
 
-def _velocity_from_signal (level: float, low: int = 36, high: int = 118) -> int:
+def _vel (level: float) -> int:
 
-	"""Map a normalised signal value in [0.0, 1.0] to a MIDI velocity integer."""
+	"""Map a normalised LFO value to MIDI velocity."""
 
-	return int(round(low + level * (high - low)))
-
-
-@composition.pattern(channel=SINE_CHANNEL, beats=4)
-def sine_voice (p: subsequence.PatternBuilder) -> None:
-
-	"""Fixed pitch repeated each bar, modulated by the sine LFO."""
-
-	vel = _velocity_from_signal(p.signal("sine"))
-	p.note(62, beat=0.0, duration=0.8, velocity=vel)
-	p.note(69, beat=2.0, duration=0.8, velocity=vel)
+	return round(38 + level * 76)
 
 
-@composition.pattern(channel=TRIANGLE_CHANNEL, beats=4)
-def triangle_voice (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=1, beats=4)
+def sine_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Fixed pitch repeated each bar, modulated by the triangle LFO."""
+	"""Modulate mid-register chord tones with the sine LFO."""
 
-	vel = _velocity_from_signal(p.signal("triangle"))
-	p.note(50, beat=0.0, duration=0.9, velocity=vel)
-	p.note(57, beat=2.0, duration=0.9, velocity=vel)
-
-
-@composition.pattern(channel=SAW_CHANNEL, beats=4)
-def saw_voice (p: subsequence.PatternBuilder) -> None:
-
-	"""Fixed pitch repeated each bar, modulated by the saw LFO."""
-
-	vel = _velocity_from_signal(p.signal("saw"))
-	p.note(65, beat=1.0, duration=0.7, velocity=vel)
-	p.note(72, beat=3.0, duration=0.7, velocity=vel)
+	vel = _vel(p.signal("sine"))
+	tones = chord.tones(root=62, count=3)
+	p.note(tones[0], beat=0.0, duration=0.8, velocity=vel)
+	p.note(tones[-1], beat=2.0, duration=0.8, velocity=vel)
 
 
-@composition.pattern(channel=SQUARE_CHANNEL, beats=4)
-def square_voice (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=2, beats=4)
+def triangle_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Fixed pitch repeated each bar, modulated by the square LFO."""
+	"""Modulate bass root/fifth pulses with the triangle LFO."""
 
-	vel = _velocity_from_signal(p.signal("square"))
-	p.note(45, beat=0.5, duration=0.5, velocity=vel)
-	p.note(45, beat=2.5, duration=0.5, velocity=vel)
+	vel = _vel(p.signal("triangle"))
+	low = chord.bass_note(48, octave_offset=-1)
+	p.note(low, beat=0.0, duration=0.9, velocity=vel)
+	p.note(chord.root_note(48), beat=2.0, duration=0.9, velocity=vel)
+
+
+@composition.pattern(channel=3, beats=4)
+def saw_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Modulate upper chord accents with the saw LFO."""
+
+	vel = _vel(p.signal("saw"))
+	tones = chord.tones(root=69, count=3)
+	p.note(tones[1], beat=1.0, duration=0.7, velocity=vel)
+	p.note(tones[2], beat=3.0, duration=0.7, velocity=vel)
+
+
+@composition.pattern(channel=4, beats=4)
+def square_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Modulate off-beat bass echoes with the square LFO."""
+
+	vel = _vel(p.signal("square"))
+	low = chord.bass_note(48, octave_offset=-1)
+	p.note(low, beat=0.5, duration=0.5, velocity=vel)
+	p.note(low, beat=2.5, duration=0.5, velocity=vel)
 
 
 if __name__ == "__main__":

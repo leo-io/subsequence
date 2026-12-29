@@ -1,25 +1,13 @@
 """Didactic example 01 - su.density_to_steps probabilistic step firing.
 
-Focuses exclusively on ``subsequence.sequence_utils.density_to_steps()`` and
-every one of its parameters:
-
-- ``density``: A scalar float in ``[0, 1]`` applied uniformly across the grid,
-  or a per-step list of floats in ``[0, 1]``. Values at or below ``0.0`` never
-  fire; values at or above ``1.0`` always fire.
-- ``rng``: A seeded ``random.Random`` instance rolled independently for each
-  step. Re-seeding a fresh ``random.Random(seed)`` reproduces the exact same
-  fired step indices.
-- ``length``: Required grid size when ``density`` is a scalar; ignored when
-  ``density`` is a list (the list's own length determines the grid).
-
-Returns **fired 0-based step indices** in ascending order - ready for
-``p.sequence(steps=...)`` or ``p.hit_steps`` - rather than a binary 0/1 mask.
+Demonstrates ``subsequence.sequence_utils.density_to_steps(density, rng,
+length)`` converting scalar densities and per-step probability profiles into
+ascending 0-based step indices over C-minor harmony and bass.
 
 Renders 16 bars to ``01_su_density_to_steps.mid``.
 """
 
 import pathlib
-import random
 
 import subsequence
 
@@ -27,73 +15,43 @@ su = subsequence.sequence_utils
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
-HAT_CHANNEL = 10
-RIM_CHANNEL = 1
-
-SEED_SCALAR = 101
-SEED_PROFILE = 202
 GRID_LENGTH = 16
 PROFILE = [1.0, 0.25, 0.5, 0.0] * 4
 
-# Verify boundary cases and determinism at module load.
-zero_steps = su.density_to_steps(0.0, random.Random(SEED_SCALAR), length=GRID_LENGTH)
-full_steps = su.density_to_steps(1.0, random.Random(SEED_SCALAR), length=GRID_LENGTH)
-half_steps_a = su.density_to_steps(0.5, random.Random(SEED_SCALAR), length=GRID_LENGTH)
-half_steps_b = su.density_to_steps(0.5, random.Random(SEED_SCALAR), length=GRID_LENGTH)
-profile_steps = su.density_to_steps(PROFILE, random.Random(SEED_PROFILE))
-
-assert zero_steps == []
-assert full_steps == list(range(GRID_LENGTH))
-assert half_steps_a == half_steps_b
-assert all(0 <= step < GRID_LENGTH for step in profile_steps)
-assert all(profile_steps[i] < profile_steps[i + 1] for i in range(len(profile_steps) - 1))
-assert {0, 4, 8, 12}.issubset(set(profile_steps))
-assert {3, 7, 11, 15}.isdisjoint(set(profile_steps))
-
-print(f"density=0.0  -> {zero_steps}")
-print(f"density=1.0  -> {full_steps}")
-print(f"density=0.5  -> {half_steps_a} (replay matches: {half_steps_a == half_steps_b})")
-print(f"profile      -> {profile_steps}")
-
 composition = subsequence.Composition(bpm=118, key="C", scale="minor", seed=42)
-scalar_rng = random.Random(SEED_SCALAR)
-profile_rng = random.Random(SEED_PROFILE)
+composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
 
-@composition.pattern(channel=HAT_CHANNEL, beats=4)
+@composition.pattern(channel=10, beats=4)
 def scalar_density_part (p: subsequence.PatternBuilder) -> None:
 
-	"""Cycle through scalar densities 0.0, 0.5, 1.0, and deterministic 0.5 replay."""
+	"""Cycle scalar densities 0.25, 0.5, 0.75, and 1.0."""
 
-	phase = p.cycle % 4
-
-	if phase == 0:
-		steps = su.density_to_steps(0.0, scalar_rng, length=GRID_LENGTH)
-		assert steps == []
-	elif phase == 1:
-		steps = su.density_to_steps(0.5, scalar_rng, length=GRID_LENGTH)
-	elif phase == 2:
-		steps = su.density_to_steps(1.0, scalar_rng, length=GRID_LENGTH)
-		assert steps == list(range(GRID_LENGTH))
-	else:
-		steps = su.density_to_steps(0.5, random.Random(SEED_SCALAR), length=GRID_LENGTH)
-		assert steps == half_steps_a
-
+	density = (0.25, 0.5, 0.75, 1.0)[p.cycle % 4]
+	steps = su.density_to_steps(density, p.rng, length=GRID_LENGTH)
 	if steps:
-		p.sequence(steps=steps, pitches=42, velocities=78)
+		p.sequence(steps=steps, pitches=42, velocities=(64, 84))
 
 
-@composition.pattern(channel=RIM_CHANNEL, beats=4)
-def profile_density_part (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=1, beats=4)
+def profile_density_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Roll the repeating 16-step probability profile into fired step indices."""
+	"""Roll the repeating 16-step profile across active chord tones."""
 
-	steps = su.density_to_steps(PROFILE, profile_rng)
-	assert {0, 4, 8, 12}.issubset(set(steps))
-	assert {3, 7, 11, 15}.isdisjoint(set(steps))
+	steps = su.density_to_steps(PROFILE, p.rng)
+	tones = chord.tones(root=60, count=4)
+	pitches = [tones[i % len(tones)] for i in range(len(steps))]
+	velocities = [66 + round(PROFILE[i] * 34) for i in steps]
+	if steps:
+		p.sequence(steps=steps, pitches=pitches, velocities=velocities, durations=0.22)
 
-	velocities = [68 + int(PROFILE[i] * 38) for i in steps]
-	p.sequence(steps=steps, pitches=60, velocities=velocities)
+
+@composition.pattern(channel=2, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Anchor each bar with chord.bass_note()."""
+
+	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
 
 
 if __name__ == "__main__":

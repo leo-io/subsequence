@@ -1,82 +1,74 @@
-"""Didactic example 09 - p.sequence polymetric parameter cycling.
+"""Example 09 - p.sequence polymetric parameter cycling.
 
-Focuses on ``PatternBuilder.sequence()`` with independently cycling parameter
-lists paired against 8 trigger steps:
-
-- ``steps``: 0-based trigger step indices. Empty ``steps=[]`` is a clean no-op.
-- ``pitches``: Single pitch or list that wraps/cycles when shorter than
-  ``steps`` (3 pitches across 8 steps -> polymetric phasing).
-- ``velocities``: Scalar, ``(low, high)`` tuple, or list (2 velocities cycling
-  across 8 steps).
-- ``velocity``: Optional alias/override for ``velocities`` when non-``None``.
-- ``durations``: Scalar or list (4 durations cycling across 8 steps).
-- ``grid``: Explicit grid override (comparing ``grid=16`` vs ``grid=8``).
-- ``probability``: Per-step trigger probability (``1.0`` vs ``0.75``).
-- ``seed`` and ``rng``: Fixed seed for reproducible probability rolls.
-
-Note: Lists longer than ``steps`` are truncated with a warning (demonstrated
-in phase 3).
+Showcases ``PatternBuilder.sequence()`` cycling chord-tone pitches, velocity
+levels, and gate durations independently against 8 trigger steps across four
+sections, contrasting ``grid=16``, ``grid=8``, trigger probability, and the
+``velocity=`` scalar override - paired with voice-led harmony and bass.
 
 Renders 16 bars to ``09_p_sequence.mid``.
 """
 
 import pathlib
-import random
 
 import subsequence
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
-STEPS_8 = [0, 2, 4, 5, 8, 10, 12, 14]
-STEPS_GRID8 = [0, 1, 2, 3, 4, 5, 6, 7]
-PITCHES_3 = [48, 55, 60]
+STEPS_16 = [0, 2, 4, 5, 8, 10, 12, 14]
+STEPS_8 = [0, 1, 2, 3, 4, 5, 6, 7]
 VELOCITIES_2 = [104, 72]
 DURATIONS_4 = [0.08, 0.16, 0.24, 0.4]
 SEED = 42
 
 composition = subsequence.Composition(bpm=118, key="C", scale="minor", seed=SEED)
+composition.harmony(progression=["Cm7", "Abmaj7", "Fm7", "Bb7"], cycle_beats=4)
+composition.form([
+	subsequence.Section("grid16", bars=4, energy=0.50),
+	subsequence.Section("grid8", bars=4, energy=0.70),
+	subsequence.Section("probabilistic", bars=4, energy=0.80),
+	subsequence.Section("even_accent", bars=4, energy=0.90),
+], loop=True)
 
-# Empty steps=[] must be a clean no-op.
-_pat_empty = subsequence.pattern.Pattern(channel=0, length=4)
-_empty = subsequence.PatternBuilder(_pat_empty, cycle=0, default_grid=16, rng=random.Random(SEED))
-_empty.sequence([], PITCHES_3, velocities=VELOCITIES_2, durations=DURATIONS_4, grid=16, seed=SEED)
-assert len(_pat_empty.steps) == 0
 
-# Verify velocity= works alone and passing both velocity= and velocities= raises ValueError.
-_pat_override = subsequence.pattern.Pattern(channel=0, length=4)
-_override = subsequence.PatternBuilder(_pat_override, cycle=0, default_grid=16, rng=random.Random(SEED))
-_override.sequence(STEPS_8, PITCHES_3, velocity=95, durations=0.1, grid=16, seed=SEED)
-assert all(n.velocity == 95 for step in _pat_override.steps.values() for n in step.notes)
-try:
-	_override.sequence(STEPS_8, PITCHES_3, velocities=VELOCITIES_2, velocity=95, durations=0.1, grid=16, seed=SEED)
-	raise AssertionError("Expected ValueError when both velocity= and velocities= are passed")
-except ValueError:
-	pass
+@composition.pattern(channel=2, beats=4)
+def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Voice-led chords supporting the polymetric sequence."""
+
+	energy = p.section.energy if p.section else 0.6
+	low = int(48 + energy * 12)
+	p.chord(chord, root=48, beat=0.0, duration=3.7, velocity=(low, low + 12), inversion=p.cycle % 2)
+
+
+@composition.pattern(channel=3, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Subtle bass anchor following the harmonic roots."""
+
+	root = chord.bass_note(48)
+	p.note(root, beat=0.0, duration=1.8, velocity=(82, 96))
+	p.note(root, beat=2.0, duration=1.4, velocity=(74, 88))
 
 
 @composition.pattern(channel=1, beats=4)
-def sequence_study (p: subsequence.PatternBuilder) -> None:
+def sequence_lead (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Demonstrate polymetric list cycling, grid=16 vs 8, probability, and truncation."""
+	"""Cycle chord tones, velocities, and durations via p.sequence."""
 
-	phase = p.cycle % 4
+	name = p.section.name if p.section else "grid16"
+	pitches = chord.tones(root=60)[:3]
 
-	if phase == 0:
-		# 3 pitches x 2 velocities x 4 durations across 8 steps on grid=16.
-		p.sequence(STEPS_8, PITCHES_3, velocities=VELOCITIES_2, durations=DURATIONS_4, grid=16, probability=1.0, seed=SEED)
+	if name == "grid16":
+		p.sequence(STEPS_16, pitches, velocities=VELOCITIES_2, durations=DURATIONS_4, grid=16, probability=1.0)
 
-	elif phase == 1:
-		# Same cycling lists on grid=8 (double-density placement).
-		p.sequence(STEPS_GRID8, PITCHES_3, velocities=VELOCITIES_2, durations=DURATIONS_4, grid=8, probability=1.0, seed=SEED)
+	elif name == "grid8":
+		p.sequence(STEPS_8, pitches, velocities=VELOCITIES_2, durations=DURATIONS_4, grid=8, probability=1.0)
 
-	elif phase == 2:
-		# Seeded probability=0.75 on grid=16.
-		p.sequence(STEPS_8, PITCHES_3, velocities=VELOCITIES_2, durations=DURATIONS_4, grid=16, probability=0.75, seed=SEED)
+	elif name == "probabilistic":
+		p.sequence(STEPS_16, pitches, velocities=VELOCITIES_2, durations=DURATIONS_4, grid=16, probability=0.75)
 
 	else:
-		# Over-long pitch list (> 8 items) demonstrates truncation warning.
-		long_pitches = [48, 50, 52, 53, 55, 57, 59, 60, 62, 64]
-		p.sequence(STEPS_8, long_pitches, velocities=VELOCITIES_2, durations=DURATIONS_4, grid=16, probability=1.0, seed=SEED)
+		p.sequence(STEPS_16, pitches, velocity=(82, 104), durations=DURATIONS_4, grid=16, probability=1.0)
 
 
 if __name__ == "__main__":

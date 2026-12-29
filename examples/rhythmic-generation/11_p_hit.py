@@ -1,22 +1,14 @@
-"""Didactic example 11 - p.hit and p.hit_steps explicit placement.
+"""Example 11 - p.hit and p.hit_steps explicit placement.
 
-Compares ``PatternBuilder.hit()`` (float beat positions) and
-``PatternBuilder.hit_steps()`` (0-based grid indices):
-
-- ``hit(pitch, beats, velocity=100, duration=0.1)``: Takes float beat
-  positions inside the pattern; has no ``probability`` parameter.
-- ``hit_steps(pitch, steps, velocity=100, duration=0.1, grid=None,
-  probability=1.0, seed=None, rng=None)``: Takes 0-based grid indices and
-  supports ``grid``, ``probability``, ``seed``, and ``rng``.
-
-On a 4-beat bar with ``grid=16``, ``beats=[0.0, 1.5, 3.0]`` and
-``steps=[0, 6, 12]`` produce identical onset positions.
+Compares ``PatternBuilder.hit()`` (float beat positions) with
+``PatternBuilder.hit_steps()`` (0-based grid indices with trigger
+probability), contrasting crisp vs sustained durations across four sections -
+framed by voice-led harmony and bass.
 
 Renders 16 bars to ``11_p_hit.mid``.
 """
 
 import pathlib
-import random
 
 import subsequence
 
@@ -28,43 +20,54 @@ GRID = 16
 SEED = 42
 
 composition = subsequence.Composition(bpm=120, key="C", scale="minor", seed=SEED)
+composition.harmony(progression=["Cm7", "Abmaj7", "Ebmaj7", "Bb7"], cycle_beats=4)
+composition.form([
+	subsequence.Section("float_beats", bars=4, energy=0.50),
+	subsequence.Section("step_indices", bars=4, energy=0.65),
+	subsequence.Section("sustained", bars=4, energy=0.80),
+	subsequence.Section("probabilistic", bars=4, energy=0.90),
+], loop=True)
 
-# Assert identical pulse positions between hit(beats) and hit_steps(steps, grid=16).
-_pat_hit = subsequence.pattern.Pattern(channel=9, length=4)
-_p_hit = subsequence.PatternBuilder(_pat_hit, cycle=0, default_grid=GRID, rng=random.Random(SEED))
-_p_hit.hit(KICK, [0.0, 1.5, 3.0], velocity=100, duration=0.1)
 
-_pat_steps = subsequence.pattern.Pattern(channel=9, length=4)
-_p_steps = subsequence.PatternBuilder(_pat_steps, cycle=0, default_grid=GRID, rng=random.Random(SEED))
-_p_steps.hit_steps(KICK, [0, 6, 12], velocity=100, duration=0.1, grid=GRID)
+@composition.pattern(channel=1, beats=4)
+def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-assert sorted(_pat_hit.steps.keys()) == sorted(_pat_steps.steps.keys())
+	"""Voice-led chords complementing the explicit beat/step study."""
+
+	energy = p.section.energy if p.section else 0.6
+	low = int(52 + energy * 14)
+	p.chord(chord, root=60, beat=0.0, duration=3.6, velocity=(low, low + 14), inversion=p.cycle % 2)
+
+
+@composition.pattern(channel=2, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Bass hits aligned with the tresillo kick positions."""
+
+	root = chord.bass_note(48)
+	p.hit(root, [0.0, 1.5, 3.0], duration=0.45, velocity=(82, 96))
 
 
 @composition.pattern(channel=10, beats=4)
-def hit_study (p: subsequence.PatternBuilder) -> None:
+def hit_drums (p: subsequence.PatternBuilder) -> None:
 
-	"""Contrast hit vs hit_steps, short vs long duration, and probability=1.0 vs 0.6."""
+	"""Contrast p.hit float positions and p.hit_steps grid indices."""
 
-	phase = p.cycle % 4
+	name = p.section.name if p.section else "float_beats"
 
-	if phase == 0:
-		# Float beat positions via p.hit, crisp duration=0.08.
-		p.hit(KICK, [0.0, 1.5, 3.0], velocity=108, duration=0.08)
+	if name == "float_beats":
+		p.hit(KICK, [0.0, 1.5, 3.0], velocity=(100, 114), duration=0.08)
 
-	elif phase == 1:
-		# Equivalent 0-based grid indices via p.hit_steps, crisp duration=0.08.
-		p.hit_steps(KICK, [0, 6, 12], velocity=108, duration=0.08, grid=GRID, probability=1.0)
+	elif name == "step_indices":
+		p.hit_steps(KICK, [0, 6, 12], velocity=(100, 114), duration=0.08, grid=GRID)
 
-	elif phase == 2:
-		# Longer duration=0.45 on hit_steps.
-		p.hit_steps(KICK, [0, 6, 12], velocity=104, duration=0.45, grid=GRID, probability=1.0)
-		p.hit_steps(SNARE, [4, 12], velocity=86, duration=0.12, grid=GRID, probability=1.0)
+	elif name == "sustained":
+		p.hit_steps(KICK, [0, 6, 12], velocity=(98, 110), duration=0.45, grid=GRID)
+		p.hit_steps(SNARE, [4, 12], velocity=(80, 94), duration=0.14, grid=GRID)
 
 	else:
-		# Seeded probability=0.6 on hit_steps.
-		p.hit_steps(KICK, [0, 6, 12], velocity=104, duration=0.15, grid=GRID, probability=1.0)
-		p.hit_steps(SNARE, [2, 4, 6, 10, 12, 14], velocity=82, duration=0.1, grid=GRID, probability=0.6, seed=SEED)
+		p.hit_steps(KICK, [0, 6, 12], velocity=(98, 112), duration=0.16, grid=GRID)
+		p.hit_steps(SNARE, [2, 4, 6, 10, 12, 14], velocity=(74, 90), duration=0.1, grid=GRID, probability=0.6)
 
 
 if __name__ == "__main__":

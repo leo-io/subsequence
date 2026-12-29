@@ -1,71 +1,59 @@
 """Didactic example 04 - p.progression pattern-local chord timelines.
 
-Focuses on ``PatternBuilder.progression()`` and its parameters:
+Demonstrates ``PatternBuilder.progression(source, harmonic_rhythm, key, seed,
+rng)`` creating realised pattern-local ``Progression`` timelines from both
+explicit chord lists and built-in styles (``"functional_major"``).
 
-- ``source``: Explicit chord list (``["Dm7", "G7", "Cmaj7"]``) or built-in
-  style name (``"functional_major"``).
-- ``harmonic_rhythm``: Scalar ``4.0``, cyclic list ``[4.0, 2.0, 2.0]``, or
-  ``between(2.0, 4.0, step=2.0)``.
-- ``key``: Key name for style generation and key-relative elements (``"C"``).
-- ``seed``: Fixes the realisation so repeated calls produce identical events.
-- ``rng``: Advancing ``random.Random`` stream (overrides ``seed=``).
-
-``p.progression()`` returns a realised ``Progression`` and does NOT place
-MIDI notes by itself - each pattern iterates ``prog.events()`` and calls
-``p.chord(...)`` explicitly.
+Two sections contrast an explicit ``Dm7 - G7 - Cmaj7`` progression with a
+live-seeded ``functional_major`` walk driven by ``p.rng``, paired with bass.
 
 Renders 16 bars to ``04_p_progression.mid``.
 """
 
 import pathlib
-import random
 
 import subsequence
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
-EXPLICIT_CHANNEL = 1
-STYLE_CHANNEL = 2
+CHORD_CHANNEL = 1
+BASS_CHANNEL = 2
 
 composition = subsequence.Composition(bpm=108, key="C", scale="ionian", seed=40)
-style_rng = random.Random(99)
+composition.form([
+	subsequence.Section("explicit_cyclic", bars=8),
+	subsequence.Section("style_between", bars=8),
+], loop=True)
 
 
-@composition.pattern(channel=EXPLICIT_CHANNEL, beats=16)
-def explicit_progression_part (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=CHORD_CHANNEL, beats=16, voice_leading=True)
+def progression_chords (p: subsequence.PatternBuilder) -> None:
 
-	"""Compare scalar, cyclic, and stepped harmonic rhythms on explicit chords."""
+	"""Switch between explicit cyclic rhythm and style-generated between() rhythm."""
 
-	source = ["Dm7", "G7", "Cmaj7"]
-	phase = p.cycle % 3
-
-	if phase == 0:
-		prog = p.progression(source, harmonic_rhythm=4.0, seed=7)
-	elif phase == 1:
-		prog = p.progression(source, harmonic_rhythm=[4.0, 2.0, 2.0], seed=7)
+	if p.section is not None and p.section.name == "explicit_cyclic":
+		prog = p.progression(["Dm7", "G7", "Cmaj7"], harmonic_rhythm=[4.0, 2.0, 2.0], key="C")
 	else:
-		prog = p.progression(source, harmonic_rhythm=subsequence.between(2.0, 4.0, step=2.0), seed=7)
-		replay = p.progression(source, harmonic_rhythm=subsequence.between(2.0, 4.0, step=2.0), seed=7)
-		assert list(prog.events()) == list(replay.events())
+		prog = p.progression(
+			"functional_major",
+			harmonic_rhythm=subsequence.between(2.0, 4.0, step=2.0),
+			key="C",
+		)
 
+	# Each pattern has its own RNG. Share one realisation across the ensemble.
+	p.data["progression"] = prog
 	for chord, start, length in prog.events():
-		p.chord(chord, root=60, beat=start, duration=length - 0.1, velocity=82)
+		p.strum(chord, root=60, count=4, beat=start, spacing=0.04, direction="low_to_high", duration=max(0.25, length - 0.15), velocity=(66, 84))
 
 
-@composition.pattern(channel=STYLE_CHANNEL, beats=16)
-def style_progression_part (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=BASS_CHANNEL, beats=16)
+def progression_bass (p: subsequence.PatternBuilder) -> None:
 
-	"""Generate a functional_major progression with an advancing rng stream."""
+	"""Anchor each pattern-local progression with bass roots."""
 
-	prog = p.progression(
-		"functional_major",
-		harmonic_rhythm=subsequence.between(2.0, 4.0, step=2.0),
-		key="C",
-		rng=style_rng,
-	)
-
+	prog = p.data["progression"]
 	for chord, start, length in prog.events():
-		p.chord(chord, root=48, beat=start, duration=length - 0.1, velocity=76)
+		p.note(chord.bass_note(48, octave_offset=-1), beat=start, duration=max(0.25, length - 0.25), velocity=(84, 96))
 
 
 if __name__ == "__main__":

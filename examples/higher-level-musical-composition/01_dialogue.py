@@ -1,20 +1,8 @@
 """Higher-level musical composition example 01 - thematic dialogue.
 
-Support: **Partial**. Subsequence supplies individual combinators
-(``Motif.answer``, ``Phrase.develop``, ``period``, ``comp.section_motifs``),
-not a semantic dialogue engine. Placement uses ``fit=0.0`` where exact
-destination scale degrees matter.
-
-Parameters demonstrated:
-
-- ``Motif.answer(to=...)``: Re-aims a call motif's tail to an open (``5``)
-  or closed (``1``) destination degree.
-- ``Phrase.develop(motif, bars, plan, seed, beats_per_bar)``: Grows a 1-bar
-  call motif into a 4-bar developed antecedent following ``["a", "a", "b", "c"]``.
-- ``period(antecedent, cadence, beats_per_bar)``: Builds an 8-bar classical
-  period (question + strong-cadence answer).
-- ``comp.section_motifs(section_name, value, part)``: Binds complementary
-  fragments to named parts (``"call"``, ``"reply"``) across two 8-bar sections.
+Demonstrates composing ``Motif.answer()``, ``Phrase.develop()``, ``period()``,
+and ``comp.section_motifs()`` into a call-and-response dialogue across two
+8-bar sections, supported by voice-led harmony and bass.
 
 Renders 16 bars to ``01_dialogue.mid``.
 """
@@ -27,80 +15,42 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 CALL_CHANNEL = 1
 REPLY_CHANNEL = 2
+CHORD_CHANNEL = 3
 
 composition = subsequence.Composition(bpm=112, key="C", scale="major", seed=11)
 composition.harmony(style="functional_major", cycle_beats=4, key_pull=0.45)
-
 composition.form([
 	subsequence.Section("exposition", bars=8, energy=0.55),
 	subsequence.Section("resolution", bars=8, energy=0.75),
 ])
 
-# 1-bar degree-based call motif.
-call = subsequence.Motif.degrees(
+CALL = subsequence.Motif.degrees(
 	[1, 3, 5, 4],
 	beats=[0.0, 1.0, 2.0, 3.0],
-	velocities=[94, 82, 90, 78],
-	durations=[0.75, 0.75, 0.75, 0.75],
+	velocities=[92, 80, 88, 76],
+	durations=0.75,
 	length=4.0,
 )
+OPEN_ANSWER = CALL.answer(to=5)
+CLOSED_ANSWER = CALL.answer(to=1)
+ANTECEDENT = subsequence.Phrase.develop(CALL, bars=4, plan=["a", "a", "b", "c"], seed=11)
+FULL_PERIOD = subsequence.period(ANTECEDENT, cadence="strong", beats_per_bar=4.0)
 
-# Open and closed answers derived from the call.
-open_answer = call.answer(to=5)
-closed_answer = call.answer(to=1)
+composition.section_motifs("exposition", ANTECEDENT, part="call")
+composition.section_motifs("exposition", subsequence.Phrase([subsequence.Motif.empty(), OPEN_ANSWER, subsequence.Motif.empty(), CLOSED_ANSWER]), part="reply")
+composition.section_motifs("resolution", FULL_PERIOD, part="call")
+composition.section_motifs("resolution", subsequence.Phrase([OPEN_ANSWER, subsequence.Motif.empty(), OPEN_ANSWER.transpose(steps=1), CLOSED_ANSWER]), part="reply")
 
-assert open_answer.events[-1].pitch == subsequence.Degree(5)
-assert closed_answer.events[-1].pitch == subsequence.Degree(1)
+composition.phrase_part(channel=CALL_CHANNEL, part="call", root=60, beats=4, velocity=(78, 94), fit=0.0)
+composition.phrase_part(channel=REPLY_CHANNEL, part="reply", root=67, beats=4, velocity=(66, 82), fit=0.0)
 
-# 4-bar developed antecedent via Phrase.develop.
-antecedent = subsequence.Phrase.develop(
-	call,
-	bars=4,
-	plan=["a", "a", "b", "c"],
-	seed=11,
-	beats_per_bar=4.0,
-)
-assert antecedent.length == 16.0
 
-# 8-bar period (antecedent + consequent ending on strong cadence).
-full_period = subsequence.period(antecedent, cadence="strong", beats_per_bar=4.0)
-assert full_period.length == 32.0
+@composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
+def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-# Complementary reply fragments for the two sections.
-exposition_reply = subsequence.Phrase([
-	subsequence.Motif.empty(),
-	open_answer,
-	subsequence.Motif.empty(),
-	closed_answer,
-])
-resolution_reply = subsequence.Phrase([
-	open_answer,
-	subsequence.Motif.empty(),
-	open_answer.transpose(steps=1),
-	closed_answer,
-])
+	"""Support the thematic dialogue with warm voice-led harmony."""
 
-composition.section_motifs("exposition", antecedent, part="call")
-composition.section_motifs("exposition", exposition_reply, part="reply")
-composition.section_motifs("resolution", full_period, part="call")
-composition.section_motifs("resolution", resolution_reply, part="reply")
-
-composition.phrase_part(
-	channel=CALL_CHANNEL,
-	part="call",
-	root=60,
-	beats=4,
-	velocity=90,
-	fit=0.0,
-)
-composition.phrase_part(
-	channel=REPLY_CHANNEL,
-	part="reply",
-	root=67,
-	beats=4,
-	velocity=78,
-	fit=0.0,
-)
+	p.strum(chord, root=48, count=4, spacing=0.04, direction="low_to_high", velocity=(48, 62), legato=0.92)
 
 
 if __name__ == "__main__":

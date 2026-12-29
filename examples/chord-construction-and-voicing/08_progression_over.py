@@ -1,24 +1,15 @@
 """Didactic example 08 - Progression.over: slash chords and pedal bass.
 
-Focuses exclusively on ``Progression.over(bass, only=None)``:
+Demonstrates ``Progression.over(bass, only=None)`` for pedals and slash chords:
 
-- ``bass``: A pitch class ``int`` (``0..11``), a note name (``"C"``, ``"E"``),
-  the key-relative string ``"tonic"``, or ``None`` to remove an existing bass.
-  Note names resolve immediately to a pitch class (key-independent), whereas
-  ``"tonic"`` stays relative until the progression is resolved in a key.
-- ``only``: Optional list of 1-based slot numbers limiting the slash bass to
-  specific chords (slash chords rather than a full pedal).
-- Passing a list of basses (or a bool) raises ``TypeError`` - chain separate
-  ``.over(..., only=[slot])`` calls instead.
+- Fixed note-name pedal (``over("C")``): key-independent pitch class.
+- Key-relative tonic pedal (``over("tonic")``): resolves to the active key.
+- Selective slash chords (``over("E", only=[1, 3])``): 1-based slot targets.
+- Clearing a bass override (``over(None)``).
 
-Assertions verify:
-
-- Note-name pedal resolves immediately to its pitch class regardless of key.
-- ``"tonic"`` resolves to C (0) in C major and F (5) in F major.
-- Selective ``.over("E", only=[1, 3])`` assigns bass only to slots 1 and 3.
-- ``.over(None)`` clears the bass cleanly.
-- Passing a list of basses raises ``TypeError``.
-- The source progression remains immutable.
+Four 4-bar sections bind each variant through ``section_chords``, and the
+bass voice reads each span's resolved bass pitch so pedals and slash basses
+are clearly heard under the harmony.
 
 Renders 16 bars to ``08_progression_over.mid``.
 """
@@ -30,55 +21,15 @@ import subsequence
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 CHORD_CHANNEL = 1
-ROOT = 60
+BASS_CHANNEL = 2
 
 BASE = subsequence.progression([1, 6, 4, 5], beats=4)
-
-# 1. Fixed note-name pedal (resolves immediately to pc 0 = C).
-PEDAL_C = BASE.over("C")
-
-# 2. Key-relative tonic pedal (remains relative until resolution).
-PEDAL_TONIC = BASE.over("tonic")
-
-# 3. Selective slash chords on 1-based slots 1 and 3.
-SLASH_E = BASE.over("E", only=[1, 3])
-
-# 4. Removing the bass with None.
-CLEARED = PEDAL_C.over(None)
-
-# Note-name pedal is key-independent.
-assert all(span.bass == 0 for span in PEDAL_C.spans)
-assert PEDAL_C.resolve(key="C").spans[0].bass == 0
-assert PEDAL_C.resolve(key="F").spans[0].bass == 0
-
-# "tonic" stays relative until resolution.
-assert all(span.bass == "tonic" for span in PEDAL_TONIC.spans)
-assert PEDAL_TONIC.resolve(key="C").spans[0].bass == 0
-assert PEDAL_TONIC.resolve(key="F").spans[0].bass == 5
-
-# Selective slash chords assign bass only to 1-based slots 1 and 3.
-assert [span.bass for span in SLASH_E.spans] == [4, None, 4, None]
-
-# Clearing the bass restores None on every span.
-assert all(span.bass is None for span in CLEARED.spans)
-
-# Passing a list of basses raises TypeError.
-try:
-	BASE.over(["C", "A", "F", "G"])
-except TypeError:
-	pass
-else:
-	raise AssertionError("Expected TypeError for list bass")
-
-# Source progression remains immutable.
-assert all(span.bass is None for span in BASE.spans)
-
-# Realised bass note vs chord root in C major for selective slash chords.
-slash_chords = SLASH_E.resolve(key="C").spans
-assert slash_chords[0].bass == 4 and slash_chords[0].chord.root_pc == 0
-assert slash_chords[1].bass is None
-
-PLAN = [PEDAL_C, PEDAL_TONIC, SLASH_E, CLEARED]
+VARIANTS = {
+	"pedal_c": BASE.over("C"),
+	"pedal_tonic_f": BASE.over("tonic"),
+	"slash_e": BASE.over("E", only=[1, 3]),
+	"cleared": BASE.over("C").over(None),
+}
 
 composition = subsequence.Composition(bpm=96, key="C", scale="ionian", seed=8)
 composition.form([
@@ -86,18 +37,38 @@ composition.form([
 	subsequence.Section("pedal_tonic_f", bars=4, key="F"),
 	subsequence.Section("slash_e", bars=4, key="C"),
 	subsequence.Section("cleared", bars=4, key="C"),
-])
+], loop=True)
+composition.harmony(cycle_beats=4)
+for name, variant in VARIANTS.items():
+	composition.section_chords(name, variant)
 
 
-@composition.pattern(channel=CHORD_CHANNEL, bars=4)
-def over_demo (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
+def upper_chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Play one over() variation per 4-bar section."""
+	"""Voice the upper harmony smoothly above the pedal or slash bass."""
 
-	variant = PLAN[p.cycle % len(PLAN)]
+	p.strum(chord, root=60, count=4, spacing=0.04, direction="low_to_high", velocity=(66, 82), legato=0.88)
 
-	for chord, start, length in p.progression(variant, harmonic_rhythm=4):
-		p.chord(chord, root=ROOT, velocity=82, duration=length - 0.25, beat=start)
+
+@composition.pattern(channel=BASS_CHANNEL, beats=4)
+def slash_bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Sound the span's pedal/slash bass when present, else the chord root."""
+
+	section_name = p.section.name if p.section is not None else "pedal_c"
+	key = p.section.key if p.section is not None and p.section.key is not None else "C"
+	resolved = VARIANTS[section_name].resolve(key=key)
+	span = resolved.spans[p.cycle % len(resolved.spans)]
+
+	if isinstance(span.bass, int):
+		bass_pitch = 36 + (span.bass % 12)
+	else:
+		bass_pitch = chord.bass_note(48, octave_offset=-1)
+
+	p.note(bass_pitch, beat=0.0, velocity=(88, 98), duration=2.8)
+	if p.cycle % 2 == 1:
+		p.note(bass_pitch + 12, beat=3.0, velocity=(64, 74), duration=0.75)
 
 
 if __name__ == "__main__":

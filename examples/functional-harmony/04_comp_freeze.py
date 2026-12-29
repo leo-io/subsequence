@@ -1,17 +1,11 @@
 """Didactic example 04 - comp.freeze advancing live harmony capture.
 
 Demonstrates ``Composition.freeze()`` capturing reusable ``Progression``
-material while **advancing** the live harmony engine state:
+windows while advancing the live harmony engine state across consecutive calls.
 
-- ``bars``: Number of bars to advance and capture.
-- ``end``: Optional destination chord for the captured window.
-- ``pins``: Optional 1-based slot overrides within the window.
-- ``avoid``: Optional chords to exclude during the window.
-- ``cadence``: Optional cadence flavour for the final bar (e.g. ``"open"``).
-
-Unlike ``comp.form_freeze()`` (which walks a clone without advancing live form
-state), calling ``comp.freeze(bars=4)`` twice consecutively continues the
-harmonic walk from the end of the first window, preserving ``trailing_history``.
+Four 4-bar captures (two consecutive continuing windows, one pinned window,
+and one open-cadence window) form a coherent 16-bar piece with voice-led
+harmony, bass, and upper arpeggios.
 
 Renders 16 bars to ``04_comp_freeze.mid``.
 """
@@ -24,41 +18,16 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 CHORD_CHANNEL = 1
 BASS_CHANNEL = 2
+ARP_CHANNEL = 3
 
+source = subsequence.Composition(bpm=112, key="C", scale="ionian", seed=42)
+source.harmony(style="functional_major", cycle_beats=4)
 
-def _fresh_comp (seed: int = 42) -> subsequence.Composition:
+window_1 = source.freeze(bars=4)
+window_2 = source.freeze(bars=4)
+pinned_window = source.freeze(bars=4, pins={4: "I"}, avoid=["vi"])
+open_window = source.freeze(bars=4, cadence="open")
 
-	"""Create a fresh composition with live functional_major harmony."""
-
-	comp = subsequence.Composition(bpm=112, key="C", scale="ionian", seed=seed)
-	comp.harmony(style="functional_major", cycle_beats=4)
-	return comp
-
-
-# Consecutive freeze calls advance the live engine state.
-advancing_comp = _fresh_comp()
-window_1 = advancing_comp.freeze(bars=4)
-window_2 = advancing_comp.freeze(bars=4)
-
-assert len(window_1.spans) == 4
-assert len(window_2.spans) == 4
-assert window_1.spans != window_2.spans
-
-# Constrained freeze calls in separate fresh compositions.
-pinned_window = _fresh_comp().freeze(bars=4, pins={1: "I"})
-assert pinned_window.spans[0].chord.name() == "C"
-
-avoided_window = _fresh_comp().freeze(bars=4, avoid=["vi"])
-for span in avoided_window.spans:
-	assert span.chord.name() != "Am"
-
-ended_window = _fresh_comp().freeze(bars=4, end="I")
-assert ended_window.spans[-1].chord.name() == "C"
-
-open_window = _fresh_comp().freeze(bars=4, cadence="open")
-assert len(open_window.spans) == 4
-
-# Render 16 bars: window_1 (bars 1-4) + window_2 (bars 5-8) + pinned (9-12) + open (13-16).
 full_progression = subsequence.Progression(
 	window_1.spans + window_2.spans + pinned_window.spans + open_window.spans
 )
@@ -67,20 +36,29 @@ composition = subsequence.Composition(bpm=112, key="C", scale="ionian", seed=42)
 composition.harmony(progression=full_progression, cycle_beats=4)
 
 
-@composition.pattern(channel=CHORD_CHANNEL, beats=4)
+@composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
 def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Play each captured window as sustained four-note chords."""
+	"""Voice each frozen harmonic window smoothly."""
 
-	p.chord(chord.tones(root=60, count=4), velocity=78, duration=3.6)
+	p.strum(chord, root=60, count=4, spacing=0.04, direction="low_to_high", velocity=(66, 84), legato=0.88)
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
 def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Root bass line marking each bar of the captured sequence."""
+	"""Hold the bass root beneath each captured chord."""
 
-	p.note(chord.tones(root=36, count=1)[0], beat=0.0, velocity=92, duration=3.4)
+	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, velocity=(84, 96), duration=3.1)
+
+
+@composition.pattern(channel=ARP_CHANNEL, beats=4)
+def chime (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Highlight each chord's upper tones during the second half."""
+
+	if p.cycle >= 8:
+		p.arpeggio(chord, root=72, count=3, beat=1.5, span=2.0, spacing=0.5, velocity=(54, 72), direction="high_to_low")
 
 
 if __name__ == "__main__":

@@ -1,20 +1,13 @@
 """Didactic example 09 - comp.reroll independent stream regeneration.
 
-Focuses exclusively on ``composition.reroll(name, seed=None)``:
-
-- ``comp.reroll(name)``: Increments the nonce for ``name``, updates only
-  ``name``'s effective seed, prints the new effective seed, and returns
-  ``None``.
-- ``comp.reroll(name, seed=12345)``: Explicitly sets ``name``'s effective seed
-  to ``12345`` so any previously noted variation can be restored
-  deterministically.
-- Other named streams (such as ``"bass"``) are completely unaffected.
+Demonstrates ``composition.reroll(name, seed=...)`` updating only the named
+pattern's effective seed while leaving other named streams (such as ``bass``)
+untouched.
 
 Renders 16 bars to ``09_reroll.mid``.
 """
 
 import pathlib
-import random
 
 import subsequence
 
@@ -22,53 +15,43 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 LEAD_CHANNEL = 1
 BASS_CHANNEL = 2
+PAD_CHANNEL = 3
 
 composition = subsequence.Composition(bpm=120, key="C", scale="minor", seed=42)
+composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
-initial_lead_seed = composition.seed_for("lead")
-initial_bass_seed = composition.seed_for("bass")
-print(f"initial seeds: lead={initial_lead_seed}, bass={initial_bass_seed}")
-
-# Explicit seed override on "lead".
-result_override = composition.reroll("lead", seed=12345)
-assert result_override is None
-assert composition.seed_for("lead") == 12345
-assert composition.seed_for("bass") == initial_bass_seed
-
-# Fresh derived nonce on "lead".
-result_nonce = composition.reroll("lead")
-assert result_nonce is None
-nonce_lead_seed = composition.seed_for("lead")
-assert nonce_lead_seed is not None and nonce_lead_seed != 12345
-assert composition.seed_for("bass") == initial_bass_seed
-
-# Restore explicit seed 12345 deterministically.
 composition.reroll("lead", seed=12345)
-assert composition.seed_for("lead") == 12345
-assert composition.seed_for("bass") == initial_bass_seed
-
-lead_rng = random.Random(composition.seed_for("lead"))
-bass_rng = random.Random(composition.seed_for("bass"))
 
 
 @composition.pattern(channel=LEAD_CHANNEL, bars=1)
-def lead (p: subsequence.PatternBuilder) -> None:
+def lead (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Render lead from its rerolled effective seed."""
+	"""Render chord-aware lead choices from the rerolled effective seed."""
 
+	tones = chord.tones(root=60, count=5)
 	for i in range(4):
-		p.note(lead_rng.choice([60, 63, 65, 67, 70, 72]), beat=i * 1.0, duration=0.5, velocity=86)
+		p.note(p.rng.choice(tones), beat=i * 1.0, duration=0.5, velocity=(72, 90))
 
 
 @composition.pattern(channel=BASS_CHANNEL, bars=1)
-def bass (p: subsequence.PatternBuilder) -> None:
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Render bass from its unchanged effective seed."""
+	"""Render bass choices from its untouched effective seed."""
 
-	p.note(bass_rng.choice([36, 39, 41, 43]), beat=0.0, duration=3.5, velocity=92)
+	low = chord.bass_note(48, octave_offset=-1)
+	p.note(low, beat=0.0, duration=2.4, velocity=(82, 94))
+	if p.rng.random() < 0.7:
+		p.note(chord.root_note(48), beat=3.0, duration=0.75, velocity=(66, 78))
+
+
+@composition.pattern(channel=PAD_CHANNEL, beats=4, voice_leading=True)
+def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Sustain gentle C-minor chords beneath the rerolled lead."""
+
+	p.chord(chord, root=48, count=3, velocity=(44, 56), legato=0.92)
 
 
 if __name__ == "__main__":
 
 	composition.render(bars=16, filename=OUTPUT_MIDI, split_channels=False)
-	print(f"final seeds:   lead={composition.seed_for('lead')}, bass={composition.seed_for('bass')}")

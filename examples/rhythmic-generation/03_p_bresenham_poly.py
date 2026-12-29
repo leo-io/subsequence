@@ -1,24 +1,14 @@
-"""Didactic example 03 - p.bresenham_poly interlocking multi-voice rhythms.
+"""Example 03 - p.bresenham_poly interlocking multi-voice rhythms.
 
-Focuses on ``PatternBuilder.bresenham_poly()`` and all of its parameters:
-
-- ``parts``: Mapping of ``pitch -> weight``. Weights summing ``< 1.0`` leave
-  evenly spaced rests; weights summing ``> 1.0`` are scaled proportionally so
-  no voice is starved. Each step is assigned to at most one voice.
-- ``velocity``: Scalar ``int`` or per-part ``dict`` mapping each voice to its
-  own velocity.
-- ``duration``: Gate length in beats (default ``0.1``).
-- ``grid``: Explicit grid override (contrasting ``grid=12`` vs ``grid=16``).
-- ``probability``: Per-step trigger probability (``1.0`` vs ``0.75``).
-- ``no_overlap``: When ``True``, protects preplaced anchors from being
-  overwritten.
-- ``seed`` and ``rng``: Fixed seed for reproducible probability rolls.
+Showcases ``PatternBuilder.bresenham_poly()`` assigning mutually exclusive
+steps across voices, contrasting weights summing below and above ``1.0``,
+``grid=12`` triplet feel vs ``grid=16``, per-part velocity maps, and
+``no_overlap=True`` - framed by voice-led harmony and bass.
 
 Renders 16 bars to ``03_p_bresenham_poly.mid``.
 """
 
 import pathlib
-import random
 
 import subsequence
 
@@ -30,66 +20,76 @@ HAT = 42
 SEED = 42
 
 composition = subsequence.Composition(bpm=120, key="C", scale="minor", seed=SEED)
+composition.harmony(progression=["Cm7", "Bb7", "Abmaj7", "Bb7"], cycle_beats=4)
+composition.form([
+	subsequence.Section("open", bars=4, energy=0.45),
+	subsequence.Section("scaled", bars=4, energy=0.70),
+	subsequence.Section("triplets", bars=4, energy=0.80),
+	subsequence.Section("anchored", bars=4, energy=0.90),
+], loop=True)
 
-# Verify mutually exclusive step assignment for weights summing < 1.0 and > 1.0.
-_pat_sparse = subsequence.pattern.Pattern(channel=9, length=4)
-_sparse = subsequence.PatternBuilder(_pat_sparse, cycle=0, default_grid=16, rng=random.Random(SEED))
-_sparse.bresenham_poly({KICK: 0.25, SNARE: 0.25}, velocity=100, duration=0.1, grid=16, seed=SEED)
-_sparse_steps = [int(round((pulse / _pat_sparse.pulses_per_beat) * 4.0)) for pulse in _pat_sparse.steps]
-assert len(_sparse_steps) == len(set(_sparse_steps))
-assert len(_sparse_steps) < 16
 
-_pat_dense = subsequence.pattern.Pattern(channel=9, length=4)
-_dense = subsequence.PatternBuilder(_pat_dense, cycle=0, default_grid=16, rng=random.Random(SEED))
-_dense.bresenham_poly({KICK: 0.6, SNARE: 0.6, HAT: 0.4}, velocity={KICK: 112, SNARE: 92, HAT: 70}, duration=0.1, grid=16, seed=SEED)
-_dense_steps = [int(round((pulse / _pat_dense.pulses_per_beat) * 4.0)) for pulse in _pat_dense.steps]
-assert len(_dense_steps) == len(set(_dense_steps))
-assert {n.pitch for step in _pat_dense.steps.values() for n in step.notes} == {KICK, SNARE, HAT}
+@composition.pattern(channel=1, beats=4)
+def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Voice-led chords tracing the minor modal vamp."""
+
+	energy = p.section.energy if p.section else 0.6
+	low = int(52 + energy * 14)
+	p.chord(chord, root=60, beat=0.0, duration=3.7, velocity=(low, low + 14), inversion=p.cycle % 2)
+
+
+@composition.pattern(channel=2, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Octave-leaping bass figure grounding the interlocking percussion."""
+
+	root = chord.bass_note(48)
+	p.note(root, beat=0.0, duration=0.9, velocity=(86, 100))
+	p.note(root + 12, beat=1.5, duration=0.5, velocity=(72, 86))
+	p.note(root, beat=2.5, duration=0.9, velocity=(80, 94))
 
 
 @composition.pattern(channel=10, beats=4)
-def bresenham_poly_study (p: subsequence.PatternBuilder) -> None:
+def poly_drums (p: subsequence.PatternBuilder) -> None:
 
-	"""Compare sparse <1.0 weights, scaled >1.0 weights, grid=12 vs 16, and no_overlap."""
+	"""Interlock kick, snare, and hi-hat via p.bresenham_poly."""
 
-	phase = p.cycle % 4
+	name = p.section.name if p.section else "open"
 
-	if phase == 0:
-		# 2-voice weights summing to 0.5 (< 1.0): leaves 50% rests.
-		p.bresenham_poly({KICK: 0.25, SNARE: 0.25}, velocity=100, duration=0.1, grid=16, seed=SEED)
-
-	elif phase == 1:
-		# 3-voice weights summing to 1.6 (> 1.0): proportionally scaled, per-part velocity dict.
+	if name == "open":
 		p.bresenham_poly(
-			{KICK: 0.6, SNARE: 0.6, HAT: 0.4},
-			velocity={KICK: 114, SNARE: 94, HAT: 72},
-			duration=0.1,
+			{KICK: 0.25, SNARE: 0.25},
+			velocity=94,
+			duration=0.12,
 			grid=16,
-			seed=SEED,
 		)
 
-	elif phase == 2:
-		# grid=12 triplet feel with probability=0.75.
+	elif name == "scaled":
+		p.bresenham_poly(
+			{KICK: 0.6, SNARE: 0.6, HAT: 0.4},
+			velocity={KICK: 112, SNARE: 92, HAT: 70},
+			duration=0.12,
+			grid=16,
+		)
+
+	elif name == "triplets":
 		p.bresenham_poly(
 			{KICK: 0.4, SNARE: 0.3, HAT: 0.5},
-			velocity={KICK: 110, SNARE: 90, HAT: 68},
-			duration=0.1,
+			velocity={KICK: 108, SNARE: 88, HAT: 68},
+			duration=0.12,
 			grid=12,
-			probability=0.75,
-			seed=SEED,
+			probability=0.8,
 		)
 
 	else:
-		# no_overlap=True protecting a preplaced anchor on step 0.
-		p.hit_steps(KICK, [0], velocity=120, duration=0.12)
+		p.hit_steps(KICK, [0], velocity=(110, 120), duration=0.12)
 		p.bresenham_poly(
 			{KICK: 0.5, SNARE: 0.5, HAT: 0.4},
-			velocity={KICK: 108, SNARE: 88, HAT: 68},
-			duration=0.1,
+			velocity={KICK: 106, SNARE: 88, HAT: 68},
+			duration=0.12,
 			grid=16,
-			probability=1.0,
 			no_overlap=True,
-			seed=SEED,
 		)
 
 

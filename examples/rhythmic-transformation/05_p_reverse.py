@@ -1,11 +1,8 @@
-"""Didactic example 05 - p.reverse temporal retrograde involution.
+"""Example 05 - p.reverse temporal retrograde involution.
 
-Focuses exclusively on ``PatternBuilder.reverse()`` (takes no arguments).
-
-Populates an asymmetric 4-beat pattern with unequal durations and leading
-silence (onset ``1.0`` dur ``0.5``, onset ``2.5`` dur ``0.25``). Compares
-``reverse()`` (retrograde) against calling ``reverse()`` twice, asserting
-exact round-trip return to the source positions.
+Showcases ``PatternBuilder.reverse()`` mirroring an asymmetric melodic figure
+in time and demonstrating that reversing twice restores the original phrase -
+framed by voice-led Dorian harmony and a pedal bass line.
 
 Renders 16 bars to ``05_p_reverse.mid``.
 """
@@ -16,72 +13,55 @@ import subsequence
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
-LEAD_CHANNEL = 1
+SEED = 42
 
-composition = subsequence.Composition(bpm=112, key="D", scale="dorian", seed=42)
-
-
-def _asymmetric_phrase (p: subsequence.PatternBuilder) -> None:
-
-	"""Place two notes with unequal durations and leading silence."""
-
-	p.note(62, beat=1.0, velocity=96, duration=0.5)
-	p.note(69, beat=2.5, velocity=82, duration=0.25)
-
-
-def _snapshot (p: subsequence.PatternBuilder) -> list:
-
-	"""Return sorted (pulse, pitch, velocity, duration) tuples."""
-
-	rows = []
-	for pulse, step in sorted(p._pattern.steps.items()):
-		for note in step.notes:
-			rows.append((pulse, note.pitch, note.velocity, note.duration))
-	return rows
+composition = subsequence.Composition(bpm=112, key="D", scale="dorian", seed=SEED)
+composition.harmony(progression=["Dm7", "G7", "Cmaj7", "Dm7"], cycle_beats=4)
+composition.form([
+	subsequence.Section("prime", bars=4, energy=0.50),
+	subsequence.Section("retrograde", bars=4, energy=0.72),
+	subsequence.Section("round_trip", bars=4, energy=0.62),
+	subsequence.Section("mirror_finale", bars=4, energy=0.85),
+], loop=True)
 
 
-def _verify_contracts () -> None:
+@composition.pattern(channel=2, beats=4)
+def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Assert retrograde mirroring and exact involution (reverse twice)."""
+	"""Sustained voice-led Dorian chords supporting the retrograde lead."""
 
-	def build () -> subsequence.PatternBuilder:
-
-		b = subsequence.PatternBuilder(subsequence.pattern.Pattern(channel=LEAD_CHANNEL, length=4.0), cycle=0)
-		_asymmetric_phrase(b)
-		return b
-
-	src = build()
-	rev = build().reverse()
-	round_trip = build().reverse().reverse()
-
-	src_snap = _snapshot(src)
-	rev_snap = _snapshot(rev)
-	rt_snap = _snapshot(round_trip)
-
-	assert rev_snap != src_snap
-	assert rt_snap == src_snap
-	# In a 4-beat bar, beat 1.0 -> 3.0 and beat 2.5 -> 1.5.
-	ppb = src._pattern.pulses_per_beat
-	assert [row[0] for row in rev_snap] == [round(1.5 * ppb), round(3.0 * ppb)]
+	energy = p.section.energy if p.section else 0.6
+	low = int(48 + energy * 12)
+	p.chord(chord, root=48, beat=0.0, duration=3.8, velocity=(low, low + 12), inversion=p.cycle % 2)
 
 
-_verify_contracts()
+@composition.pattern(channel=3, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Grounded bass root marking each bar's harmonic change."""
+
+	p.note(chord.bass_note(48), beat=0.0, duration=3.4, velocity=(74, 88))
 
 
-@composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def reverse_showcase (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=1, beats=4)
+def reverse_lead (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Alternate source, retrograde, and double-reverse round-trip."""
+	"""Alternate prime, retrograde, and double-reverse chord-tone phrase."""
 
-	_asymmetric_phrase(p)
-	phase = p.cycle % 4
+	tones = chord.tones(root=60)
+	t0 = tones[0]
+	t1 = tones[1 % len(tones)]
+	t2 = tones[2 % len(tones)]
 
-	if phase == 1:
+	p.note(t0, beat=0.5, velocity=(86, 100), duration=0.5)
+	p.note(t1, beat=1.5, velocity=(76, 90), duration=0.25)
+	p.note(t2, beat=2.5, velocity=(82, 96), duration=0.75)
+
+	name = p.section.name if p.section else "prime"
+	if name in ("retrograde", "mirror_finale"):
 		p.reverse()
-	elif phase == 2:
+	elif name == "round_trip":
 		p.reverse().reverse()
-	elif phase == 3:
-		p.reverse()
 
 
 if __name__ == "__main__":

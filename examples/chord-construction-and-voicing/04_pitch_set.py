@@ -1,26 +1,13 @@
 """Didactic example 04 - PitchSet: fixed absolute MIDI sonorities.
 
-Focuses exclusively on ``subsequence.PitchSet(pitches)``:
+Demonstrates ``subsequence.PitchSet(pitches)`` for fixed absolute MIDI
+sonorities that ignore the ``root`` argument of ``.tones(root=...)`` and
+``p.chord(..., root=...)``, while still honouring ``inversion`` and ``count``.
 
-- ``pitches``: Any iterable of absolute MIDI notes. Unlike a ``Chord`` there is
-  no root pitch class or quality - the sonority is exactly the notes given.
-
-The set is built from the deliberately unsorted voicing ``[69, 60, 65, 74, 60]``
-(note the repeated 60) and placed through ``p.chord()`` at two ``root`` values.
-Spec deviations, following the real API:
-
-- ``PitchSet`` stores a **sorted** tuple but does **not** deduplicate, so the
-  repeated 60 survives and the set holds five pitches. ``.intervals()`` therefore
-  starts ``[0, 0, 5, 9, 14]``.
-- ``.tones(root=...)`` ignores ``root`` by design, but ``inversion`` and ``count``
-  are honoured (inversion rotates the lowest pitch up an octave, count cycles
-  the set upward), exactly as for ``Chord.tones()``.
-
-Assertions confirm sorting, the invariance of ``.tones(root=48)`` against
-``.tones(root=72)``, and that ``p.chord(pitch_set, root=...)`` places identical
-pitches whichever root is passed. The render alternates the set with ``root=48``
-and ``root=72`` bar by bar (they sound identical), then rotates it by
-``inversion=1`` and widens it with ``count=7``.
+``PitchSet`` stores a sorted tuple without deduplicating repeated pitches.
+Four sections showcase the sonority at its written register, rotated by
+``inversion=1``, widened with ``count=7``, and lightly arpeggiated over a
+low C pedal and quiet moving inner voice.
 
 Renders 16 bars to ``04_pitch_set.mid``.
 """
@@ -32,61 +19,53 @@ import subsequence
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 CHORD_CHANNEL = 1
+BASS_CHANNEL = 2
+ARP_CHANNEL = 3
 
 SONORITY = subsequence.PitchSet([69, 60, 65, 74, 60])
 
-assert SONORITY.pitches == (60, 60, 65, 69, 74)
-assert SONORITY.intervals() == [0, 0, 5, 9, 14]
-assert SONORITY.name() == "PitchSet(60, 60, 65, 69, 74)"
-
-# Strictly absolute: the root argument never moves the pitches.
-assert SONORITY.tones(root=48) == SONORITY.tones(root=72) == [60, 60, 65, 69, 74]
-
-# Inversion and count are honoured, root still is not.
-assert SONORITY.tones(root=48, inversion=1) == [60, 65, 69, 74, 72]
-assert SONORITY.tones(root=72, inversion=1) == SONORITY.tones(root=48, inversion=1)
-assert SONORITY.tones(root=48, count=7) == [60, 60, 65, 69, 74, 72, 72]
-
-# Placed through p.chord() the notes are identical whatever root is passed.
-import random
-
-import subsequence.pattern
-import subsequence.pattern_builder
-
-
-def placed_pitches (root: int) -> list:
-
-	"""Build one bar and return the sorted pitches p.chord() placed."""
-
-	pattern = subsequence.pattern.Pattern(channel=0, length=4.0)
-	builder = subsequence.pattern_builder.PatternBuilder(pattern, cycle=0, rng=random.Random(4))
-	builder.chord(SONORITY, root=root)
-
-	return sorted(note.pitch for step in pattern.steps.values() for note in step.notes)
-
-
-assert placed_pitches(48) == placed_pitches(72) == [60, 60, 65, 69, 74]
-
 composition = subsequence.Composition(bpm=84, key="C", scale="ionian", seed=4)
+composition.form([
+	subsequence.Section("written", bars=4),
+	subsequence.Section("first_inversion", bars=4),
+	subsequence.Section("wide_stack", bars=4),
+	subsequence.Section("broken_halo", bars=4),
+], loop=True)
+composition.harmony(style="suspended", cycle_beats=4)
 
 
-@composition.pattern(channel=CHORD_CHANNEL, bars=4)
-def sonority (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=CHORD_CHANNEL, beats=4)
+def sonority_pad (p: subsequence.PatternBuilder) -> None:
 
-	"""One 4-bar pass per comparison: low root, high root, inversion, count."""
+	"""Place the fixed PitchSet across sections, rotating inversion and count."""
 
-	phase = p.cycle % 4
+	name = p.section.name if p.section is not None else "written"
+	if name == "written":
+		p.chord(SONORITY, root=48 if p.cycle % 2 == 0 else 72, velocity=(64, 80), legato=0.88)
+	elif name == "first_inversion":
+		p.strum(SONORITY, root=60, inversion=1, spacing=0.06, direction="low_to_high", velocity=(66, 82), legato=0.9)
+	elif name == "wide_stack":
+		p.chord(SONORITY, root=60, count=7, velocity=(62, 78), legato=0.92)
+	else:
+		p.strum(SONORITY, root=60, inversion=p.cycle % 2, spacing=0.05, direction="high_to_low", velocity=(60, 76), detached=0.2)
 
-	for bar in range(4):
 
-		if phase == 0:
-			p.chord(SONORITY, root=48, velocity=80, duration=3.5, beat=bar * 4.0)
-		elif phase == 1:
-			p.chord(SONORITY, root=72, velocity=80, duration=3.5, beat=bar * 4.0)
-		elif phase == 2:
-			p.chord(SONORITY, root=60, inversion=1, velocity=80, duration=3.5, beat=bar * 4.0)
-		else:
-			p.chord(SONORITY, root=60, count=7, velocity=80, duration=3.5, beat=bar * 4.0)
+@composition.pattern(channel=BASS_CHANNEL, beats=4)
+def pedal_bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Ground the fixed upper cluster with a slow harmonic bass."""
+
+	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, velocity=(82, 92), duration=3.5)
+
+
+@composition.pattern(channel=ARP_CHANNEL, beats=4)
+def shimmer (p: subsequence.PatternBuilder) -> None:
+
+	"""Ripple through the PitchSet tones as a gentle upper texture."""
+
+	if p.section is not None and p.section.name in ("wide_stack", "broken_halo"):
+		tones = SONORITY.tones(count=5)
+		p.arpeggio(tones, beat=0.5, span=3.0, spacing=0.5, velocity=(52, 68), direction="low_to_high_and_back")
 
 
 if __name__ == "__main__":

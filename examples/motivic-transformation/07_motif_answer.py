@@ -1,14 +1,8 @@
 """Didactic example 07 - Motif.answer call-and-response tail re-aiming.
 
-Focuses on ``Motif.answer()`` and its single parameter:
-
-- ``to: Union[int, Degree] = 1``: Re-aims the **last pitched event** (skipping
-  any trailing rests) to the specified scale degree. An ``int`` keeps the
-  original note's octave; a ``Degree`` also specifies octave and accidental.
-
-``answer()`` accepts degree content only: absolute MIDI and drum motifs raise
-``TypeError``. All preceding pitched events and trailing rests remain
-untouched.
+Demonstrates ``Motif.answer(to=...)`` re-aiming the final pitched event
+(skipping trailing rests) to degree ``5`` (open question), degree ``1``
+(closed answer), and ``Degree(1, octave=1)`` (octave-up resolution).
 
 Renders 16 bars to ``07_motif_answer.mid``.
 """
@@ -20,53 +14,53 @@ import subsequence
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 MOTIF_CHANNEL = 1
+CHORD_CHANNEL = 2
+BASS_CHANNEL = 3
 
 composition = subsequence.Composition(bpm=112, key="F", scale="major", seed=42)
 composition.harmony(style="functional_major", cycle_beats=4, key_pull=0.25)
 
-# Ends with a trailing rest slot at beat 3.0.
-call = subsequence.Motif.degrees(
+CALL = subsequence.Motif.degrees(
 	[1, 3, 4, None],
 	beats=[0.0, 1.0, 2.0, 3.0],
-	velocities=[94, 82, 88, 0],
+	velocities=[92, 80, 86, 0],
 	durations=[0.85, 0.85, 0.85, 1.0],
 	length=4.0,
 )
-original_events = call.events
-
-open_question = call.answer(to=5)
-closed_answer = call.answer(to=1)
-octave_answer = call.answer(to=subsequence.Degree(1, octave=1))
-
-assert call.events == original_events
-assert open_question.length == 4.0
-assert open_question.events[:-1] == call.events[:-1]
-assert open_question.events[-1].beat == 2.0
-assert open_question.events[-1].pitch == subsequence.Degree(5)
-assert closed_answer.events[-1].pitch == subsequence.Degree(1)
-assert octave_answer.events[-1].pitch == subsequence.Degree(1, octave=1)
-
-# Non-degree content must raise TypeError.
-for bad_motif in (
-	subsequence.Motif.notes([60, 64, 65], length=4.0),
-	subsequence.Motif.hits("kick", [0.0, 2.0], length=4.0),
-):
-	try:
-		bad_motif.answer(to=1)
-	except TypeError:
-		pass
-	else:
-		raise AssertionError("Expected TypeError for non-degree answer()")
-
-phrase_cycle = [call, open_question, call, closed_answer, call, open_question, call, octave_answer]
+PHRASE_CYCLE = [
+	CALL,
+	CALL.answer(to=5),
+	CALL,
+	CALL.answer(to=1),
+	CALL,
+	CALL.answer(to=5),
+	CALL,
+	CALL.answer(to=subsequence.Degree(1, octave=1)),
+]
 
 
 @composition.pattern(channel=MOTIF_CHANNEL, beats=4)
 def call_response (p: subsequence.PatternBuilder) -> None:
 
-	"""Alternate the call with open (5), closed (1), and octave-up (Degree(1, octave=1)) answers."""
+	"""Alternate the call with open, closed, and octave-up answers."""
 
-	p.motif(phrase_cycle[p.cycle % len(phrase_cycle)], root=65, fit=0.0)
+	p.motif(PHRASE_CYCLE[p.cycle % len(PHRASE_CYCLE)], root=65, fit=0.0)
+
+
+@composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
+def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Sustain warm F-major harmony framing each call and answer."""
+
+	p.chord(chord, root=48, count=3, velocity=(48, 60), legato=0.92)
+
+
+@composition.pattern(channel=BASS_CHANNEL, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Anchor each bar with chord.bass_note()."""
+
+	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
 
 
 if __name__ == "__main__":

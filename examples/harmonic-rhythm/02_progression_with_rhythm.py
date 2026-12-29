@@ -1,17 +1,11 @@
 """Didactic example 02 - Progression.with_rhythm duration reshaping.
 
-Focuses on ``Progression.with_rhythm(beats)`` applied to a single 4-chord
-source progression (``["I", "vi", "IV", "V"]`` resolved in C major):
+Demonstrates ``Progression.with_rhythm(beats)`` reshaping a single resolved
+progression into both a uniform scalar rhythm (``2.0`` beats each, total 8)
+and a cycling list rhythm (``[4.0, 2.0, 2.0]``, wrapping to total 12).
 
-- ``beats`` (scalar ``float``): ``source.with_rhythm(2.0)`` assigns 2 beats to
-  every span, giving total ``.length == 8.0``.
-- ``beats`` (cycling ``list``): ``source.with_rhythm([4.0, 2.0, 2.0])`` is
-  shorter than the 4-chord progression, so slot 4 wraps back to ``4.0``, giving
-  total ``.length == 12.0``.
-
-Assertions verify exact ``.length`` totals, ``.span_at(beat)`` lookups,
-``.events()`` start/length boundaries, and that the source ``Progression``
-remains unchanged.
+Both timelines run simultaneously in contrasting registers so their polyrhythmic
+3:2 relationship is clearly audible.
 
 Renders 16 bars to ``02_progression_with_rhythm.mid``.
 """
@@ -24,66 +18,40 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 SCALAR_CHANNEL = 1
 CYCLIC_CHANNEL = 2
+BASS_CHANNEL = 3
 
-source = subsequence.progression(["I", "vi", "IV", "V"]).resolve("C")
-original_lengths = [span.beats for span in source.spans]
-
-scalar = source.with_rhythm(2.0)
-cyclic = source.with_rhythm([4.0, 2.0, 2.0])
-
-# Source progression must remain unchanged.
-assert [span.beats for span in source.spans] == original_lengths
-
-# Exact total lengths.
-assert scalar.length == 8.0
-assert cyclic.length == 12.0
-
-# Verify span_at() and events() boundaries for scalar (2, 2, 2, 2).
-scalar_events = scalar.events()
-assert [(ev.start, ev.length) for ev in scalar_events] == [
-	(0.0, 2.0),
-	(2.0, 2.0),
-	(4.0, 2.0),
-	(6.0, 2.0),
-]
-span_0, start_0, end_0 = scalar.span_at(0.0)
-assert (start_0, end_0) == (0.0, 2.0)
-assert span_0.label() == "C"
-
-# Verify span_at() and events() boundaries for cyclic ([4, 2, 2] -> [4, 2, 2, 4]).
-cyclic_events = cyclic.events()
-assert [(ev.start, ev.length) for ev in cyclic_events] == [
-	(0.0, 4.0),
-	(4.0, 2.0),
-	(6.0, 2.0),
-	(8.0, 4.0),
-]
-span_last, start_last, end_last = cyclic.span_at(9.0)
-assert (start_last, end_last) == (8.0, 12.0)
-assert span_last.label() == "G"
-
-print("Scalar:", [(ev.chord.name(), ev.start, ev.length) for ev in scalar_events])
-print("Cyclic:", [(ev.chord.name(), ev.start, ev.length) for ev in cyclic_events])
+SOURCE = subsequence.progression(["I", "vi", "IV", "V"]).resolve("C")
+SCALAR = SOURCE.with_rhythm(2.0)
+CYCLIC = SOURCE.with_rhythm([4.0, 2.0, 2.0])
 
 composition = subsequence.Composition(bpm=108, key="C", scale="ionian", seed=20)
 
 
-@composition.pattern(channel=SCALAR_CHANNEL, beats=8)
+@composition.pattern(channel=SCALAR_CHANNEL, beats=8, voice_leading=True)
 def scalar_part (p: subsequence.PatternBuilder) -> None:
 
 	"""Play the uniform 2-beat harmonic rhythm (8 beats per cycle)."""
 
-	for chord, start, length in scalar.events():
-		p.chord(chord, root=60, beat=start, duration=length - 0.1, velocity=82)
+	for chord, start, length in SCALAR.events():
+		p.strum(chord, root=60, count=4, beat=start, spacing=0.03, direction="low_to_high", duration=length - 0.15, velocity=(64, 80))
 
 
-@composition.pattern(channel=CYCLIC_CHANNEL, beats=12)
+@composition.pattern(channel=CYCLIC_CHANNEL, beats=12, voice_leading=True)
 def cyclic_part (p: subsequence.PatternBuilder) -> None:
 
-	"""Play the cycling [4.0, 2.0, 2.0, 4.0] harmonic rhythm (12 beats per cycle)."""
+	"""Play the cycling [4.0, 2.0, 2.0, 4.0] rhythm (12 beats per cycle)."""
 
-	for chord, start, length in cyclic.events():
-		p.chord(chord, root=48, beat=start, duration=length - 0.1, velocity=78)
+	for chord, start, length in CYCLIC.events():
+		p.chord(chord, root=48, count=3, beat=start, duration=length - 0.2, velocity=(58, 72))
+
+
+@composition.pattern(channel=BASS_CHANNEL, beats=12)
+def cyclic_bass (p: subsequence.PatternBuilder) -> None:
+
+	"""Anchor the 12-beat cycling rhythm in the bass register."""
+
+	for chord, start, length in CYCLIC.events():
+		p.note(chord.bass_note(48, octave_offset=-1), beat=start, duration=length - 0.25, velocity=(82, 94))
 
 
 if __name__ == "__main__":

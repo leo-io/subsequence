@@ -1,15 +1,7 @@
 """Didactic example 05 - p.every cycle-based transformations.
 
-Focuses on ``PatternBuilder.every(n, fn)``:
-
-- ``n``: Positive integer cycle interval (``>= 1``). Checks
-  ``self.cycle % n == 0`` (0-based cycle, so cycle ``0`` triggers immediately).
-- ``fn``: Transformation callback receiving ``p`` (``Callable[[PatternBuilder], None]``).
-
-Stacks ``p.every(2, lambda p: p.rotate(1))`` and
-``p.every(4, lambda p: p.reverse())`` on a 1-bar pattern, then repeats the same
-logic on a 2-bar pattern (``bars=2``) to contrast rebuild/cycle count against
-musical bar count.
+Demonstrates ``PatternBuilder.every(n, fn)`` stacking rotation and reversal
+on both a 1-bar and a 2-bar pattern over C-major harmony and bass.
 
 Renders 16 bars to ``05_p_every.mid``.
 """
@@ -20,81 +12,39 @@ import subsequence
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
-ONE_BAR_CHANNEL = 1
-TWO_BAR_CHANNEL = 2
-
-composition = subsequence.Composition(bpm=120, time_signature=(4, 4), seed=42)
-
-one_bar_triggers: list[tuple[int, int, str]] = []
-two_bar_triggers: list[tuple[int, int, str]] = []
-validation_checked = False
+composition = subsequence.Composition(bpm=120, time_signature=(4, 4), key="C", scale="major", seed=42)
+composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
-def place_motif (p: subsequence.PatternBuilder, base_pitch: int) -> None:
+def _place_motif (p: subsequence.PatternBuilder, chord: subsequence.Chord, root: int) -> None:
 
-	"""Place a short asymmetric four-note motif for rotation/reversal comparison."""
+	"""Place an asymmetric four-note chord-tone motif."""
 
+	tones = chord.tones(root=root, count=4)
 	for idx, offset in enumerate((0.0, 0.5, 1.5, 2.5)):
-		p.note(base_pitch + idx * 2, beat=offset, duration=0.35, velocity=82 + idx * 6)
+		p.note(tones[idx % len(tones)], beat=offset, duration=0.38, velocity=(70 + idx * 5, 82 + idx * 5))
 
 
-@composition.pattern(channel=ONE_BAR_CHANNEL, bars=1)
-def one_bar_every (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=1, bars=1)
+def one_bar_every (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Apply rotate every 2 cycles and reverse every 4 cycles on a 1-bar pattern."""
+	"""Rotate every 2 cycles and reverse every 4 cycles on a 1-bar pattern."""
 
-	global validation_checked
-
-	if not validation_checked:
-		validation_checked = True
-		try:
-			p.every(0, lambda builder: None)
-		except ValueError:
-			pass
-		else:
-			raise AssertionError("Expected ValueError for n < 1")
-
-	place_motif(p, base_pitch=60)
-
-	def do_rotate (builder: subsequence.PatternBuilder) -> None:
-		one_bar_triggers.append((builder.cycle, builder.bar, "rotate"))
-		builder.rotate(1)
-
-	def do_reverse (builder: subsequence.PatternBuilder) -> None:
-		one_bar_triggers.append((builder.cycle, builder.bar, "reverse"))
-		builder.reverse()
-
-	p.every(2, do_rotate)
-	p.every(4, do_reverse)
+	_place_motif(p, chord, root=60)
+	p.every(2, lambda builder: builder.rotate(1))
+	p.every(4, lambda builder: builder.reverse())
 
 
-@composition.pattern(channel=TWO_BAR_CHANNEL, bars=2)
-def two_bar_every (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=2, bars=2)
+def two_bar_every (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Apply the same every() intervals on a 2-bar pattern."""
+	"""Apply the same cycle intervals to a 2-bar pattern in a lower register."""
 
-	place_motif(p, base_pitch=48)
-
-	def do_rotate (builder: subsequence.PatternBuilder) -> None:
-		two_bar_triggers.append((builder.cycle, builder.bar, "rotate"))
-		builder.rotate(1)
-
-	def do_reverse (builder: subsequence.PatternBuilder) -> None:
-		two_bar_triggers.append((builder.cycle, builder.bar, "reverse"))
-		builder.reverse()
-
-	p.every(2, do_rotate)
-	p.every(4, do_reverse)
+	_place_motif(p, chord, root=48)
+	p.every(2, lambda builder: builder.rotate(1))
+	p.every(4, lambda builder: builder.reverse())
 
 
 if __name__ == "__main__":
 
 	composition.render(bars=16, filename=OUTPUT_MIDI, split_channels=False)
-
-	assert validation_checked
-	# Cycle 0 triggers immediately for both n=2 and n=4.
-	assert (0, 0, "rotate") in one_bar_triggers
-	assert (0, 0, "reverse") in one_bar_triggers
-	# On the 2-bar pattern, cycle 2 happens on musical bar 4 (not bar 2).
-	assert (2, 4, "rotate") in two_bar_triggers
-	assert (4, 8, "reverse") in two_bar_triggers

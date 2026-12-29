@@ -1,25 +1,10 @@
 """Didactic example 02 - su.syncopation metric-weight displacement scoring.
 
-Focuses on ``subsequence.sequence_utils.syncopation()`` and its parameters:
+Demonstrates ``subsequence.sequence_utils.syncopation(onsets, grid)``
+contrasting on-beat ``[0, 4, 8, 12]`` against displaced ``[1, 5, 9, 13]``
+over C-minor harmony, bass, and a light pulse reference.
 
-- ``onsets``: 0-based onset indices (reduced modulo ``grid`` and de-duplicated).
-- ``grid``: Pulses in the cycle (here ``16`` sixteenth-note steps per bar).
-- ``time_signature``: Default ``(4, 4)`` used to build metric weights when
-  ``weights`` is ``None``.
-- ``weights``: Optional explicit per-pulse weight list of length ``grid``.
-
-Formula: mean of ``(max_weight - weight_at_onset)`` across deduplicated onsets
-modulo ``grid``. Because beat 1 carries ``1.0``, beat 3 carries ``0.75``, and
-beats 2 and 4 carry ``0.5``, even the on-beat four-on-the-floor pattern
-``[0, 4, 8, 12]`` scores ``(0 + 0.5 + 0.25 + 0.5) / 4 == 0.3125`` - not ``0.0``.
-Shifting those four hits one sixteenth later to ``[1, 5, 9, 13]`` raises the
-score to ``0.875``.
-
-Also compares inferred ``(4, 4)`` weights against explicit
-``weights=su.build_metric_weights((4, 4), 16)`` and a custom reggae backbeat
-weight vector accenting beats 2 and 4 (steps ``4`` and ``12``).
-
-Renders 8 bars to ``02_su_syncopation.mid`` (``split_channels=False``).
+Renders 8 bars to ``02_su_syncopation.mid``.
 """
 
 import pathlib
@@ -29,68 +14,42 @@ from subsequence import sequence_utils as su
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
-ON_BEAT_CHANNEL = 1
-DISPLACED_CHANNEL = 2
-BACKBEAT_CHANNEL = 3
-
 GRID = 16
-on_beat = [0, 4, 8, 12]
-displaced = [1, 5, 9, 13]
-
-default_weights = su.build_metric_weights((4, 4), GRID)
-reggae_weights = [
-	0.5 if i in (0, 8) else 1.0 if i in (4, 12) else 0.125
-	for i in range(GRID)
-]
-
-score_on_beat = su.syncopation(on_beat, GRID)
-score_displaced = su.syncopation(displaced, GRID)
-score_on_beat_explicit = su.syncopation(on_beat, GRID, weights=default_weights)
-score_on_beat_reggae = su.syncopation(on_beat, GRID, weights=reggae_weights)
-score_displaced_reggae = su.syncopation(displaced, GRID, weights=reggae_weights)
-
-assert score_on_beat == 0.3125
-assert score_displaced == 0.875
-assert score_on_beat_explicit == score_on_beat
-assert score_on_beat_reggae == 0.25  # (0.5 + 0.0 + 0.5 + 0.0) / 4
-assert score_displaced_reggae == 0.875
-
-print(f"on_beat   {on_beat}   (4/4 inferred): {score_on_beat}")
-print(f"on_beat   {on_beat}   (4/4 explicit): {score_on_beat_explicit}")
-print(f"displaced {displaced} (4/4 inferred): {score_displaced}")
-print(f"on_beat   {on_beat}   (reggae)      : {score_on_beat_reggae}")
-print(f"displaced {displaced} (reggae)      : {score_displaced_reggae}")
+ON_BEAT = [0, 4, 8, 12]
+DISPLACED = [1, 5, 9, 13]
+SYNC_ON = su.syncopation(ON_BEAT, GRID)
+SYNC_DISP = su.syncopation(DISPLACED, GRID)
 
 composition = subsequence.Composition(bpm=116, key="C", scale="minor", seed=42)
+composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
 
-@composition.pattern(channel=ON_BEAT_CHANNEL, beats=4)
-def on_beat_part (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=1, beats=4)
+def syncopated_chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Play on-beat [0, 4, 8, 12] in bars 1-4."""
+	"""Compare on-beat vs sixteenth-displaced chord hits scaled by syncopation."""
 
-	if p.cycle < 4:
-		for step in on_beat:
-			p.note(pitch=36, beat=step * 0.25, velocity=100, duration=0.2)
-
-
-@composition.pattern(channel=DISPLACED_CHANNEL, beats=4)
-def displaced_part (p: subsequence.PatternBuilder) -> None:
-
-	"""Play displaced [1, 5, 9, 13] in bars 5-8."""
-
-	if p.cycle >= 4:
-		for step in displaced:
-			p.note(pitch=38, beat=step * 0.25, velocity=96, duration=0.2)
+	steps, score = (ON_BEAT, SYNC_ON) if p.cycle < 4 else (DISPLACED, SYNC_DISP)
+	vel = round(68 + score * 34)
+	for step in steps:
+		p.strum(chord, root=60, count=3, beat=step * 0.25, spacing=0.03, direction="low_to_high", velocity=(vel - 6, vel + 6), duration=0.35)
 
 
-@composition.pattern(channel=BACKBEAT_CHANNEL, beats=4)
+@composition.pattern(channel=2, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Anchor the straight pulse with chord.bass_note()."""
+
+	low = chord.bass_note(48, octave_offset=-1)
+	p.hit_steps(low, ON_BEAT, grid=GRID, velocity=(74, 88), duration=0.45)
+
+
+@composition.pattern(channel=10, beats=4)
 def pulse_reference (p: subsequence.PatternBuilder) -> None:
 
-	"""Provide a quiet quarter-note click so displacement is clearly heard."""
+	"""Soft quarter-note click so displacement is clearly heard."""
 
-	for step in on_beat:
-		p.note(pitch=42, beat=step * 0.25, velocity=56, duration=0.1)
+	p.hit_steps(42, ON_BEAT, grid=GRID, velocity=(50, 62), duration=0.1)
 
 
 if __name__ == "__main__":

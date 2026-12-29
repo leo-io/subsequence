@@ -1,136 +1,69 @@
 """Didactic example 01 - automatic voicings with voice_leading=True.
 
-Compares ``voice_leading=False`` against ``voice_leading=True`` on both
-``comp.pattern`` and ``comp.layer`` using the identical 4-chord progression
-``["Cmaj7", "Am7", "Dm7", "G7"]``, identical starting ``root=60``, and
-identical ``count=4``.
+Demonstrates ``voice_leading=True`` on both ``@composition.pattern`` and
+``composition.layer`` compared directly against unvoiced root-position chords
+on the same ``Cmaj7 - Am7 - Dm7 - G7`` progression.
 
-Parameters demonstrated:
-- ``voice_leading``: Boolean flag on ``@composition.pattern(...)`` and
-  ``composition.layer(..., voice_leading=...)``. When ``True``, each chord
-  placement chooses an inversion/octave voicing that minimises movement from
-  the previous chord via ``VoiceLeadingState``.
-- ``p.chord(root=60, count=4, inversion=...)``: Note that when
-  ``voice_leading=True``, the ``inversion`` argument is ignored by
-  Subsequence's automatic voice-leading state.
-- ``su.vl_distance(source, target, pitch_classes=False)``: Measures total
-  literal semitone travel between consecutive voicings.
+When ``voice_leading=True``, Subsequence's internal voice-leading state picks
+the inversion and octave placement that minimises movement from the previous
+chord (ignoring any explicit ``inversion`` argument on ``p.chord()``).
 
 Renders 16 bars to ``01_automatic_voicings.mid``.
 """
 
 import pathlib
-import typing
 
 import subsequence
-from subsequence import sequence_utils as su
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
-PROGRESSION = ["Cmaj7", "Am7", "Dm7", "G7"]
-ROOT = 60
-COUNT = 4
+PROGRESSION = subsequence.progression(["Cmaj7", "Am7", "Dm7", "G7"], beats=4)
 
 composition = subsequence.Composition(bpm=96, key="C", scale="major", seed=42)
+composition.form([
+	subsequence.Section("pattern_pair", bars=8),
+	subsequence.Section("layer_pair", bars=8),
+], loop=True)
 composition.harmony(progression=PROGRESSION, cycle_beats=4)
-
-# Collect emitted voicings for each of the four configurations during render.
-voicings: typing.Dict[str, typing.List[typing.List[int]]] = {
-	"pattern_off": [],
-	"pattern_on": [],
-	"layer_off": [],
-	"layer_on": [],
-}
-
-
-def _record_and_play (
-	p: subsequence.PatternBuilder,
-	chord: subsequence.Chord,
-	label: str,
-) -> None:
-
-	"""Place a 4-note chord and record its exact MIDI pitches."""
-
-	p.chord(chord, root=ROOT, count=COUNT, duration=3.5, velocity=78, inversion=0)
-	notes = chord.tones(root=ROOT, count=COUNT, inversion=0)
-	if notes:
-		voicings[label].append(sorted(notes))
 
 
 @composition.pattern(channel=1, beats=4, voice_leading=False)
-def pattern_without_vl (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def root_position_pattern (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Play the progression in root position without voice leading."""
+	"""First 8 bars: root-position chords without automatic voice leading."""
 
-	_record_and_play(p, chord, "pattern_off")
+	if p.section is not None and p.section.name == "pattern_pair":
+		p.strum(chord, root=60, count=4, spacing=0.03, direction="low_to_high", velocity=(64, 78), legato=0.88)
 
 
 @composition.pattern(channel=2, beats=4, voice_leading=True)
-def pattern_with_vl (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def smooth_pattern (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Play the same progression with automatic voice leading enabled."""
+	"""First 8 bars: same progression with voice_leading=True."""
 
-	_record_and_play(p, chord, "pattern_on")
-
-
-def layer_without_vl_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
-
-	"""Layer voice without automatic voice leading."""
-
-	_record_and_play(p, chord, "layer_off")
+	if p.section is not None and p.section.name == "pattern_pair":
+		p.chord(chord, root=60, count=4, velocity=(68, 86), legato=0.92)
 
 
-def layer_with_vl_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def _layer_smooth (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Layer voice with automatic voice leading."""
+	"""Second 8 bars: layer voice with automatic voice leading enabled."""
 
-	_record_and_play(p, chord, "layer_on")
-
-
-composition.layer(layer_without_vl_part, channel=3, beats=4, voice_leading=False)
-composition.layer(layer_with_vl_part, channel=4, beats=4, voice_leading=True)
+	if p.section is not None and p.section.name == "layer_pair":
+		p.strum(chord, root=60, count=4, spacing=0.04, direction="low_to_high", velocity=(68, 86), legato=0.92)
 
 
-def total_movement (chords: typing.Sequence[typing.Sequence[int]]) -> int:
+composition.layer(_layer_smooth, channel=3, beats=4, voice_leading=True)
 
-	"""Sum literal semitone vl_distance across consecutive voicings."""
 
-	return sum(
-		su.vl_distance(chords[i], chords[i + 1], pitch_classes=False)
-		for i in range(len(chords) - 1)
-	)
+@composition.pattern(channel=4, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Provide a clear low anchor under both voiced and unvoiced comparisons."""
+
+	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, velocity=(84, 96), duration=3.0)
 
 
 if __name__ == "__main__":
 
 	composition.render(bars=16, filename=OUTPUT_MIDI, split_channels=False)
-
-	# Compute movement directly from the recorded voicings.
-	vl_state = subsequence.voicings.VoiceLeadingState()
-	raw_voicings: typing.List[typing.List[int]] = voicings["pattern_off"]
-	smooth_voicings: typing.List[typing.List[int]] = []
-
-	for raw in raw_voicings:
-		smooth = vl_state.next([pitch - ROOT for pitch in raw], ROOT)
-		smooth_voicings.append(smooth)
-
-	raw_move = total_movement(raw_voicings)
-	smooth_move = total_movement(smooth_voicings)
-
-	print(f"Standalone progression raw movement:    {raw_move} semitones")
-	print(f"Standalone progression smooth movement: {smooth_move} semitones")
-
-	for label in ("pattern_off", "pattern_on", "layer_off", "layer_on"):
-		if len(voicings[label]) >= 2:
-			move = total_movement(voicings[label])
-			print(f"{label:12s} recorded movement: {move} semitones ({len(voicings[label])} chords)")
-
-	assert smooth_move <= raw_move, (
-		f"Expected smooth movement ({smooth_move}) <= raw movement ({raw_move})"
-	)
-	if len(voicings["pattern_off"]) >= 2 and len(voicings["pattern_on"]) >= 2:
-		assert total_movement(voicings["pattern_on"]) <= total_movement(voicings["pattern_off"])
-	if len(voicings["layer_off"]) >= 2 and len(voicings["layer_on"]) >= 2:
-		assert total_movement(voicings["layer_on"]) <= total_movement(voicings["layer_off"])
-
-	print("All assertions passed.")

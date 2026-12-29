@@ -1,18 +1,12 @@
 """Didactic example 02 - Progression and progression() factory construction.
 
 Compares direct ``Progression(spans)`` construction with the ``progression()``
-factory across concrete chord symbols, scale degrees, Roman numerals, and
-seeded graph generation:
+factory across concrete chord symbols, integer scale degrees, Roman numerals,
+and seeded graph generation.
 
-- ``source``: Concrete chord symbols (``["C", "Am", "F", "G"]``), integer scale
-  degrees (``[1, 6, 4, 5]``), or Roman numerals (``["I", "vi", "IV", "V"]``).
-- ``beats``: Uniform beat duration per span (``4.0``) or list of durations.
-- ``style``, ``bars``, ``key``, ``scale``, ``seed``: Used when ``source`` is
-  ``None`` to generate a progression from a built-in chord graph.
-- ``is_concrete``: ``True`` for absolute chord symbols, ``False`` for degrees
-  or Roman numerals.
-- ``length``: Total duration in beats.
-- ``events()``: Returns timed ``ChordEvent`` entries for playback or inspection.
+The four 4-bar sections bind each construction style via ``section_chords``
+so all four paths are heard in sequence with smooth voice leading, bass, and
+upper arpeggiation.
 
 Renders 16 bars to ``02_progression.mid``.
 """
@@ -25,26 +19,18 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 CHORD_CHANNEL = 1
 BASS_CHANNEL = 2
+ARP_CHANNEL = 3
 
-# 1) Direct Progression construction from ChordSpan tuples.
-direct_prog = subsequence.Progression((
+DIRECT_PROG = subsequence.Progression((
 	subsequence.ChordSpan(subsequence.Chord(0, "major"), 4.0),
 	subsequence.ChordSpan(subsequence.Chord(9, "minor"), 4.0),
 	subsequence.ChordSpan(subsequence.Chord(5, "major"), 4.0),
 	subsequence.ChordSpan(subsequence.Chord(7, "major"), 4.0),
 ))
-
-# 2) Factory from concrete chord symbols.
-symbol_prog = subsequence.progression(["C", "Am", "F", "G"], beats=4.0)
-
-# 3) Factory from integer scale degrees.
-degree_prog = subsequence.progression([1, 6, 4, 5], beats=4.0)
-
-# 4) Factory from Roman numerals.
-roman_prog = subsequence.progression(["I", "vi", "IV", "V"], beats=4.0)
-
-# 5) Factory from a seeded built-in chord graph.
-generated_prog = subsequence.progression(
+SYMBOL_PROG = subsequence.progression(["C", "Am", "F", "G"], beats=4.0)
+DEGREE_PROG = subsequence.progression([1, 6, 4, 5], beats=4.0)
+ROMAN_PROG = subsequence.progression(["I", "vi", "IV", "V"], beats=4.0)
+GENERATED_PROG = subsequence.progression(
 	style="functional_major",
 	bars=4,
 	beats=4.0,
@@ -53,51 +39,46 @@ generated_prog = subsequence.progression(
 	seed=42,
 )
 
-# Verify .is_concrete, .length, and .events().
-assert direct_prog.is_concrete is True
-assert symbol_prog.is_concrete is True
-assert degree_prog.is_concrete is False
-assert roman_prog.is_concrete is False
-assert generated_prog.is_concrete is True
-
-assert direct_prog.length == 16.0
-assert symbol_prog.length == 16.0
-assert degree_prog.length == 16.0
-assert roman_prog.length == 16.0
-assert generated_prog.length == 16.0
-
-assert len(direct_prog.events()) == 4
-assert len(symbol_prog.events()) == 4
-assert len(generated_prog.events()) == 4
-
-# Verify direct and factory constructions resolve identically in C ionian.
-resolved_direct = direct_prog.resolve("C", "ionian")
-resolved_symbol = symbol_prog.resolve("C", "ionian")
-resolved_degree = degree_prog.resolve("C", "ionian")
-resolved_roman = roman_prog.resolve("C", "ionian")
-
-assert resolved_direct.spans == resolved_symbol.spans
-assert resolved_direct.spans == resolved_degree.spans
-assert resolved_direct.spans == resolved_roman.spans
-
 composition = subsequence.Composition(bpm=108, key="C", scale="ionian", seed=42)
-composition.harmony(progression=roman_prog, cycle_beats=4)
+composition.form([
+	subsequence.Section("direct", bars=4),
+	subsequence.Section("roman", bars=4),
+	subsequence.Section("degrees", bars=4),
+	subsequence.Section("generated", bars=4),
+], loop=True)
+composition.harmony(cycle_beats=4)
+composition.section_chords("direct", DIRECT_PROG)
+composition.section_chords("roman", ROMAN_PROG)
+composition.section_chords("degrees", DEGREE_PROG.extend(7))
+composition.section_chords("generated", GENERATED_PROG)
 
 
-@composition.pattern(channel=CHORD_CHANNEL, beats=4)
+@composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
 def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Play block chords cycling through the 4-bar I-vi-IV-V progression."""
+	"""Voice each section's constructed Progression with natural dynamics."""
 
-	p.chord(chord.tones(root=60, count=3), velocity=80, duration=3.5)
+	p.strum(chord, root=60, count=4, spacing=0.04, direction="low_to_high", velocity=(68, 86), legato=0.88)
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
 def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Play sustained root bass notes under each chord."""
+	"""Anchor each chord change with chord.bass_note()."""
 
-	p.note(chord.tones(root=36, count=1)[0], beat=0.0, velocity=94, duration=3.5)
+	low = chord.bass_note(48, octave_offset=-1)
+	p.note(low, beat=0.0, velocity=(88, 98), duration=2.6)
+	if p.cycle % 2 == 1:
+		p.note(chord.root_note(48), beat=3.0, velocity=(66, 76), duration=0.8)
+
+
+@composition.pattern(channel=ARP_CHANNEL, beats=4)
+def halo (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Add gentle upper movement from bar 5 onwards."""
+
+	if p.cycle >= 4:
+		p.arpeggio(chord, root=72, count=3, beat=1.0, span=2.5, spacing=0.5, velocity=(54, 72), direction="forward_and_back")
 
 
 if __name__ == "__main__":

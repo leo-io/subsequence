@@ -1,32 +1,25 @@
 """Didactic example 11 - p.arpeggio: traversal directions and spans.
 
-Focuses exclusively on ``PatternBuilder.arpeggio()``:
+Demonstrates ``PatternBuilder.arpeggio()`` across its seven traversal
+directions (``"forward"``, ``"reverse"``, ``"forward_and_back"``,
+``"low_to_high"``, ``"high_to_low"``, ``"low_to_high_and_back"``, and
+``"random"``), varying ``spacing``, ``span``, ``inversion`` and ``count``.
 
-- ``notes``: Compares a ``Chord`` object (varying ``root``, ``count`` and
-  ``inversion``) against an unsorted pitch list (``[67, 60, 71, 64]``).
-- ``direction``: Cycles through all 7 valid directions:
-  ``"forward"``, ``"reverse"``, ``"forward_and_back"``, ``"low_to_high"``,
-  ``"high_to_low"``, ``"low_to_high_and_back"`` and ``"random"``.
-- ``span``: Limits the total arpeggio window from ``beat`` (here ``span=2.0``).
-- ``spacing``: Beat interval between consecutive notes (``0.25`` vs ``0.5``).
-- ``duration``: Left as ``None`` to default to ``spacing``.
-- ``seed`` / ``rng``: ``"random"`` consumes ``rng > seed > p.rng``.
+Random traversal uses ``p.rng`` so repeated renders remain deterministic
+while evolving across cycles. Paired with sustained bass and warm chords.
 
 Renders 16 bars to ``11_p_arpeggio.mid``.
 """
 
 import pathlib
-import random
 
 import subsequence
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 ARP_CHANNEL = 1
-ROOT = 60
-
-UNSORTED_NOTES = [67, 60, 71, 64]
-CHORD = subsequence.Chord(0, "major_7th")
+CHORD_CHANNEL = 2
+BASS_CHANNEL = 3
 
 DIRECTIONS = [
 	"forward",
@@ -37,42 +30,49 @@ DIRECTIONS = [
 	"low_to_high_and_back",
 	"random",
 ]
-
-RANDOM_RNG = random.Random(11)
+PROG = subsequence.progression(["Cmaj7", "Am7", "Fmaj7", "G7"], beats=4)
 
 composition = subsequence.Composition(bpm=108, key="C", scale="ionian", seed=11)
+composition.harmony(progression=PROG, cycle_beats=4)
 
 
 @composition.pattern(channel=ARP_CHANNEL, beats=4)
-def arpeggios (p: subsequence.PatternBuilder) -> None:
+def arpeggios (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Walk through all 7 arpeggio directions, spacing=0.25 vs 0.5, and Chord options."""
+	"""Cycle through arpeggio directions, spacings, inversions and tone counts."""
 
-	bar = p.cycle
+	direction = DIRECTIONS[p.cycle % len(DIRECTIONS)]
+	inv = p.cycle % 3 if p.cycle >= 8 else 0
+	count = 5 if p.cycle >= 12 else 4
+	spacing = 0.25 if p.cycle % 2 == 0 else 0.5
 
-	if bar < 7:
-		# Unsorted pitch list: all 7 directions over span=2.0 at spacing=0.25 vs 0.5.
-		direction = DIRECTIONS[bar]
-		kwargs = {"rng": RANDOM_RNG} if direction == "random" else {}
-		p.arpeggio(UNSORTED_NOTES, velocity=86, beat=0.0, span=2.0, spacing=0.25, duration=None, direction=direction, **kwargs)
-		p.arpeggio(UNSORTED_NOTES, velocity=82, beat=2.0, span=2.0, spacing=0.5, duration=None, direction=direction, **kwargs)
+	p.arpeggio(
+		chord,
+		root=60,
+		count=count,
+		inversion=inv,
+		velocity=(70, 92),
+		beat=0.0,
+		span=3.5,
+		spacing=spacing,
+		direction=direction,
+	)
 
-	elif bar < 14:
-		# Chord object: same 7 directions over span=2.0 at spacing=0.25 vs 0.5.
-		direction = DIRECTIONS[bar - 7]
-		kwargs = {"seed": 110 + bar} if direction == "random" else {}
-		p.arpeggio(CHORD, root=ROOT, count=4, inversion=0, velocity=86, beat=0.0, span=2.0, spacing=0.25, duration=None, direction=direction, **kwargs)
-		p.arpeggio(CHORD, root=ROOT, count=4, inversion=0, velocity=82, beat=2.0, span=2.0, spacing=0.5, duration=None, direction=direction, **kwargs)
 
-	elif bar == 14:
-		# Isolate root (48 vs 60) and inversion (0 vs 1).
-		p.arpeggio(CHORD, root=48, count=4, inversion=0, velocity=86, beat=0.0, span=2.0, spacing=0.25, direction="low_to_high")
-		p.arpeggio(CHORD, root=60, count=4, inversion=1, velocity=86, beat=2.0, span=2.0, spacing=0.25, direction="low_to_high")
+@composition.pattern(channel=CHORD_CHANNEL, beats=4)
+def soft_pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	else:
-		# Isolate count (3 vs 5).
-		p.arpeggio(CHORD, root=ROOT, count=3, inversion=0, velocity=86, beat=0.0, span=2.0, spacing=0.25, direction="low_to_high_and_back")
-		p.arpeggio(CHORD, root=ROOT, count=5, inversion=0, velocity=86, beat=2.0, span=2.0, spacing=0.25, direction="low_to_high_and_back")
+	"""Whisper quiet sustained chords beneath the moving arpeggio."""
+
+	p.chord(chord, root=48, count=3, velocity=(48, 58), legato=0.92)
+
+
+@composition.pattern(channel=BASS_CHANNEL, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Anchor each bar with chord.bass_note()."""
+
+	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, velocity=(84, 94), duration=2.8)
 
 
 if __name__ == "__main__":

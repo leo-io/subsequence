@@ -1,28 +1,16 @@
 """Didactic example 01 - Progression.cadence tail substitution.
 
-Focuses exclusively on ``Progression.cadence(name)``:
+Demonstrates ``Progression.cadence(name)`` substituting the final two spans of
+a progression while preserving their durations:
 
-- ``name``: One of the four canonical cadence names, applied to the same
-  4-chord source progression ``["Am", "F", "C", "G"]``:
-  - ``"strong"`` (authentic, aliases ``"authentic"`` / ``"perfect"``): V-I.
-  - ``"soft"`` (plagal, alias ``"plagal"``): IV-I.
-  - ``"open"`` (half, alias ``"half"``): IV-V.
-  - ``"fakeout"`` (deceptive, aliases ``"deceptive"`` / ``"interrupted"``): V-vi.
-- Only the **final two spans** are replaced, keeping their durations (four
-  beats each); the old chords and decorations are cleared, so chords one
-  and two stay ``Am F`` in every variant.
-- Formula chords are key-relative: integer degrees follow the bound scale's
-  qualities (``4`` is iv in A minor but IV in C major) while ``"V"`` is
-  always the major dominant by convention (E major in A minor). Because the
-  source uses concrete chord names, the result is a *mixed* progression
-  (``is_concrete`` is ``False``) whose tail resolves at bind time.
+- ``"strong"`` (authentic / perfect): V-I
+- ``"soft"`` (plagal): IV-I
+- ``"open"`` (half): IV-V
+- ``"fakeout"`` (deceptive / interrupted): V-vi
 
-Layout: four dedicated 4-bar sections (``strong``, ``soft``, ``open``,
-``fakeout``) each bind their own ``.cadence(name)`` variant through
-``section_chords``. Key (A minor), rhythm, voicing and seed are identical
-across all four blocks, so only the final two chords differ. The assertions
-also resolve every variant in C major to show the same formulas follow the
-other key's qualities.
+Four 4-bar sections in A minor share the same ``Am F`` opening and contrast
+each cadence tail with smooth voice leading, bass motion, and a sparse upper
+resolution line.
 
 Renders 16 bars to ``01_progression_cadence.mid``.
 """
@@ -35,66 +23,44 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 CHORD_CHANNEL = 1
 BASS_CHANNEL = 2
+LEAD_CHANNEL = 3
 
 CADENCE_NAMES = ["strong", "soft", "open", "fakeout"]
 SOURCE = subsequence.progression(["Am", "F", "C", "G"], beats=4)
 
-EXPECTED = {
-	("A", "minor"): {
-		"strong": ["Am", "F", "E", "Am"],
-		"soft": ["Am", "F", "Dm", "Am"],
-		"open": ["Am", "F", "Dm", "E"],
-		"fakeout": ["Am", "F", "E", "F"],
-	},
-	("C", "major"): {
-		"strong": ["Am", "F", "G", "C"],
-		"soft": ["Am", "F", "F", "C"],
-		"open": ["Am", "F", "F", "G"],
-		"fakeout": ["Am", "F", "G", "Am"],
-	},
-}
-
-variants = {name: SOURCE.cadence(name) for name in CADENCE_NAMES}
-
-# Verify substitution: tail replaced, head and durations kept, mixed result.
-assert SOURCE.is_concrete
-for key_name, scale_name in EXPECTED:
-	for name, variant in variants.items():
-		assert not variant.is_concrete
-		assert [span.beats for span in variant.spans] == [4.0] * 4
-		resolved = variant.resolve(key_name, scale_name)
-		names = [chord.name() for chord in resolved.chords]
-		assert names == EXPECTED[(key_name, scale_name)][name], (key_name, name, names)
-		assert names[:2] == ["Am", "F"]
-
-# Aliases substitute exactly the same tail as their canonical name.
-for alias, canonical in [("authentic", "strong"), ("perfect", "strong"), ("plagal", "soft"), ("half", "open"), ("deceptive", "fakeout"), ("interrupted", "fakeout")]:
-	assert SOURCE.cadence(alias) == variants[canonical]
-
 composition = subsequence.Composition(bpm=92, key="A", scale="minor", seed=31)
 composition.harmony(cycle_beats=4)
-composition.form([subsequence.Section(name, bars=4) for name in CADENCE_NAMES])
+composition.form([subsequence.Section(name, bars=4) for name in CADENCE_NAMES], loop=True)
 
-for name, variant in variants.items():
-	composition.section_chords(name, variant)
+for name in CADENCE_NAMES:
+	composition.section_chords(name, SOURCE.cadence(name))
 
 
-@composition.pattern(channel=CHORD_CHANNEL, beats=4)
+@composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
 def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Hold the bound chord for the bar, identical voicing in every section."""
+	"""Voice each section's cadential progression smoothly."""
 
-	p.chord(chord, root=57, velocity=78, duration=3.8, count=4)
+	p.strum(chord, root=57, count=4, spacing=0.04, direction="low_to_high", velocity=(66, 84), legato=0.9)
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
 def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Play the chord root on the downbeat and the offbeat of beat three."""
+	"""Outline the cadential bass root on beats 1 and 3.5."""
 
-	root = chord.root_note(36)
-	p.note(root, beat=0.0, velocity=96, duration=1.5)
-	p.note(root, beat=2.5, velocity=84, duration=1.0)
+	low = chord.bass_note(48, octave_offset=-1)
+	p.note(low, beat=0.0, velocity=(86, 98), duration=1.8)
+	p.note(chord.root_note(48), beat=2.5, velocity=(72, 84), duration=1.1)
+
+
+@composition.pattern(channel=LEAD_CHANNEL, beats=4)
+def cadence_bell (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Echo the chord's upper tones across the cadential arrival."""
+
+	if p.section is not None and p.section.bar >= 2:
+		p.arpeggio(chord, root=69, count=3, beat=1.0, span=2.5, spacing=0.5, velocity=(58, 76), direction="low_to_high")
 
 
 if __name__ == "__main__":

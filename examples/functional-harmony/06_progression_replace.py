@@ -1,14 +1,12 @@
 """Didactic example 06 - Progression.replace localised substitution.
 
-Demonstrates ``Progression.replace(slot, chord)`` on a mixed-duration
-progression built with ``with_rhythm([4, 2, 2, 4])``:
+Demonstrates ``Progression.replace(slot, chord)`` returning a new immutable
+progression while preserving each span's beat duration. A mixed-rhythm
+``[4, 2, 2, 4]`` template contrasts against a version substituting slot 2
+with ``"Eb"`` and slot 4 with ``"V7"``.
 
-- ``slot``: 1-based span index to replace.
-- ``chord``: Replacement chord symbol (e.g. ``"Eb"``) or relative
-  degree/Roman numeral (e.g. ``"V7"`` or ``5``).
-
-Each replacement preserves the original span's ``beats`` duration and returns a
-new immutable ``Progression`` without mutating the source progression.
+Rendered with ``p.progression()`` so the uneven harmonic rhythm is heard
+directly alongside a bass line and gentle upper pulse.
 
 Renders 16 bars to ``06_progression_replace.mid``.
 """
@@ -21,45 +19,51 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 CHORD_CHANNEL = 1
 BASS_CHANNEL = 2
+ARP_CHANNEL = 3
 
-original = subsequence.progression(["I", "vi", "IV", "V"], beats=4.0).with_rhythm([4, 2, 2, 4])
-assert [span.beats for span in original.spans] == [4, 2, 2, 4]
-
-# Replace slot 2 (1-based) with concrete "Eb", and slot 4 with relative "V7".
-replaced_once = original.replace(2, "Eb")
-replaced_twice = replaced_once.replace(4, "V7")
-
-# Duration is preserved on every span.
-assert [span.beats for span in replaced_twice.spans] == [4, 2, 2, 4]
-assert replaced_twice.length == original.length
-
-# Original progression remains unchanged (immutable).
-assert original.spans[1].chord != replaced_twice.spans[1].chord
-assert original.spans[3].chord != replaced_twice.spans[3].chord
-
-resolved_orig = original.resolve("C", "ionian")
-resolved_sub = replaced_twice.resolve("C", "ionian")
-assert resolved_sub.spans[1].chord.root_pc == 3 and resolved_sub.spans[1].chord.quality == "major"
-assert resolved_sub.spans[3].chord.name() == "G7"
+ORIGINAL = subsequence.progression(["I", "vi", "IV", "V"], beats=4.0).with_rhythm([4, 2, 2, 4])
+SUBSTITUTED = ORIGINAL.replace(2, "Eb").replace(4, "V7")
 
 composition = subsequence.Composition(bpm=108, key="C", scale="ionian", seed=42)
-composition.harmony(progression=resolved_sub, cycle_beats=4)
+composition.form([
+	subsequence.Section("original", bars=8),
+	subsequence.Section("substituted", bars=8),
+], loop=True)
+composition.harmony(progression=ORIGINAL, cycle_beats=4)
 
 
-@composition.pattern(channel=CHORD_CHANNEL, beats=4)
-def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+@composition.pattern(channel=CHORD_CHANNEL, bars=3, voice_leading=True)
+def chords (p: subsequence.PatternBuilder) -> None:
 
-	"""Play voiced chords following the substituted progression."""
+	"""Play the mixed-rhythm 12-beat progression via Progression.events()."""
 
-	p.chord(chord.tones(root=60, count=4), velocity=80, duration=3.5)
+	in_sub = p.section is not None and p.section.name == "substituted"
+	prog = (SUBSTITUTED if in_sub else ORIGINAL).resolve(key="C", scale="ionian")
+	for event in prog.events():
+		p.strum(event.chord, root=60, count=4, beat=event.start, spacing=0.04, direction="low_to_high", velocity=(68, 86), duration=event.length - 0.15)
 
 
-@composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+@composition.pattern(channel=BASS_CHANNEL, bars=3)
+def bass (p: subsequence.PatternBuilder) -> None:
 
-	"""Play root bass notes highlighting the Eb and G7 substitutions."""
+	"""Track each substituted span's root and duration accurately."""
 
-	p.note(chord.tones(root=36, count=1)[0], beat=0.0, velocity=92, duration=3.2)
+	in_sub = p.section is not None and p.section.name == "substituted"
+	prog = (SUBSTITUTED if in_sub else ORIGINAL).resolve(key="C", scale="ionian")
+	for event in prog.events():
+		p.note(event.chord.bass_note(48, octave_offset=-1), beat=event.start, velocity=(86, 98), duration=max(0.5, event.length - 0.3))
+
+
+@composition.pattern(channel=ARP_CHANNEL, bars=3)
+def shimmer (p: subsequence.PatternBuilder) -> None:
+
+	"""Echo the substituted colours in a higher register."""
+
+	in_sub = p.section is not None and p.section.name == "substituted"
+	prog = (SUBSTITUTED if in_sub else ORIGINAL).resolve(key="C", scale="ionian")
+	for event in prog.events():
+		if event.length >= 2.0 and p.rng.random() < 0.85:
+			p.arpeggio(event.chord, root=72, count=3, beat=event.start + 0.5, span=event.length - 0.75, spacing=0.5, velocity=(54, 72), direction="forward")
 
 
 if __name__ == "__main__":

@@ -1,98 +1,70 @@
 """Didactic example 03 - between bounded variable harmonic rhythm.
 
-Focuses on ``subsequence.between(low, high, step=None)`` and its
-``HarmonicRhythm.resolve(rng)`` behaviour:
+Demonstrates ``subsequence.between(low, high, step=None)`` generating seeded
+variable chord durations inside a ``HarmonicRhythm``:
 
-- ``low``: Minimum chord duration in beats (``2.0``).
-- ``high``: Maximum chord duration in beats (``8.0``).
-- ``step``: Optional quantisation grid in beats. ``between(2.0, 8.0)`` draws
-  continuous float durations; ``between(2.0, 8.0, step=2.0)`` snaps every draw
-  to whole multiples of ``2.0`` inside ``[2.0, 8.0]``.
+- ``between(2.0, 8.0)``: continuous float durations in ``[2.0, 8.0]``.
+- ``between(2.0, 8.0, step=2.0)``: grid-quantised multiples of ``2.0``.
 
-Assertions confirm that stepped draws stay on the grid within ``[low, high]``,
-that seeded ``random.Random`` streams reproduce identical duration sequences,
-and that separate unseeded streams differ.
+Uses ``p.progression()`` directly so the variable durations drive both chords
+and bass cleanly across the 16-bar piece.
 
 Renders 16 bars to ``03_between.mid``.
 """
 
 import pathlib
-import random
 
 import subsequence
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
-CONTINUOUS_CHANNEL = 1
-STEPPED_CHANNEL = 2
+CHORD_CHANNEL = 1
+BASS_CHANNEL = 2
+ARP_CHANNEL = 3
 
-continuous_hr = subsequence.between(2.0, 8.0)
-stepped_hr = subsequence.between(2.0, 8.0, step=2.0)
-
-# Draw 12 durations from each with fixed seeds.
-cont_a = [continuous_hr.resolve(rng) for rng in [random.Random(101)] for _ in range(12)]
-cont_rng_1 = random.Random(101)
-cont_rng_2 = random.Random(101)
-cont_draws_1 = [continuous_hr.resolve(cont_rng_1) for _ in range(12)]
-cont_draws_2 = [continuous_hr.resolve(cont_rng_2) for _ in range(12)]
-assert cont_draws_1 == cont_draws_2
-assert all(2.0 <= d <= 8.0 for d in cont_draws_1)
-
-step_rng_1 = random.Random(202)
-step_rng_2 = random.Random(202)
-step_draws_1 = [stepped_hr.resolve(step_rng_1) for _ in range(12)]
-step_draws_2 = [stepped_hr.resolve(step_rng_2) for _ in range(12)]
-assert step_draws_1 == step_draws_2
-assert all(2.0 <= d <= 8.0 and (d - 2.0) % 2.0 == 0.0 for d in step_draws_1)
-
-# Unseeded runs differ in practice (compare two fresh unseeded Random instances).
-unseeded_a = [continuous_hr.resolve(random.Random()) for _ in range(8)]
-unseeded_b = [continuous_hr.resolve(random.Random()) for _ in range(8)]
-assert unseeded_a != unseeded_b
-
-# Clean up temporary list variable.
-del cont_a
-
-print("Continuous draws:", [round(d, 2) for d in cont_draws_1[:6]])
-print("Stepped draws:   ", step_draws_1[:6])
+CONTINUOUS_HR = subsequence.between(2.0, 8.0)
+STEPPED_HR = subsequence.between(2.0, 8.0, step=2.0)
+SOURCE = ["Cmaj7", "Am7", "Fmaj7", "G7"]
 
 composition = subsequence.Composition(bpm=104, key="C", scale="ionian", seed=30)
-chords = [
-	subsequence.parse_chord("Cmaj7"),
-	subsequence.parse_chord("Am7"),
-	subsequence.parse_chord("Fmaj7"),
-	subsequence.parse_chord("G7"),
-]
+composition.form([
+	subsequence.Section("stepped", bars=8),
+	subsequence.Section("continuous", bars=8),
+], loop=True)
 
 
-@composition.pattern(channel=CONTINUOUS_CHANNEL, beats=16)
-def continuous_part (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=CHORD_CHANNEL, beats=16, voice_leading=True)
+def variable_chords (p: subsequence.PatternBuilder) -> None:
 
-	"""Place chords using continuous durations from between(2.0, 8.0)."""
+	"""Compare stepped vs continuous between() durations via p.progression()."""
 
-	rng = random.Random(101 + p.cycle)
-	cursor = 0.0
-	idx = 0
-	while cursor < 16.0:
-		length = min(continuous_hr.resolve(rng), 16.0 - cursor)
-		p.chord(chords[idx % len(chords)], root=60, beat=cursor, duration=max(0.1, length - 0.1), velocity=76)
-		cursor += length
-		idx += 1
+	hr = STEPPED_HR if (p.section is not None and p.section.name == "stepped") else CONTINUOUS_HR
+	prog = p.progression(SOURCE, harmonic_rhythm=hr)
+	# Each pattern has its own RNG. Share one realisation across the ensemble.
+	p.data["progression"] = prog
+	for chord, start, length in prog.events():
+		p.strum(chord, root=60, count=4, beat=start, spacing=0.04, direction="low_to_high", duration=max(0.25, length - 0.15), velocity=(66, 84))
 
 
-@composition.pattern(channel=STEPPED_CHANNEL, beats=16)
-def stepped_part (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=BASS_CHANNEL, beats=16)
+def variable_bass (p: subsequence.PatternBuilder) -> None:
 
-	"""Place chords using grid-quantised durations from between(2.0, 8.0, step=2.0)."""
+	"""Follow the same between() harmonic rhythm with anchored bass roots."""
 
-	rng = random.Random(202 + p.cycle)
-	cursor = 0.0
-	idx = 0
-	while cursor < 16.0:
-		length = min(stepped_hr.resolve(rng), 16.0 - cursor)
-		p.chord(chords[idx % len(chords)], root=48, beat=cursor, duration=max(0.1, length - 0.1), velocity=82)
-		cursor += length
-		idx += 1
+	prog = p.data["progression"]
+	for chord, start, length in prog.events():
+		p.note(chord.bass_note(48, octave_offset=-1), beat=start, duration=max(0.25, length - 0.25), velocity=(84, 96))
+
+
+@composition.pattern(channel=ARP_CHANNEL, beats=16)
+def variable_halo (p: subsequence.PatternBuilder) -> None:
+
+	"""Trace upper arpeggios inside longer harmonic spans."""
+
+	prog = p.data["progression"]
+	for chord, start, length in prog.events():
+		if length >= 3.0:
+			p.arpeggio(chord, root=72, count=3, beat=start + 0.5, span=length - 0.75, spacing=0.5, velocity=(52, 68), direction="forward")
 
 
 if __name__ == "__main__":

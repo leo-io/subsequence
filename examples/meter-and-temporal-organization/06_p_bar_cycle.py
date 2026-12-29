@@ -1,18 +1,8 @@
 """Didactic example 06 - p.bar_cycle musical bar periodicity.
 
-Focuses on ``PatternBuilder.bar_cycle(length)`` and its ``BarCycle`` result:
-
-- ``length``: Positive integer cycle length in musical bars (``>= 1``). Wraps
-  ``p.bar % length``, independent of pattern length.
-- ``.bar``: Zero-based bar index within the cycle (``0`` .. ``length - 1``).
-- ``.first``: ``True`` on the first bar (``bar == 0``).
-- ``.last``: ``True`` on the last bar (``bar == length - 1``).
-- ``.progress``: Fractional progress ``bar / length`` (reaches
-  ``(length - 1) / length``, not ``1.0``).
-
-Runs two patterns using ``p.bar_cycle(4)`` and ``p.bar_cycle(8)``, triggering
-distinct accents/fills on ``.first`` and ``.last`` and mapping ``.progress``
-linearly to MIDI velocity on intermediate bars.
+Demonstrates ``PatternBuilder.bar_cycle(length)`` driving downbeat accents on
+``.first``, cadential fills on ``.last``, and ``.progress``-scaled velocity
+swells independently across 4-bar and 8-bar periodicities.
 
 Renders 16 bars to ``06_p_bar_cycle.mid``.
 """
@@ -23,73 +13,45 @@ import subsequence
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
-FOUR_BAR_CHANNEL = 1
-EIGHT_BAR_CHANNEL = 2
-
-composition = subsequence.Composition(bpm=120, time_signature=(4, 4), seed=42)
-
-four_bar_progress: list[float] = []
-eight_bar_progress: list[float] = []
-validation_checked = False
+composition = subsequence.Composition(bpm=120, time_signature=(4, 4), key="C", scale="major", seed=42)
+composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
-@composition.pattern(channel=FOUR_BAR_CHANNEL, bars=1)
-def cycle_four (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=1, bars=1)
+def cycle_four (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Accent .first, fill .last, and crescendo intermediate bars over a 4-bar cycle."""
-
-	global validation_checked
-
-	if not validation_checked:
-		validation_checked = True
-		try:
-			p.bar_cycle(0)
-		except ValueError:
-			pass
-		else:
-			raise AssertionError("Expected ValueError for length < 1")
+	"""Accent .first, fill .last, and swell intermediate bars over 4 bars."""
 
 	bc = p.bar_cycle(4)
-	assert bc.bar == p.bar % 4
-	four_bar_progress.append(bc.progress)
-
+	tones = chord.tones(root=60, count=4)
 	if bc.first:
-		p.note(48, beat=0.0, duration=0.8, velocity=112)
+		p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=1.8, velocity=(96, 108))
+		p.strum(chord, root=60, count=4, spacing=0.04, direction="low_to_high", velocity=(70, 84), duration=2.4)
 	elif bc.last:
 		for step in range(4):
-			p.note(67 + step, beat=step * 0.5 + 2.0, duration=0.25, velocity=96 + step * 4)
+			p.note(tones[step % len(tones)], beat=step * 0.5 + 2.0, duration=0.35, velocity=(82, 98))
 	else:
-		velocity = int(56 + bc.progress * 64)
-		p.note(60, beat=0.0, duration=0.5, velocity=velocity)
-		p.note(64, beat=2.0, duration=0.5, velocity=velocity)
+		vel = round(56 + bc.progress * 54)
+		p.note(tones[0], beat=0.0, duration=0.8, velocity=vel)
+		p.note(tones[2], beat=2.0, duration=0.8, velocity=vel)
 
 
-@composition.pattern(channel=EIGHT_BAR_CHANNEL, beats=2)
-def cycle_eight (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=2, beats=2)
+def cycle_eight (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Use an 8-bar cycle on a 2-beat pattern to show independence from pattern length."""
+	"""Track an 8-bar cycle independently from a 2-beat pattern."""
 
 	bc = p.bar_cycle(8)
-	assert bc.bar == p.bar % 8
-	eight_bar_progress.append(bc.progress)
-
+	tones = chord.tones(root=72, count=3)
 	if bc.first:
-		p.note(72, beat=0.0, duration=0.5, velocity=108)
+		p.note(tones[-1], beat=0.0, duration=0.6, velocity=(88, 102))
 	elif bc.last:
-		p.note(79, beat=0.0, duration=0.25, velocity=104)
-		p.note(76, beat=0.5, duration=0.25, velocity=98)
-		p.note(72, beat=1.0, duration=0.25, velocity=92)
+		p.arpeggio(tones, beat=0.0, span=1.5, spacing=0.5, velocity=(78, 94), direction="high_to_low")
 	else:
-		velocity = int(50 + bc.progress * 64)
-		p.note(67, beat=0.0, duration=0.35, velocity=velocity)
+		vel = round(52 + bc.progress * 56)
+		p.note(tones[1], beat=0.0, duration=0.4, velocity=vel)
 
 
 if __name__ == "__main__":
 
 	composition.render(bars=16, filename=OUTPUT_MIDI, split_channels=False)
-
-	assert validation_checked
-	assert max(four_bar_progress) == 3 / 4
-	assert max(eight_bar_progress) == 7 / 8
-	assert max(four_bar_progress) < 1.0
-	assert max(eight_bar_progress) < 1.0

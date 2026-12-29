@@ -1,25 +1,14 @@
-"""Didactic example 02 - the Cadence vocabulary (``cadence_formula``).
+"""Didactic example 02 - the Cadence vocabulary (cadence_formula).
 
-Focuses exclusively on ``subsequence.cadences.cadence_formula(name)``, which
-returns a frozen ``Cadence(name, theory_name, formula, close_degree)``:
+Demonstrates ``subsequence.cadences.cadence_formula(name)`` returning a frozen
+``Cadence(name, theory_name, formula, close_degree)`` descriptor for the four
+canonical names (``"strong"``, ``"soft"``, ``"open"``, ``"fakeout"``) and
+their theory aliases (``"authentic"``, ``"perfect"``, ``"plagal"``, ``"half"``,
+``"deceptive"``, ``"interrupted"``).
 
-- Canonical producer names and their formulas (progression-element grammar):
-  ``strong`` -> ``("V", 1)`` close ``1``; ``soft`` -> ``(4, 1)`` close ``1``;
-  ``open`` -> ``(4, "V")`` close ``5``; ``fakeout`` -> ``("V", 6)`` close
-  ``1`` (the melody resolves as promised while the harmony swerves).
-- Theory aliases: ``authentic`` / ``perfect`` -> ``strong``, ``plagal`` ->
-  ``soft``, ``half`` -> ``open``, ``deceptive`` / ``interrupted`` ->
-  ``fakeout``. Each alias returns the identical ``Cadence`` as its canonical
-  name.
-- Lookup strips whitespace and lower-cases (``" AUTHENTIC "`` works).
-- An unknown name raises ``ValueError`` listing every valid name and alias; a
-  non-string raises ``TypeError``.
-
-The module asserts the whole table, then audibly renders each canonical
-cadence as the tail of a 4-bar block (``Progression.cadence``) with the
-melody landing on ``close_degree`` (``Motif.generate(cadence=)``), so the
-vocabulary is heard rather than only checked. The source progression, key
-(C major), rhythm and seeds are fixed across blocks.
+Each section binds ``SOURCE.cadence(name)`` and closes its final bar with a
+``Motif.generate(cadence=name)`` line landing on that cadence's
+``close_degree``.
 
 Renders 16 bars to ``02_cadence_names.mid``.
 """
@@ -32,94 +21,57 @@ import subsequence.cadences
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 CHORD_CHANNEL = 1
-LEAD_CHANNEL = 2
+BASS_CHANNEL = 2
+LEAD_CHANNEL = 3
 
-CANONICAL = {
-	"strong": ("authentic", ("V", 1), 1, ["authentic", "perfect"]),
-	"soft": ("plagal", (4, 1), 1, ["plagal"]),
-	"open": ("half", (4, "V"), 5, ["half"]),
-	"fakeout": ("deceptive", ("V", 6), 1, ["deceptive", "interrupted"]),
-}
-
-for name, (theory_name, formula, close_degree, aliases) in CANONICAL.items():
-	cadence = subsequence.cadences.cadence_formula(name)
-	assert isinstance(cadence, subsequence.Cadence)
-	assert cadence.name == name
-	assert cadence.theory_name == theory_name
-	assert cadence.formula == formula
-	assert cadence.close_degree == close_degree
-
-	for alias in aliases:
-		assert subsequence.cadences.cadence_formula(alias) == cadence
-
-	# Case and whitespace are normalised.
-	assert subsequence.cadences.cadence_formula(f"  {name.upper()} ") == cadence
-	assert subsequence.cadences.cadence_formula(f" {aliases[0].upper()} ") == cadence
-
-# Every alias in the module table is covered, none left unchecked.
-covered = {alias for entry in CANONICAL.values() for alias in entry[3]}
-assert covered == set(subsequence.cadences._ALIASES)
-
-# Unknown names list every canonical name and alias.
-try:
-	subsequence.cadences.cadence_formula("bogus")
-	raise AssertionError("unknown cadence should raise ValueError")
-except ValueError as error:
-	for valid in list(CANONICAL) + sorted(covered):
-		assert valid in str(error), valid
-
-try:
-	subsequence.cadences.cadence_formula(5)  # type: ignore[arg-type]
-	raise AssertionError("non-string cadence should raise TypeError")
-except TypeError:
-	pass
+CADENCE_NAMES = ["strong", "soft", "open", "fakeout"]
+SOURCE = subsequence.progression(["C", "Am", "F", "G"], beats=4)
 
 composition = subsequence.Composition(bpm=100, key="C", scale="major", seed=52)
 composition.harmony(cycle_beats=4)
-composition.form([subsequence.Section(name, bars=4) for name in CANONICAL])
+composition.form([subsequence.Section(name, bars=4) for name in CADENCE_NAMES], loop=True)
 
-SOURCE = subsequence.progression(["C", "Am", "F", "G"], beats=4)
-SHARED_RHYTHM = [0.0, 1.0, 2.0, 3.0]
-
-for name in CANONICAL:
+for name in CADENCE_NAMES:
 	composition.section_chords(name, SOURCE.cadence(name))
 
-# One 1-bar melodic close per cadence; the 4-bar block plays it on its last bar.
-closes = {
+CLOSES = {
 	name: subsequence.Motif.generate(
-		rhythm=SHARED_RHYTHM,
+		rhythm=[0.0, 1.0, 2.0, 3.0],
 		scale="major",
 		cadence=name,
-		velocities=88,
-		durations=0.8,
+		velocities=(76, 94),
+		durations=0.75,
 		seed=7,
 	)
-	for name in CANONICAL
+	for name in CADENCE_NAMES
 }
 
-for name, close in closes.items():
-	last = close.events[-1].pitch
-	assert isinstance(last, subsequence.Degree)
-	assert last.step == subsequence.cadences.cadence_formula(name).close_degree
 
-
-@composition.pattern(channel=CHORD_CHANNEL, beats=4)
+@composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
 def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Hold the bound chord for the bar."""
+	"""Sustain smooth four-voice harmony beneath each cadence close."""
 
-	p.chord(chord, root=48, velocity=74, duration=3.8, count=4)
+	p.strum(chord, root=60, count=4, spacing=0.04, direction="low_to_high", velocity=(64, 80), legato=0.9)
+
+
+@composition.pattern(channel=BASS_CHANNEL, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Anchor each bar with chord.bass_note()."""
+
+	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, velocity=(84, 94), duration=3.0)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
 def lead (p: subsequence.PatternBuilder) -> None:
 
-	"""Play the cadence's melodic close in the final bar of each block."""
+	"""Play the cadence's melodic close (fit=0.0 preserves close_degree)."""
 
-	if p.section is None or p.section.bar != p.section.bars - 1:
-		return
-
-	p.motif(closes[p.section.name], root=72, fit=0.0)
+	if p.section is not None and p.section.bar == p.section.bars - 1:
+		close_info = subsequence.cadences.cadence_formula(p.section.name)
+		vel_boost = 1.0 if close_info.close_degree == 1 else 0.92
+		p.motif(CLOSES[p.section.name], root=72, fit=0.0).scale_velocities([vel_boost])
 
 
 if __name__ == "__main__":

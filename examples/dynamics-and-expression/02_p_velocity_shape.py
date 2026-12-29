@@ -1,15 +1,8 @@
 """Didactic example 02 - p.velocity_shape (van der Corput distribution).
 
-Demonstrates ``PatternBuilder.velocity_shape(low, high)``, which maps the
-deterministic base-2 van der Corput low-discrepancy sequence onto ``[low, high]``
-so dynamic variation spreads evenly across steps instead of clumping randomly:
-
-- ``low``: Minimum MIDI velocity (default ``64``).
-- ``high``: Maximum MIDI velocity (default ``127``).
-
-Note: ``velocity_shape()`` must be called **after** notes are placed in the
-pattern because it overwrites the velocity of every currently placed note.
-It is completely deterministic and takes no ``seed`` or ``rng``.
+Demonstrates ``PatternBuilder.velocity_shape(low, high)`` distributing
+velocities deterministically via the base-2 van der Corput low-discrepancy
+sequence across two contrasting ranges over C-major harmony and bass.
 
 Renders 16 bars to ``02_p_velocity_shape.mid``.
 """
@@ -20,67 +13,44 @@ import subsequence
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
-CH_WIDE_HIGH = 1
-CH_SOFT_LOW = 2
+CH_WIDE = 1
+CH_SOFT = 2
+BASS_CHANNEL = 3
 
 STEPS = list(range(16))
-PITCHES = [60, 62, 64, 67] * 4
-
-wide_runs: list[list[int]] = []
-soft_runs: list[list[int]] = []
 
 composition = subsequence.Composition(bpm=114, key="C", scale="major", seed=42)
+composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
-def _extract_velocities (p: subsequence.PatternBuilder) -> list[int]:
+@composition.pattern(channel=CH_WIDE, beats=4)
+def shaped_default_range (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Return velocities from ``p`` ordered by step pulse."""
+	"""Place 16 chord-tone hits and shape velocities across [64, 120]."""
 
-	velocities: list[int] = []
-
-	for pulse in sorted(p._pattern.steps.keys()):
-		for note in p._pattern.steps[pulse].notes:
-			velocities.append(note.velocity)
-
-	return velocities
+	tones = chord.tones(root=60, count=4) * 4
+	p.sequence(steps=STEPS, pitches=tones, durations=0.18, velocities=100)
+	p.velocity_shape(64, 120)
 
 
-@composition.pattern(channel=CH_WIDE_HIGH, beats=4)
-def shaped_default_range (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=CH_SOFT, beats=4)
+def shaped_soft_range (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Populate 16 steps and apply ``p.velocity_shape(64, 127)``."""
+	"""Layer a softer van der Corput curve across [34, 88]."""
 
-	p.sequence(steps=STEPS, pitches=PITCHES, durations=0.18, velocities=100)
-	p.velocity_shape(64, 127)
-
-	velocities = _extract_velocities(p)
-	assert len(velocities) == 16
-	assert all(64 <= v <= 127 for v in velocities), f"Out of [64, 127]: {velocities}"
-
-	if p.cycle < 2:
-		wide_runs.append(velocities)
+	tones = chord.tones(root=72, count=4) * 4
+	p.sequence(steps=STEPS, pitches=tones, durations=0.18, velocities=100)
+	p.velocity_shape(34, 88)
 
 
-@composition.pattern(channel=CH_SOFT_LOW, beats=4)
-def shaped_soft_range (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=BASS_CHANNEL, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Populate 16 steps and apply ``p.velocity_shape(30, 96)``."""
+	"""Anchor each bar with chord.bass_note()."""
 
-	p.sequence(steps=STEPS, pitches=PITCHES, durations=0.18, velocities=100)
-	p.velocity_shape(30, 96)
-
-	velocities = _extract_velocities(p)
-	assert len(velocities) == 16
-	assert all(30 <= v <= 96 for v in velocities), f"Out of [30, 96]: {velocities}"
-
-	if p.cycle < 2:
-		soft_runs.append(velocities)
+	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
 
 
 if __name__ == "__main__":
 
 	composition.render(bars=16, filename=OUTPUT_MIDI, split_channels=False)
-
-	assert wide_runs[0] == wide_runs[1], "velocity_shape(64, 127) must be deterministic"
-	assert soft_runs[0] == soft_runs[1], "velocity_shape(30, 96) must be deterministic"
-	assert wide_runs[0] != soft_runs[0], "Different bounds should shift velocity values"

@@ -1,16 +1,9 @@
 """Didactic example 06 - Motif.from_events, Motif.empty, and MotifEvent.
 
-Focuses exclusively on constructing explicit or empty immutable motifs:
-
-- ``Motif.empty()``: Zero events and ``length == 0.0``. Acts as the identity
-  element for closed concatenation ``.then()`` (``empty.then(m) == m`` and
-  ``m.then(empty) == m``).
-- ``Motif.from_events(events, length=None, controls=())``: Builds a ``Motif``
-  from explicit ``MotifEvent`` objects and optional ``ControlEvent`` gestures.
-  When ``length=None``, length is inferred to the next whole beat.
-- ``MotifEvent(beat, pitch, velocity=100, duration=0.25, probability=1.0,
-  origin=None, fit=None)``: Supports simultaneous dyad pitches at the same
-  ``beat``, plus optional per-event ``fit`` and ``origin`` metadata.
+Demonstrates constructing immutable motifs from explicit ``MotifEvent``
+objects (including simultaneous dyads and per-event ``fit`` metadata) and an
+embedded ``ControlEvent`` CC74 sweep, paired with ``Motif.empty()`` identity
+composition.
 
 Renders 16 bars to ``06_motif_from_events.mid``.
 """
@@ -22,20 +15,18 @@ import subsequence
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 LEAD_CHANNEL = 1
+BASS_CHANNEL = 2
 
 composition = subsequence.Composition(bpm=112, key="C", scale="major", seed=42)
-composition.harmony(style="pop_major", cycle_beats=4, key_pull=0.35)
+composition.harmony(style="functional_major", cycle_beats=4, key_pull=0.35)
 
-# Explicit MotifEvent list with a simultaneous dyad at beat 0.0 and per-event fit metadata.
-events = [
-	subsequence.MotifEvent(beat=0.0, pitch=60, velocity=96, duration=1.0, fit=0.0),
-	subsequence.MotifEvent(beat=0.0, pitch=64, velocity=92, duration=1.0, fit=0.0),
-	subsequence.MotifEvent(beat=1.5, pitch=67, velocity=88, duration=0.75, probability=1.0),
-	subsequence.MotifEvent(beat=2.5, pitch=72, velocity=100, duration=0.8, fit=1.0),
+EVENTS = [
+	subsequence.MotifEvent(beat=0.0, pitch=60, velocity=94, duration=1.0, fit=0.0),
+	subsequence.MotifEvent(beat=0.0, pitch=64, velocity=88, duration=1.0, fit=0.0),
+	subsequence.MotifEvent(beat=1.5, pitch=67, velocity=84, duration=0.75, probability=1.0),
+	subsequence.MotifEvent(beat=2.5, pitch=72, velocity=98, duration=0.8, fit=1.0),
 ]
-
-# Attach one ControlEvent (CC74 filter sweep across 4 beats).
-cc_sweep = subsequence.ControlEvent(
+CC_SWEEP = subsequence.ControlEvent(
 	beat=0.0,
 	signal=subsequence.motifs.CC(74),
 	start=24,
@@ -43,38 +34,25 @@ cc_sweep = subsequence.ControlEvent(
 	span=4.0,
 	shape="linear",
 )
-
-# Inferred length=None rounds up to the next whole beat.
-m_inferred = subsequence.Motif.from_events(events=events, length=None, controls=(cc_sweep,))
-# Explicit length=6.0 preserves trailing silence.
-m_explicit = subsequence.Motif.from_events(events=events, length=6.0, controls=(cc_sweep,))
-
-assert m_inferred.length == 4.0
-assert m_explicit.length == 6.0
-assert len(m_inferred.events) == 4
-assert m_inferred.events[0].fit == 0.0
-assert m_inferred.events[3].fit == 1.0
-assert len(m_inferred.controls) == 1
-
-# Motif.empty() identity for closed concatenation (.then()).
-empty = subsequence.Motif.empty()
-assert len(empty.events) == 0
-assert empty.length == 0.0
-assert empty.then(m_explicit) == m_explicit
-assert m_explicit.then(empty) == m_explicit
+M_INFERRED = subsequence.Motif.from_events(events=EVENTS, length=None, controls=(CC_SWEEP,))
+M_EXPLICIT = subsequence.Motif.from_events(events=EVENTS, length=6.0, controls=(CC_SWEEP,))
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def explicit_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def explicit_part (p: subsequence.PatternBuilder) -> None:
 
-	"""Alternate inferred-length and explicit-length explicit motifs."""
+	"""Alternate inferred-length and explicit-length motifs with CC74 sweep."""
 
-	_ = chord
+	target = M_INFERRED if p.cycle % 2 == 0 else M_EXPLICIT.slice(0.0, 4.0)
+	p.motif(subsequence.Motif.empty().then(target))
 
-	if p.cycle % 2 == 0:
-		p.motif(m_inferred)
-	else:
-		p.motif(m_explicit.slice(0.0, 4.0))
+
+@composition.pattern(channel=BASS_CHANNEL, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Anchor each bar with chord.bass_note()."""
+
+	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
 
 
 if __name__ == "__main__":

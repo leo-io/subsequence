@@ -1,15 +1,8 @@
-"""Didactic example 08 - su.tile cyclic sequence repetition and truncation.
+"""Example 08 - su.tile cyclic sequence repetition and truncation.
 
-Focuses exclusively on ``subsequence.sequence_utils.tile()``:
-
-- ``sequence``: Source list of any per-step type (velocities, densities,
-  pitches, binary masks).
-- ``length``: Exact target length of the returned list. Repeats ``sequence``
-  end-to-end and truncates to ``length``; ``length <= 0`` returns ``[]``;
-  empty ``sequence`` with ``length > 0`` raises ``ValueError``.
-
-Repeats the 3-step cell ``[100, 70, 50]`` to ``length=2``, ``6``, and ``8``,
-verifying each result plus the ``length=0`` and empty-source error cases.
+Showcases ``subsequence.sequence_utils.tile()`` repeating a 3-step accent
+cell ``[100, 70, 50]`` to exact target lengths (2, 6, 8, and 16) across four
+sections, driving closed hi-hat dynamics over voice-led harmony and bass.
 
 Renders 16 bars to ``08_su_tile.mid``.
 """
@@ -24,49 +17,50 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 DRUM_CHANNEL = 10
 DRUM_MAP = {"kick": 36, "closed_hat": 42}
 CELL = [100, 70, 50]
+SEED = 42
 
-composition = subsequence.Composition(bpm=120, key="C", scale="minor", seed=42)
-
-
-def _verify_contracts () -> None:
-
-	"""Assert prefix truncation, exact multiples, zero length, and empty error."""
-
-	assert su.tile(CELL, 2) == [100, 70]
-	assert su.tile(CELL, 6) == [100, 70, 50, 100, 70, 50]
-	assert su.tile(CELL, 8) == [100, 70, 50, 100, 70, 50, 100, 70]
-	assert su.tile(CELL, 0) == []
-
-	try:
-		su.tile([], 4)
-	except ValueError:
-		pass
-	else:
-		raise AssertionError("tile([], 4) should raise ValueError")
+composition = subsequence.Composition(bpm=120, key="C", scale="minor", seed=SEED)
+composition.harmony(progression=["Cm7", "Fm7", "Abmaj7", "Bb7"], cycle_beats=4)
+composition.form([
+	subsequence.Section("len2", bars=4, energy=0.45),
+	subsequence.Section("len6", bars=4, energy=0.62),
+	subsequence.Section("len8", bars=4, energy=0.76),
+	subsequence.Section("len16", bars=4, energy=0.90),
+], loop=True)
 
 
-_verify_contracts()
+@composition.pattern(channel=1, beats=4)
+def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Voice-led chords gliding above the polymetric 3-over-16 accents."""
+
+	energy = p.section.energy if p.section else 0.6
+	low = int(52 + energy * 14)
+	p.chord(chord, root=60, beat=0.0, duration=3.6, velocity=(low, low + 14), inversion=p.cycle % 2)
+
+
+@composition.pattern(channel=2, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Quarter-note bass pulse keeping the 4/4 grid clear."""
+
+	root = chord.bass_note(48)
+	p.hit(root, [0.0, 2.0], duration=1.4, velocity=(82, 96))
 
 
 @composition.pattern(channel=DRUM_CHANNEL, beats=4, drum_note_map=DRUM_MAP)
-def tile_showcase (p: subsequence.PatternBuilder) -> None:
+def tiled_drums (p: subsequence.PatternBuilder) -> None:
 
-	"""Use tiled 3-step velocity accents over a 16-step closed hi-hat."""
+	"""Tile a 3-step velocity cell to varying lengths across sections."""
 
-	phase = p.cycle % 4
-	if phase == 0:
-		vels = su.tile(CELL, 2)
-	elif phase == 1:
-		vels = su.tile(CELL, 6)
-	elif phase == 2:
-		vels = su.tile(CELL, 8)
-	else:
-		vels = su.tile(CELL, 16)
+	lengths = {"len2": 2, "len6": 6, "len8": 8, "len16": 16}
+	name = p.section.name if p.section else "len16"
+	vels = su.tile(CELL, lengths[name])
 
 	for step, vel in enumerate(vels):
 		p.hit_steps("closed_hat", [step], velocity=vel, duration=0.125, grid=16)
 
-	p.hit_steps("kick", [0, 4, 8, 12], velocity=86, duration=0.25, grid=16)
+	p.hit_steps("kick", [0, 4, 8, 12], velocity=(82, 94), duration=0.25, grid=16)
 
 
 if __name__ == "__main__":

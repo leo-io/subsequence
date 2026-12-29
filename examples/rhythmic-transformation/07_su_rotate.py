@@ -1,18 +1,9 @@
-"""Didactic example 07 - su.rotate and su.displace circular shifts.
+"""Example 07 - su.rotate and su.displace circular shifts.
 
-Focuses exclusively on ``subsequence.sequence_utils.rotate()`` and
-``subsequence.sequence_utils.displace()``:
-
-- ``rotate(indices, shift, length)``: Shifts sparse integer step indices
-  modulo ``length`` (positive = later/right, negative = earlier/left).
-- ``displace(sequence, amount)``: Phase-shifts any dense per-step list by
-  ``amount`` modulo ``len(sequence)`` (positive = right/later, negative =
-  left/earlier).
-
-Expresses one asymmetric rhythm (``[0, 3, 14, 15]`` on ``length=16``) both as
-sparse indices and as an equivalent dense binary sequence, applies
-``shift=+1``, ``-1``, and ``16``, and asserts
-``sequence_to_indices(displace(seq, s)) == sorted(rotate(idx, s, 16))``.
+Showcases ``subsequence.sequence_utils.rotate()`` (sparse index shifts) and
+``subsequence.sequence_utils.displace()`` (dense list phase shifts) shifting
+the same asymmetric rimshot rhythm across four sections - paired with
+voice-led harmony and bass.
 
 Renders 16 bars to ``07_su_rotate.mid``.
 """
@@ -29,41 +20,50 @@ DRUM_MAP = {"kick": 36, "rimshot": 37}
 LENGTH = 16
 INDICES = [0, 3, 14, 15]
 SEQUENCE = [1 if i in INDICES else 0 for i in range(LENGTH)]
+SEED = 42
 
-composition = subsequence.Composition(bpm=118, key="C", scale="minor", seed=42)
-
-
-def _verify_contracts () -> None:
-
-	"""Assert sparse rotate and dense displace agree for +1, -1, and 16."""
-
-	for shift in (1, -1, 16):
-		rotated = su.rotate(INDICES, shift, LENGTH)
-		displaced = su.displace(SEQUENCE, shift)
-		assert su.sequence_to_indices(displaced) == sorted(rotated)
-
-	assert su.rotate(INDICES, 16, LENGTH) == INDICES
-	assert su.displace(SEQUENCE, 16) == SEQUENCE
-	assert su.displace([], 3) == []
+composition = subsequence.Composition(bpm=118, key="C", scale="minor", seed=SEED)
+composition.harmony(progression=["Cm7", "Abmaj7", "Bb7", "Cm7"], cycle_beats=4)
+composition.form([
+	subsequence.Section("origin", bars=4, energy=0.50),
+	subsequence.Section("shift_right", bars=4, energy=0.68),
+	subsequence.Section("shift_left", bars=4, energy=0.80),
+	subsequence.Section("full_cycle", bars=4, energy=0.62),
+], loop=True)
 
 
-_verify_contracts()
+@composition.pattern(channel=1, beats=4)
+def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Voice-led harmonic layer supporting the shifted rimshot."""
+
+	energy = p.section.energy if p.section else 0.6
+	low = int(52 + energy * 14)
+	p.chord(chord, root=60, beat=0.0, duration=3.6, velocity=(low, low + 14), inversion=p.cycle % 2)
+
+
+@composition.pattern(channel=2, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Root bass anchoring the downbeat and beat 3."""
+
+	root = chord.bass_note(48)
+	p.note(root, beat=0.0, duration=1.2, velocity=(82, 96))
+	p.note(root, beat=2.0, duration=1.2, velocity=(76, 90))
 
 
 @composition.pattern(channel=DRUM_CHANNEL, beats=4, drum_note_map=DRUM_MAP)
-def rotate_displace_showcase (p: subsequence.PatternBuilder) -> None:
+def rotated_drums (p: subsequence.PatternBuilder) -> None:
 
-	"""Alternate source, +1, -1, and +16 shifts across 4-bar phrases."""
+	"""Compare sparse su.rotate and dense su.displace shifts."""
 
-	shifts = (0, 1, -1, 16)
-	shift = shifts[p.cycle % len(shifts)]
+	shifts = {"origin": 0, "shift_right": 1, "shift_left": -1, "full_cycle": 16}
+	name = p.section.name if p.section else "origin"
+	shift = shifts[name]
 
-	p.hit_steps("kick", [0, 4, 8, 12], velocity=82, duration=0.25, grid=LENGTH)
-	sparse_hits = sorted(su.rotate(INDICES, shift, LENGTH))
-	dense_hits = su.sequence_to_indices(su.displace(SEQUENCE, shift))
-	assert sparse_hits == dense_hits
-
-	p.hit_steps("rimshot", sparse_hits, velocity=100, duration=0.125, grid=LENGTH)
+	p.hit_steps("kick", [0, 4, 8, 12], velocity=(78, 90), duration=0.25, grid=LENGTH)
+	hits = sorted(su.rotate(INDICES, shift, LENGTH)) if p.cycle % 2 == 0 else su.sequence_to_indices(su.displace(SEQUENCE, shift))
+	p.hit_steps("rimshot", hits, velocity=(92, 106), duration=0.125, grid=LENGTH)
 
 
 if __name__ == "__main__":

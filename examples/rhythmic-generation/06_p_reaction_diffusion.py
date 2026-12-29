@@ -1,25 +1,13 @@
-"""Didactic example 06 - p.reaction_diffusion 1D Gray-Scott rhythm simulation.
+"""Example 06 - p.reaction_diffusion 1D Gray-Scott rhythm simulation.
 
-Focuses on ``PatternBuilder.reaction_diffusion()`` on a ring of ``p.grid``
-cells:
-
-- ``pitch``: Drum MIDI note (kick ``36``, snare ``38``, hi-hat ``42``).
-- ``threshold``: Strict threshold on final V-concentration (comparing
-  ``0.25`` vs ``0.55``).
-- ``velocity``: Fixed ``int`` velocity (default ``80``).
-- ``duration``: Gate length in beats (default ``0.1``).
-- ``feed_rate``: Gray-Scott feed rate (``0.04`` vs ``0.08``).
-- ``kill_rate``: Gray-Scott kill rate (``0.055`` vs ``0.061``).
-- ``steps``: Number of simulation steps (``200`` vs ``1000`` vs ``1500``).
-- ``no_overlap``: Default ``False``.
-- ``probability``: Default ``1.0``.
-- ``seed`` and ``rng``: Fixed seed for deterministic initial conditions.
+Showcases ``PatternBuilder.reaction_diffusion()`` on a ring of 16 cells across
+four sections, isolating ``feed_rate``, ``kill_rate``, ``threshold``, and
+simulation ``steps`` - paired with voice-led minor harmony and bass.
 
 Renders 16 bars to ``06_p_reaction_diffusion.mid``.
 """
 
 import pathlib
-import random
 
 import subsequence
 
@@ -28,53 +16,60 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 KICK = 36
 SNARE = 38
 HAT = 42
-GRID = 16
 SEED = 42
 
 composition = subsequence.Composition(bpm=120, key="C", scale="minor", seed=SEED)
+composition.harmony(progression=["Cm7", "Fm7", "Abmaj7", "Bb7"], cycle_beats=4)
+composition.form([
+	subsequence.Section("feed", bars=4, energy=0.50),
+	subsequence.Section("kill", bars=4, energy=0.65),
+	subsequence.Section("threshold", bars=4, energy=0.80),
+	subsequence.Section("steps", bars=4, energy=0.90),
+], loop=True)
 
 
-def _rd_steps (threshold: float = 0.5, feed_rate: float = 0.08, kill_rate: float = 0.061, steps: int = 1000) -> list[int]:
+@composition.pattern(channel=1, beats=4)
+def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Return step indices emitted by reaction_diffusion for verification."""
+	"""Voice-led chords framing the organic Gray-Scott rhythms."""
 
-	pat = subsequence.pattern.Pattern(channel=9, length=4)
-	probe = subsequence.PatternBuilder(pat, cycle=0, default_grid=GRID, rng=random.Random(SEED))
-	probe.reaction_diffusion(KICK, threshold=threshold, velocity=80, duration=0.1, feed_rate=feed_rate, kill_rate=kill_rate, steps=steps, seed=SEED)
-	return [int(round((pulse / pat.pulses_per_beat) * GRID / 4.0)) for pulse in sorted(pat.steps)]
+	energy = p.section.energy if p.section else 0.6
+	low = int(52 + energy * 14)
+	p.chord(chord, root=60, beat=0.0, duration=3.7, velocity=(low, low + 14), inversion=p.cycle % 2)
 
 
-_low_t = _rd_steps(threshold=0.25)
-_high_t = _rd_steps(threshold=0.55)
-assert len(_low_t) >= len(_high_t)
+@composition.pattern(channel=2, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Low pedal bass supporting each bar."""
+
+	root = chord.bass_note(48)
+	p.note(root, beat=0.0, duration=1.5, velocity=(84, 98))
+	p.note(root, beat=2.0, duration=1.2, velocity=(74, 88))
 
 
 @composition.pattern(channel=10, beats=4)
-def reaction_diffusion_study (p: subsequence.PatternBuilder) -> None:
+def rd_drums (p: subsequence.PatternBuilder) -> None:
 
-	"""Isolate feed_rate, kill_rate, threshold, and steps across 4-bar phases."""
+	"""Isolate feed_rate, kill_rate, threshold, and steps across sections."""
 
-	phase = p.cycle % 4
+	name = p.section.name if p.section else "feed"
 
-	if phase == 0:
-		# Lower feed_rate=0.04 vs default 0.08 at fixed steps=1000.
-		p.reaction_diffusion(KICK, threshold=0.35, velocity=98, duration=0.1, feed_rate=0.04, kill_rate=0.061, steps=1000, seed=SEED)
-		p.reaction_diffusion(HAT, threshold=0.25, velocity=70, duration=0.08, feed_rate=0.08, kill_rate=0.061, steps=1000, seed=SEED)
+	if name == "feed":
+		p.reaction_diffusion(KICK, threshold=0.35, velocity=(92, 106), duration=0.12, feed_rate=0.078, kill_rate=0.061, steps=1000)
+		p.reaction_diffusion(HAT, threshold=0.25, velocity=(56, 72), duration=0.08, feed_rate=0.082, kill_rate=0.061, steps=1000)
 
-	elif phase == 1:
-		# Lower kill_rate=0.055 vs default 0.061 at fixed feed_rate=0.08, steps=1000.
-		p.reaction_diffusion(KICK, threshold=0.35, velocity=98, duration=0.1, feed_rate=0.08, kill_rate=0.055, steps=1000, seed=SEED)
-		p.reaction_diffusion(SNARE, threshold=0.45, velocity=86, duration=0.1, feed_rate=0.08, kill_rate=0.061, steps=1000, seed=SEED)
+	elif name == "kill":
+		p.reaction_diffusion(KICK, threshold=0.35, velocity=(92, 106), duration=0.12, feed_rate=0.08, kill_rate=0.060, steps=1000)
+		p.reaction_diffusion(SNARE, threshold=0.45, velocity=(78, 92), duration=0.1, feed_rate=0.08, kill_rate=0.062, steps=1000)
 
-	elif phase == 2:
-		# Threshold comparison: 0.25 (denser) vs 0.55 (sparser) on identical parameters.
-		p.reaction_diffusion(KICK, threshold=0.25, velocity=96, duration=0.1, feed_rate=0.08, kill_rate=0.061, steps=1000, seed=SEED)
-		p.reaction_diffusion(SNARE, threshold=0.55, velocity=88, duration=0.1, feed_rate=0.08, kill_rate=0.061, steps=1000, seed=SEED)
+	elif name == "threshold":
+		p.reaction_diffusion(KICK, threshold=0.25, velocity=(90, 104), duration=0.12, feed_rate=0.08, kill_rate=0.061, steps=1000)
+		p.reaction_diffusion(SNARE, threshold=0.55, velocity=(82, 96), duration=0.1, feed_rate=0.08, kill_rate=0.061, steps=1000)
 
 	else:
-		# Steps comparison: early transient (200) vs settled pattern (1500).
-		p.reaction_diffusion(KICK, threshold=0.35, velocity=98, duration=0.1, feed_rate=0.08, kill_rate=0.061, steps=200, seed=SEED)
-		p.reaction_diffusion(HAT, threshold=0.35, velocity=72, duration=0.08, feed_rate=0.08, kill_rate=0.061, steps=1500, seed=SEED)
+		p.reaction_diffusion(KICK, threshold=0.35, velocity=(92, 106), duration=0.12, feed_rate=0.08, kill_rate=0.061, steps=200)
+		p.reaction_diffusion(HAT, threshold=0.35, velocity=(58, 76), duration=0.08, feed_rate=0.08, kill_rate=0.061, steps=1500)
 
 
 if __name__ == "__main__":

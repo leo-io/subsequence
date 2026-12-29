@@ -1,23 +1,9 @@
-"""Didactic example 04 - Explicit mode progressions, custom scales and section bindings.
+"""Didactic example 04 - Explicit mode progressions, custom scales and bindings.
 
-Focuses on arbitrary cross-mode interchange beyond ``Progression.borrow()``
-(Partial support) using:
-
-- ``register_scale(name, intervals, qualities=None)``: Registers a custom
-  seven-note scale (``"hijaz_custom"``) with explicit diatonic qualities.
-- ``comp.section_chords(section_name, progression)``: Binds explicit
-  parallel-mode progressions (``dorian``, ``phrygian``, ``harmonic_minor``,
-  ``melodic_minor``, and ``hijaz_custom``) to dedicated sections.
-- ``Section(name, bars, key=..., scale=...)``: Switches the active mode per
-  section while a fixed absolute MIDI drone pitch (D3 = 50) anchors the
-  tonality across all 16 bars.
-
-Section layout (16 bars total):
-- ``dorian`` (3 bars)
-- ``phrygian`` (3 bars)
-- ``harmonic_minor`` (3 bars)
-- ``melodic_minor`` (3 bars)
-- ``hijaz_custom`` (4 bars)
+Demonstrates cross-mode interchange using ``register_scale()``,
+``Section(..., key=..., scale=...)``, and ``comp.section_chords()`` across
+five modes sharing a D tonal centre: ``dorian``, ``phrygian``,
+``harmonic_minor``, ``melodic_minor``, and a custom ``hijaz_custom`` scale.
 
 Renders 16 bars to ``04_section_bindings.mid``.
 """
@@ -32,81 +18,66 @@ CHORD_CHANNEL = 1
 MELODY_CHANNEL = 2
 DRONE_CHANNEL = 3
 
-DRONE_MIDI = 50  # Absolute D3 drone anchoring every section.
-
-# Register a custom Hijaz-flavoured scale with explicit chord qualities.
 HIJAZ_NAME = "hijaz_custom"
-HIJAZ_INTERVALS = [0, 1, 4, 5, 7, 8, 10]
-HIJAZ_QUALITIES = [
-	"major",
-	"major",
-	"diminished",
-	"minor",
-	"diminished",
-	"augmented",
-	"minor",
-]
-subsequence.register_scale(HIJAZ_NAME, HIJAZ_INTERVALS, qualities = HIJAZ_QUALITIES)
+subsequence.register_scale(
+	HIJAZ_NAME,
+	[0, 1, 4, 5, 7, 8, 10],
+	qualities=["major", "major", "diminished", "minor", "diminished", "augmented", "minor"],
+)
 
-# Verify the custom scale pitch classes resolve from D (pitch class 2).
-assert subsequence.intervals.scale_pitch_classes(2, HIJAZ_NAME) == [2, 3, 6, 7, 9, 10, 0]
-
-# Shared degree melody cycling over each section's active scale.
-melody_motif = subsequence.Motif(
-	events = [
-		subsequence.MotifEvent(beat = b, pitch = subsequence.Degree(d), duration = dur, velocity = vel)
+MELODY_MOTIF = subsequence.Motif(
+	events=[
+		subsequence.MotifEvent(beat=b, pitch=subsequence.Degree(d), duration=dur, velocity=vel)
 		for b, d, dur, vel in zip(
 			[0.0, 0.5, 1.0, 2.0, 2.5, 3.0],
 			[1, 2, 3, 5, 6, 7],
 			[0.4, 0.4, 0.75, 0.4, 0.4, 0.75],
-			[92, 78, 86, 94, 80, 84],
+			[90, 76, 84, 92, 78, 82],
 		)
 	],
-	length = 4.0,
+	length=4.0,
 )
 
-composition = subsequence.Composition(bpm = 110, key = "D", scale = "dorian", seed = 19)
-
+composition = subsequence.Composition(bpm=110, key="D", scale="dorian", seed=19)
 composition.form([
-	subsequence.Section("dorian", bars = 3, energy = 0.45, key = "D", scale = "dorian"),
-	subsequence.Section("phrygian", bars = 3, energy = 0.50, key = "D", scale = "phrygian"),
-	subsequence.Section("harmonic_minor", bars = 3, energy = 0.60, key = "D", scale = "harmonic_minor"),
-	subsequence.Section("melodic_minor", bars = 3, energy = 0.65, key = "D", scale = "melodic_minor"),
-	subsequence.Section("hijaz_custom", bars = 4, energy = 0.70, key = "D", scale = HIJAZ_NAME),
-])
+	subsequence.Section("dorian", bars=3, energy=0.45, key="D", scale="dorian"),
+	subsequence.Section("phrygian", bars=3, energy=0.5, key="D", scale="phrygian"),
+	subsequence.Section("harmonic_minor", bars=3, energy=0.6, key="D", scale="harmonic_minor"),
+	subsequence.Section("melodic_minor", bars=3, energy=0.65, key="D", scale="melodic_minor"),
+	subsequence.Section("hijaz_custom", bars=4, energy=0.7, key="D", scale=HIJAZ_NAME),
+], loop=True)
+composition.harmony(cycle_beats=4)
+composition.section_chords("dorian", subsequence.progression(["Dm7", "G7", "Dm7"], beats=4))
+composition.section_chords("phrygian", subsequence.progression(["Dm", "Eb", "Dm"], beats=4))
+composition.section_chords("harmonic_minor", subsequence.progression(["Dm", "Gm", "A7"], beats=4))
+composition.section_chords("melodic_minor", subsequence.progression(["Dm", "G7", "Bm7b5"], beats=4))
+composition.section_chords("hijaz_custom", subsequence.progression(["D", "Eb", "Cm", "D"], beats=4))
 
-# Bind explicit parallel-mode progressions to each dedicated section.
-composition.section_chords("dorian", subsequence.progression(["Dm7", "G7", "Dm7"], beats = 4))
-composition.section_chords("phrygian", subsequence.progression(["Dm", "Eb", "Dm"], beats = 4))
-composition.section_chords("harmonic_minor", subsequence.progression(["Dm", "Gm", "A7"], beats = 4))
-composition.section_chords("melodic_minor", subsequence.progression(["Dm", "G7", "Bm7b5"], beats = 4))
-composition.section_chords("hijaz_custom", subsequence.progression(["D", "Eb", "Cm", "D"], beats = 4))
 
-
-@composition.pattern(channel = CHORD_CHANNEL, beats = 4)
+@composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
 def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Sustain each section's explicitly bound chord progression."""
+	"""Sustain each section's modal chord progression smoothly."""
 
-	p.chord(chord, root = 60, duration = 3.5, velocity = 74)
+	p.strum(chord, root=60, count=4, spacing=0.04, direction="low_to_high", velocity=(62, 78), legato=0.9)
 
 
-@composition.pattern(channel = MELODY_CHANNEL, beats = 4)
+@composition.pattern(channel=MELODY_CHANNEL, beats=4)
 def mode_melody (p: subsequence.PatternBuilder) -> None:
 
-	"""Play the identical degree motif against each section's mode (including hijaz_custom)."""
+	"""Resolve the identical degree motif inside each active mode."""
 
-	p.motif(melody_motif, root = 62, fit = 0.0)
+	p.motif(MELODY_MOTIF, root=62, fit=0.0)
 
 
-@composition.pattern(channel = DRONE_CHANNEL, beats = 4)
+@composition.pattern(channel=DRONE_CHANNEL, beats=4)
 def drone (p: subsequence.PatternBuilder) -> None:
 
-	"""Keep a fixed absolute D3 drone sounding across all sections."""
+	"""Anchor all five modal colours over a gentle low D drone."""
 
-	p.note(DRONE_MIDI, beat = 0.0, duration = 3.85, velocity = 64)
+	p.note(50, beat=0.0, duration=3.8, velocity=(58, 68))
 
 
 if __name__ == "__main__":
 
-	composition.render(bars = 16, filename = OUTPUT_MIDI, split_channels = False)
+	composition.render(bars=16, filename=OUTPUT_MIDI, split_channels=False)

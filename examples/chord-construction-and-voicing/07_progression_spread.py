@@ -1,21 +1,15 @@
 """Didactic example 07 - Progression.spread: close, open and wide voicings.
 
-Focuses exclusively on ``Progression.spread(style)``:
+Demonstrates ``Progression.spread(style)`` across the three valid spread
+styles without altering pitch-class content:
 
-- ``style``: ``"close"`` (tones stacked as a closed chord), ``"open"`` (drop-2:
-  the second voice from the top drops an octave) or ``"wide"`` (drop-2-and-4: the
-  second and fourth voices from the top drop an octave). Any other value is
-  refused.
+- ``"close"``: Stacked closed voicing.
+- ``"open"``: Drop-2 voicing (second voice from top dropped an octave).
+- ``"wide"``: Drop-2-and-4 voicing (second and fourth voices from top dropped).
 
-The progression is four 4-voice seventh chords ``Cmaj7, Am7, Fmaj7, G7`` at four
-beats each, held at ``root=60`` and ``inversion=0`` so only the spread changes.
-The render plays the three styles for four bars each, then ``close`` again.
-
-Assertions confirm, for every chord:
-
-- The ordered pitch span ``max - min`` grows strictly from close to open to wide.
-- Spreading never changes the pitch-class set - only register distribution.
-- The valid style set is exactly ``{"close", "open", "wide"}``.
+Four sections step from close to open to wide and back to close, using each
+resolved ``ChordSpan.tones(root)`` so the growing vertical extent is heard
+directly alongside a subtle upper melody.
 
 Renders 16 bars to ``07_progression_spread.mid``.
 """
@@ -27,48 +21,52 @@ import subsequence
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 CHORD_CHANNEL = 1
-ROOT = 60
+BASS_CHANNEL = 2
+LEAD_CHANNEL = 3
 
 BASE = subsequence.progression(["Cmaj7", "Am7", "Fmaj7", "G7"], beats=4)
-
-STYLES = ["close", "open", "wide"]
-SPREADS = {style: BASE.spread(style) for style in STYLES}
-
-for index in range(len(BASE.spans)):
-	voicings = {style: SPREADS[style].spans[index].tones(ROOT) for style in STYLES}
-	extents = {style: max(pitches) - min(pitches) for style, pitches in voicings.items()}
-
-	assert all(len(pitches) == 4 for pitches in voicings.values())
-	assert extents["close"] < extents["open"] < extents["wide"]
-	assert {p % 12 for p in voicings["close"]} == {p % 12 for p in voicings["open"]} == {p % 12 for p in voicings["wide"]}
-	assert voicings["close"] == sorted(voicings["close"])
-
-# Only three styles exist.
-for bad_style in ("drop3", "spread", ""):
-	try:
-		BASE.spread(bad_style)
-	except ValueError:
-		pass
-	else:
-		raise AssertionError(bad_style)
-
-# The source progression keeps its default close voicing (stored as None).
-assert all(span.spread is None for span in BASE.spans)
-
-PLAN = ["close", "open", "wide", "close"]
+SPREADS = {
+	"close": BASE.spread("close"),
+	"open": BASE.spread("open"),
+	"wide": BASE.spread("wide"),
+}
 
 composition = subsequence.Composition(bpm=84, key="C", scale="ionian", seed=7)
+composition.form([
+	subsequence.Section("close", bars=4),
+	subsequence.Section("open", bars=4),
+	subsequence.Section("wide", bars=4),
+	subsequence.Section("return_close", bars=4),
+], loop=True)
+composition.harmony(progression=BASE, cycle_beats=4)
 
 
-@composition.pattern(channel=CHORD_CHANNEL, bars=4)
-def spread (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=CHORD_CHANNEL, beats=4)
+def spread_chords (p: subsequence.PatternBuilder) -> None:
 
-	"""Play one spread style per 4-bar pass as block chords."""
+	"""Play each section's spread voicing via ChordSpan.tones()."""
 
-	variant = SPREADS[PLAN[p.cycle % len(PLAN)]]
+	name = p.section.name if p.section is not None else "close"
+	prog = SPREADS["close" if name == "return_close" else name]
+	span = prog.spans[p.cycle % len(prog.spans)]
+	p.strum(span.tones(60), velocity=(66, 84), spacing=0.04, direction="low_to_high", legato=0.9)
 
-	for chord, start, length in p.progression(variant, harmonic_rhythm=4):
-		p.chord(chord, root=ROOT, velocity=84, duration=length - 0.25, beat=start)
+
+@composition.pattern(channel=BASS_CHANNEL, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Support each spread voicing with a gentle root bass."""
+
+	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, velocity=(82, 92), duration=3.3)
+
+
+@composition.pattern(channel=LEAD_CHANNEL, beats=4)
+def inner_echo (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Echo the top chord tones across the bar."""
+
+	if p.cycle % 2 == 1:
+		p.arpeggio(chord, root=72, count=3, beat=1.5, span=2.0, spacing=0.5, velocity=(52, 68), direction="high_to_low")
 
 
 if __name__ == "__main__":

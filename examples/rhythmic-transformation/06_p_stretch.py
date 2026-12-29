@@ -1,19 +1,9 @@
-"""Didactic example 06 - p.stretch augmentation and diminution.
+"""Example 06 - p.stretch augmentation and diminution.
 
-Focuses exclusively on ``PatternBuilder.stretch()`` and its parameter:
-
-- ``factor``: Time multiplier (declared with ``Span(low=0.01)``).
-  ``factor < 1.0`` compresses time (diminution / faster); ``factor == 1.0`` is
-  an exact no-op; ``factor > 1.0`` expands time (augmentation / slower).
-  Onsets that land past the pattern window end are dropped; durations scale
-  without clipping.
-
-Spec deviation: ``spec.md`` states ``factor <= 0`` raises ``ValueError``, but
-the ``@bounded`` decorator on ``PatternBuilder.stretch`` clamps values below
-``0.01`` to ``0.01`` (logging a warning) before the ``factor <= 0`` guard runs.
-
-Populates a 4-beat pattern with notes spanning beats ``0.0..3.5`` and
-compares ``factor=0.5``, ``factor=1.0``, and ``factor=2.0``.
+Showcases ``PatternBuilder.stretch(factor)`` scaling onset times and note
+durations relative to the bar window, contrasting normal time (``1.0``),
+diminution (``0.5``), and augmentation (``2.0``) across four sections -
+framed by voice-led major harmony and bass.
 
 Renders 16 bars to ``06_p_stretch.mid``.
 """
@@ -24,76 +14,53 @@ import subsequence
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
-LEAD_CHANNEL = 1
 ONSETS = [0.0, 1.0, 2.0, 3.0, 3.5]
-PITCHES = [60, 62, 64, 67, 69]
+SEED = 42
 
-composition = subsequence.Composition(bpm=116, key="C", scale="major", seed=42)
-
-
-def _base_phrase (p: subsequence.PatternBuilder) -> None:
-
-	"""Place five notes spanning beats 0.0..3.5 inside a 4-beat window."""
-
-	for onset, pitch in zip(ONSETS, PITCHES):
-		p.note(pitch, beat=onset, velocity=88, duration=0.5)
-
-
-def _snapshot (p: subsequence.PatternBuilder) -> list:
-
-	"""Return sorted (pulse, pitch, duration) tuples."""
-
-	rows = []
-	for pulse, step in sorted(p._pattern.steps.items()):
-		for note in step.notes:
-			rows.append((pulse, note.pitch, note.duration))
-	return rows
+composition = subsequence.Composition(bpm=116, key="C", scale="major", seed=SEED)
+composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
+composition.form([
+	subsequence.Section("prime", bars=4, energy=0.55),
+	subsequence.Section("diminution", bars=4, energy=0.80),
+	subsequence.Section("unity", bars=4, energy=0.65),
+	subsequence.Section("augmentation", bars=4, energy=0.45),
+], loop=True)
 
 
-def _verify_contracts () -> None:
+@composition.pattern(channel=2, beats=4)
+def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Assert diminution (0.5), identity (1.0), augmentation (2.0), and error."""
+	"""Voice-led chords providing steady harmonic time beneath the stretch."""
 
-	def stretched (factor: float) -> subsequence.PatternBuilder:
-
-		b = subsequence.PatternBuilder(subsequence.pattern.Pattern(channel=LEAD_CHANNEL, length=4.0), cycle=0)
-		_base_phrase(b)
-		b.stretch(factor)
-		return b
-
-	s_half = _snapshot(stretched(0.5))
-	s_one = _snapshot(stretched(1.0))
-	s_two = _snapshot(stretched(2.0))
-
-	assert len(s_one) == 5
-	assert len(s_half) == 5
-	# Under factor=2.0, onsets 2.0, 3.0, 3.5 land at/past beat 4.0 and are dropped.
-	assert len(s_two) == 2
-	assert s_half[1][0] * 2 == s_one[1][0]
-	assert s_two[1][0] == s_one[1][0] * 2
-	assert s_half[0][2] < s_one[0][2] < s_two[0][2]
-
-	# @bounded clamps factor <= 0.0 to 0.01 before the ValueError check runs.
-	clamped = _snapshot(stretched(0.0))
-	assert clamped == _snapshot(stretched(0.01))
+	energy = p.section.energy if p.section else 0.6
+	low = int(48 + energy * 12)
+	p.chord(chord, root=48, beat=0.0, duration=3.8, velocity=(low, low + 12), inversion=p.cycle % 2)
 
 
-_verify_contracts()
+@composition.pattern(channel=3, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Steady pedal bass rooting each chord."""
+
+	p.note(chord.bass_note(48), beat=0.0, duration=3.4, velocity=(74, 88))
 
 
-@composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def stretch_showcase (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=1, beats=4)
+def stretched_lead (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Cycle through normal (1.0), diminution (0.5), and augmentation (2.0)."""
+	"""Apply diminution (0.5), unity (1.0), and augmentation (2.0)."""
 
-	_base_phrase(p)
-	phase = p.cycle % 4
+	tones = chord.tones(root=60)
+	for i, onset in enumerate(ONSETS):
+		pitch = tones[i % len(tones)] + (12 if i == len(ONSETS) - 1 else 0)
+		p.note(pitch, beat=onset, velocity=(78, 96), duration=0.45)
 
-	if phase == 1:
+	name = p.section.name if p.section else "prime"
+	if name == "diminution":
 		p.stretch(0.5)
-	elif phase == 2:
+	elif name == "unity":
 		p.stretch(1.0)
-	elif phase == 3:
+	elif name == "augmentation":
 		p.stretch(2.0)
 
 

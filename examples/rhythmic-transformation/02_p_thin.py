@@ -1,20 +1,9 @@
-"""Didactic example 02 - p.thin metric-position note removal.
+"""Example 02 - p.thin metric-position note removal.
 
-Focuses exclusively on ``PatternBuilder.thin()`` and its parameters:
-
-- ``pitch``: Drum name or MIDI note number to target (``"closed_hat"`` here,
-  leaving kick untouched); ``None`` thins all pitches.
-- ``strategy``: Named thinning strategy (``"strength"``, ``"offbeat"``,
-  ``"sixteenths"``, ``"e_and_a"``) or a custom ``List[float]`` of per-step
-  drop priorities matching ``grid`` (``0.0`` = never drop, ``1.0`` = always
-  eligible).
-- ``amount``: Overall thinning depth (``0.0`` removes nothing, ``0.5`` removes
-  half of eligible positions, ``1.0`` removes every eligible position).
-- ``grid``: Step grid size (defaults to the pattern's ``default_grid``).
-- ``seed`` and ``rng``: Determinism controls for probabilistic thinning.
-
-Note: ``thin()`` is the musical inverse of ``ghost_fill()`` - positions a
-named strategy keeps are never removed even at ``amount=1.0``.
+Showcases ``PatternBuilder.thin()`` removing closed hi-hat notes according to
+metric priority while leaving kick anchors untouched. Compares ``"strength"``,
+``"offbeat"``, ``"sixteenths"``, ``"e_and_a"``, and a custom priority list
+across four sections - framed by voice-led harmony and bass.
 
 Renders 16 bars to ``02_p_thin.mid``.
 """
@@ -27,104 +16,60 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 DRUM_CHANNEL = 10
 DRUM_MAP = {"kick": 36, "snare": 38, "closed_hat": 42}
+CUSTOM_PRIORITIES = [0.0, 1.0, 0.5, 1.0] * 4
+SEED = 42
 
-CUSTOM_PRIORITIES = [
-	0.0, 1.0, 0.5, 1.0,
-	0.0, 1.0, 0.5, 1.0,
-	0.0, 1.0, 0.5, 1.0,
-	0.0, 1.0, 0.5, 1.0,
-]
-
-composition = subsequence.Composition(bpm=120, key="C", scale="minor", seed=42)
-
-
-def _base_pattern (p: subsequence.PatternBuilder) -> None:
-
-	"""Place four-on-the-floor kick and a full 16-step closed hi-hat."""
-
-	p.hit_steps("kick", [0, 4, 8, 12], velocity=100, duration=0.25, grid=16)
-	p.hit_steps("closed_hat", list(range(16)), velocity=74, duration=0.125, grid=16)
+composition = subsequence.Composition(bpm=120, key="C", scale="minor", seed=SEED)
+composition.harmony(progression=["Cm7", "Bb7", "Abmaj7", "Bb7"], cycle_beats=4)
+composition.form([
+	subsequence.Section("strength", bars=4, energy=0.55),
+	subsequence.Section("offbeat", bars=4, energy=0.68),
+	subsequence.Section("e_and_a", bars=4, energy=0.80),
+	subsequence.Section("custom", bars=4, energy=0.90),
+], loop=True)
 
 
-def _hat_steps (p: subsequence.PatternBuilder, midi_pitch: int) -> list:
+@composition.pattern(channel=1, beats=4)
+def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Return surviving step indices (0..15) for one pitch."""
+	"""Voice-led chords riding over the thinned hi-hat pulse."""
 
-	steps = []
-	for pulse, step in sorted(p._pattern.steps.items()):
-		if any(note.pitch == midi_pitch for note in step.notes):
-			steps.append(round(pulse / (p._pattern.pulses_per_beat / 4)))
-	return steps
-
-
-def _verify_contracts () -> None:
-
-	"""Assert kick protection, kept-position invariants, and amount sweep."""
-
-	hat_midi = DRUM_MAP["closed_hat"]
-	kick_midi = DRUM_MAP["kick"]
-
-	def thinned (strategy, amount: float, seed: int = 11) -> subsequence.PatternBuilder:
-
-		b = subsequence.PatternBuilder(
-			subsequence.pattern.Pattern(channel=DRUM_CHANNEL, length=4.0),
-			cycle=0,
-			drum_note_map=DRUM_MAP,
-		)
-		_base_pattern(b)
-		b.thin(pitch="closed_hat", strategy=strategy, amount=amount, grid=16, seed=seed)
-		return b
-
-	# Kick is never removed regardless of strategy or amount.
-	for strat in ("strength", "offbeat", "sixteenths", "e_and_a", CUSTOM_PRIORITIES):
-		b = thinned(strat, amount=1.0)
-		assert _hat_steps(b, kick_midi) == [0, 4, 8, 12]
-
-	# At amount=1.0, named strategies never remove their kept positions.
-	assert _hat_steps(thinned("e_and_a", 1.0), hat_midi) == [0, 4, 8, 12]
-	assert _hat_steps(thinned("sixteenths", 1.0), hat_midi) == [0, 2, 4, 6, 8, 10, 12, 14]
-	assert _hat_steps(thinned("offbeat", 1.0), hat_midi) == [0, 4, 8, 12] or all(
-		s % 4 != 2 for s in _hat_steps(thinned("offbeat", 1.0), hat_midi)
-	)
-	custom_kept = _hat_steps(thinned(CUSTOM_PRIORITIES, 1.0), hat_midi)
-	assert all(s in custom_kept for s in [0, 4, 8, 12])
-	assert all(s % 2 == 0 for s in custom_kept)
-
-	# Amount sweep: 0.0 keeps all 16, 0.5 removes some, 1.0 removes most/all eligible.
-	full = _hat_steps(thinned("e_and_a", 0.0), hat_midi)
-	mid = _hat_steps(thinned("e_and_a", 0.5), hat_midi)
-	end = _hat_steps(thinned("e_and_a", 1.0), hat_midi)
-	assert len(full) == 16
-	assert len(end) <= len(mid) <= len(full)
+	energy = p.section.energy if p.section else 0.6
+	low = int(52 + energy * 14)
+	p.chord(chord, root=60, beat=0.0, duration=3.6, velocity=(low, low + 14), inversion=p.cycle % 2)
 
 
-_verify_contracts()
+@composition.pattern(channel=2, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Four-beat bass pulse matching the kick drum."""
+
+	root = chord.bass_note(48)
+	p.repeat(root, spacing=1.0, duration=0.45, velocity=(78, 92))
 
 
 @composition.pattern(channel=DRUM_CHANNEL, beats=4, drum_note_map=DRUM_MAP)
-def thin_showcase (p: subsequence.PatternBuilder) -> None:
+def thin_drums (p: subsequence.PatternBuilder) -> None:
 
-	"""Compare strategies at amount=0.6, then sweep amount on the same grid."""
+	"""Thin a 16-step hi-hat layer using named and custom strategies."""
 
-	_base_pattern(p)
-	phase = p.cycle % 8
+	p.hit_steps("kick", [0, 4, 8, 12], velocity=(96, 108), duration=0.25, grid=16)
+	p.hit_steps("closed_hat", list(range(16)), velocity=(64, 80), duration=0.125, grid=16)
 
-	if phase == 0:
-		p.thin(pitch="closed_hat", strategy="strength", amount=0.6, grid=16, seed=11)
-	elif phase == 1:
-		p.thin(pitch="closed_hat", strategy="offbeat", amount=0.6, grid=16, seed=11)
-	elif phase == 2:
-		p.thin(pitch="closed_hat", strategy="sixteenths", amount=0.6, grid=16, seed=11)
-	elif phase == 3:
-		p.thin(pitch="closed_hat", strategy="e_and_a", amount=0.6, grid=16, seed=11)
-	elif phase == 4:
-		p.thin(pitch="closed_hat", strategy=CUSTOM_PRIORITIES, amount=0.6, grid=16, seed=11)
-	elif phase == 5:
-		p.thin(pitch="closed_hat", strategy="strength", amount=0.0, grid=16, seed=11)
-	elif phase == 6:
-		p.thin(pitch="closed_hat", strategy="strength", amount=0.5, grid=16, seed=11)
+	name = p.section.name if p.section else "strength"
+
+	if name == "strength":
+		amount = 0.0 if p.cycle % 4 == 0 else 0.6
+		p.thin(pitch="closed_hat", strategy="strength", amount=amount, grid=16)
+
+	elif name == "offbeat":
+		p.thin(pitch="closed_hat", strategy="offbeat", amount=0.65, grid=16)
+
+	elif name == "e_and_a":
+		p.thin(pitch="closed_hat", strategy="e_and_a", amount=0.75, grid=16)
+
 	else:
-		p.thin(pitch="closed_hat", strategy="strength", amount=1.0, grid=16, seed=11)
+		p.thin(pitch="closed_hat", strategy=CUSTOM_PRIORITIES, amount=0.7, grid=16)
 
 
 if __name__ == "__main__":

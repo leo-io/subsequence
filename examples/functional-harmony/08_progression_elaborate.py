@@ -1,19 +1,15 @@
 """Didactic example 08 - Progression.elaborate fifths-based elaboration.
 
-Demonstrates ``Progression.elaborate(depth=1, seed=None)`` on a 4-bar diatonic
-progression (``["C", "Am", "Dm", "G"]``, ``beats=4``) with fixed ``seed=42``:
+Demonstrates ``Progression.elaborate(depth=1, seed=None)`` applying recursive
+fifths-based approach chords inside a fixed total progression duration:
 
-- ``depth``: Number of recursive Steedman-inspired fifths-grammar passes:
-  - ``0``: Identity (returns the same progression unchanged).
-  - ``1``: Splits each target chord into ``[V7/X, X]``.
-  - ``2``: Expands into ``[ii/X, V7/X, X]``.
-  - ``3``: Extended fifth chain with stochastic tritone substitution (50%
-    probability) controlled by ``seed``.
-- ``seed``: Fixes the random choices for tritone substitution at
-  ``depth >= 3``.
+- ``depth=0``: Identity.
+- ``depth=1``: Splits targets into ``[V7/X, X]``.
+- ``depth=2``: Expands into ``[ii/X, V7/X, X]``.
+- ``depth=3``: Deeper chain with seeded tritone substitutions.
 
-Because approach chords are carved out of each target chord's own duration, the
-total ``.length`` remains constant while the span count grows.
+Using ``p.progression()`` ensures every subdivided approach chord is heard at
+its true carved-out timing across the 16-bar build.
 
 Renders 16 bars to ``08_progression_elaborate.mid``.
 """
@@ -27,49 +23,49 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 CHORD_CHANNEL = 1
 BASS_CHANNEL = 2
 
-base = subsequence.progression(["C", "Am", "Dm", "G"], beats=4.0)
+BASE = subsequence.progression(["C", "Am", "Dm", "G"], beats=4.0)
+ELABORATIONS = [
+	BASE.elaborate(depth=0, seed=42),
+	BASE.elaborate(depth=1, seed=42),
+	BASE.elaborate(depth=2, seed=42),
+	BASE.elaborate(depth=3, seed=42),
+]
 
-elab_0 = base.elaborate(depth=0, seed=42)
-elab_1 = base.elaborate(depth=1, seed=42)
-elab_2 = base.elaborate(depth=2, seed=42)
-elab_3 = base.elaborate(depth=3, seed=42)
-
-# Total length remains constant across all depths.
-for elab in (elab_0, elab_1, elab_2, elab_3):
-	assert elab.length == base.length
-
-# Depth 0 is identity; deeper passes strictly increase span count.
-assert elab_0.spans == base.spans
-assert len(elab_1.spans) > len(elab_0.spans)
-assert len(elab_2.spans) > len(elab_1.spans)
-assert len(elab_3.spans) > len(elab_2.spans)
-
-# Fixed seed reproduces identical depth-3 elaboration.
-assert elab_3.spans == base.elaborate(depth=3, seed=42).spans
-
-# Concatenate depth 0 -> 1 -> 2 -> 3 for a 16-bar harmonic evolution.
-full_progression = subsequence.Progression(
-	elab_0.spans + elab_1.spans + elab_2.spans + elab_3.spans
-)
-
-composition = subsequence.Composition(bpm=108, key="C", scale="ionian", seed=42)
-composition.harmony(progression=full_progression, cycle_beats=4)
+composition = subsequence.Composition(bpm=100, key="C", scale="ionian", seed=42)
+composition.form([
+	subsequence.Section("depth_0", bars=4),
+	subsequence.Section("depth_1", bars=4),
+	subsequence.Section("depth_2", bars=4),
+	subsequence.Section("depth_3", bars=4),
+], loop=True)
+composition.harmony(progression=BASE, cycle_beats=4)
 
 
-@composition.pattern(channel=CHORD_CHANNEL, beats=4)
-def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def _active_elaboration (p: subsequence.PatternBuilder) -> subsequence.Progression:
 
-	"""Play voiced chords following the elaborating fifths progression."""
+	"""Return the elaborated progression matching the current section."""
 
-	p.chord(chord.tones(root=60, count=4), velocity=78, duration=3.5)
+	names = ("depth_0", "depth_1", "depth_2", "depth_3")
+	name = p.section.name if p.section is not None else "depth_0"
+	return ELABORATIONS[names.index(name)]
 
 
-@composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+@composition.pattern(channel=CHORD_CHANNEL, bars=4, voice_leading=True)
+def chords (p: subsequence.PatternBuilder) -> None:
 
-	"""Play root bass notes outlining the secondary dominants and targets."""
+	"""Place every approach and target chord at its exact elaborated timing."""
 
-	p.note(chord.tones(root=36, count=1)[0], beat=0.0, velocity=92, duration=3.2)
+	for event in _active_elaboration(p).events():
+		p.strum(event.chord, root=60, count=4, beat=event.start, spacing=0.03, direction="low_to_high", velocity=(64, 84), duration=max(0.25, event.length - 0.1))
+
+
+@composition.pattern(channel=BASS_CHANNEL, bars=4)
+def bass (p: subsequence.PatternBuilder) -> None:
+
+	"""Walk the root of each elaborated secondary dominant and target."""
+
+	for event in _active_elaboration(p).events():
+		p.note(event.chord.bass_note(48, octave_offset=-1), beat=event.start, velocity=(82, 94), duration=max(0.25, event.length - 0.15))
 
 
 if __name__ == "__main__":

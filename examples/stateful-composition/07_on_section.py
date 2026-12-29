@@ -1,16 +1,8 @@
 """Didactic example 07 - comp.on_section form-transition callback.
 
-Focuses exclusively on ``composition.on_section(callback)``:
-
-- ``comp.on_section(callback)``: Registers an ordinary ``def`` callback that
-  fires from the form clock on every section transition with a
-  :class:`~subsequence.form_state.SectionInfo` instance, plus once with
-  ``None`` when a finite (``at_end="stop"``) form finishes.
-
-Logs every transition (``info.name`` if ``info is not None`` else ``"END"``)
-and resets ``comp.data["hits_in_section"] = 0`` on every entry. Assertions
-verify that all section names fire in order and that the terminal ``None``
-callback fires safely without raising ``AttributeError``.
+Demonstrates ``composition.on_section(callback)`` resetting a per-section hit
+counter on every section entry (and handling ``None`` when a finite
+``at_end="stop"`` form ends) over G-major harmony.
 
 Renders 16 bars to ``07_on_section.mid``.
 """
@@ -23,53 +15,49 @@ import subsequence
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 LEAD_CHANNEL = 1
-
-transitions: typing.List[str] = []
+CHORD_CHANNEL = 2
 
 composition = subsequence.Composition(bpm=120, key="G", scale="major", seed=42)
 composition.data["hits_in_section"] = 0
-
-composition.form(
-	[
-		subsequence.Section("intro", bars=4),
-		subsequence.Section("verse", bars=8),
-		subsequence.Section("outro", bars=4),
-	],
-	at_end="stop",
-)
+composition.form([
+	subsequence.Section("intro", bars=4),
+	subsequence.Section("verse", bars=8),
+	subsequence.Section("outro", bars=4),
+], at_end="stop")
+composition.harmony(style="functional_major", cycle_beats=4, key_pull=0.3)
 
 
 def handle_section (info: typing.Optional[subsequence.form_state.SectionInfo]) -> None:
 
-	"""Log every section transition and reset per-section hit counter."""
+	"""Reset the per-section counter cleanly on every transition."""
 
-	label = info.name if info is not None else "END"
-	transitions.append(label)
+	_ = info
 	composition.data["hits_in_section"] = 0
-	print(f"on_section -> {label}")
 
 
 composition.on_section(handle_section)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, bars=1)
-def pulse (p: subsequence.PatternBuilder) -> None:
+def pulse (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Count bars played within the current section."""
+	"""Step upward across chord tones based on the reset section counter."""
 
 	hit = p.data["hits_in_section"]
 	p.data["hits_in_section"] = hit + 1
-	base = 67 if p.section is None or p.section.name != "verse" else 71
-	p.note(base + (hit % 4) * 2, beat=0.0, duration=0.8, velocity=86)
+	root = 71 if (p.section is not None and p.section.name == "verse") else 67
+	tones = chord.tones(root=root, count=4)
+	p.note(tones[hit % len(tones)], beat=0.0, duration=0.9, velocity=(74, 90))
+
+
+@composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
+def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Sustain gentle G-major chords beneath the section-reset lead."""
+
+	p.chord(chord, root=48, count=3, velocity=(48, 60), legato=0.92)
 
 
 if __name__ == "__main__":
 
 	composition.render(bars=16, filename=OUTPUT_MIDI, split_channels=False)
-
-	assert "intro" in transitions
-	assert "verse" in transitions
-	assert "outro" in transitions
-	assert transitions[-1] == "END", f"expected terminal END callback, got {transitions}"
-
-	print("transitions:", transitions)

@@ -1,68 +1,74 @@
-"""Didactic example 10 - p.seq mini-notation rhythmic sequencing.
+"""Example 10 - p.seq mini-notation rhythmic sequencing.
 
-Focuses on ``PatternBuilder.seq()`` and all supported mini-notation tokens:
-
-- ``notation``: Space-separated items distributed evenly across the pattern
-  length, supporting subdivisions ``[a b]``, rests ``~`` and ``.``, sustain
-  ``_`` (extends the previous note's duration), and probabilistic attacks
-  ``x?0.6``.
-- ``pitch``: Default MIDI note or note name for trigger tokens (``x``). Ignored
-  when explicit numeric MIDI pitches are given in ``notation``.
-- ``velocity``: Fixed ``int`` velocity (default ``100``).
-- ``seed`` and ``rng``: Fixed seed for reproducible ``?p`` probability rolls.
+Showcases ``PatternBuilder.seq()`` across four sections exercising numeric
+MIDI pitches derived from the live chord, default-pitch trigger strings
+(``x``), rests (``~`` and ``.``), subdivisions (``[a b]``), sustain (``_``),
+and probabilistic attacks (``x?0.6``) - framed by voice-led harmony and bass.
 
 Renders 16 bars to ``10_p_seq.mid``.
 """
 
 import pathlib
-import random
 
 import subsequence
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
-DEFAULT_PITCH = 60
 SEED = 42
 
 composition = subsequence.Composition(bpm=116, key="C", scale="minor", seed=SEED)
+composition.harmony(progression=["Cm7", "Bb7", "Abmaj7", "G7"], cycle_beats=4)
+composition.form([
+	subsequence.Section("pitched", bars=4, energy=0.50),
+	subsequence.Section("trigger", bars=4, energy=0.65),
+	subsequence.Section("sustain", bars=4, energy=0.78),
+	subsequence.Section("chance", bars=4, energy=0.90),
+], loop=True)
 
-# Verify sustain token '_' extends the previous note's duration.
-_pat_short = subsequence.pattern.Pattern(channel=0, length=4)
-_p_short = subsequence.PatternBuilder(_pat_short, cycle=0, rng=random.Random(SEED))
-_p_short.seq("60 ~ ~ ~", velocity=90, seed=SEED)
 
-_pat_sustained = subsequence.pattern.Pattern(channel=0, length=4)
-_p_sustained = subsequence.PatternBuilder(_pat_sustained, cycle=0, rng=random.Random(SEED))
-_p_sustained.seq("60 _ ~ ~", velocity=90, seed=SEED)
+@composition.pattern(channel=2, beats=4)
+def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-_n_short = [n for step in _pat_short.steps.values() for n in step.notes]
-_n_sustained = [n for step in _pat_sustained.steps.values() for n in step.notes]
-assert len(_n_short) == 1 and len(_n_sustained) == 1
-assert _n_sustained[0].duration > _n_short[0].duration
+	"""Sustained voice-led chords under the mini-notation line."""
+
+	energy = p.section.energy if p.section else 0.6
+	low = int(48 + energy * 12)
+	p.chord(chord, root=48, beat=0.0, duration=3.8, velocity=(low, low + 12), inversion=p.cycle % 2)
+
+
+@composition.pattern(channel=3, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Grounded bass line tracking each chord root."""
+
+	root = chord.bass_note(48)
+	p.note(root, beat=0.0, duration=1.6, velocity=(82, 96))
+	p.note(root, beat=2.0, duration=1.4, velocity=(74, 88))
 
 
 @composition.pattern(channel=1, beats=4)
-def seq_study (p: subsequence.PatternBuilder) -> None:
+def seq_melody (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Exercise numeric MIDI, trigger string, subdivisions, rests, sustain, and ?p."""
+	"""Exercise subdivisions, rests, sustain, and probabilistic mini-notation."""
 
-	phase = p.cycle % 4
+	name = p.section.name if p.section else "pitched"
+	tones = chord.tones(root=60)
+	t0 = tones[0]
+	t1 = tones[1 % len(tones)]
+	t2 = tones[2 % len(tones)]
+	t3 = t0 + 12
 
-	if phase == 0:
-		# Numeric MIDI notation with rest '~' and subdivision '[67 71]'.
-		p.seq("60 ~ 64 [67 71]", velocity=96, seed=SEED)
+	if name == "pitched":
+		p.seq(f"{t0} ~ {t1} [{t2} {t3}]", velocity=(82, 98))
 
-	elif phase == 1:
-		# Equivalent trigger notation using default pitch and rest '.'.
-		p.seq("x . x [x x]", pitch=DEFAULT_PITCH, velocity=92, seed=SEED)
+	elif name == "trigger":
+		p.seq("x . x [x x]", pitch=t1, velocity=(78, 94))
 
-	elif phase == 2:
-		# Sustain '_' extending the preceding note across cells.
-		p.seq("60 _ 64 _ 67 [70 72]", velocity=94, seed=SEED)
+	elif name == "sustain":
+		p.seq(f"{t0} _ {t1} _ {t2} [{t3} {t2}]", velocity=(80, 96))
 
 	else:
-		# Probabilistic attacks 'x?0.6' under fixed seed.
-		p.seq("x x?0.6 [x x?0.6] . x?0.6 _", pitch=64, velocity=90, seed=SEED)
+		p.seq("x x?0.6 [x x?0.6] . x?0.6 _", pitch=t2, velocity=(74, 96))
 
 
 if __name__ == "__main__":

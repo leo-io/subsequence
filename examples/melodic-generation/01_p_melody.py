@@ -1,133 +1,68 @@
 """Didactic example 01 - p.melody stateful melodic line generation.
 
-Focuses exclusively on ``PatternBuilder.melody()`` and every one of its
-parameters and determinism interactions:
+Demonstrates ``PatternBuilder.melody()`` with persistent ``MelodicState``
+history across four sections varying ``spacing``, ``velocity`` ranges,
+``duration``, ``chord_tones``, and seeded determinism.
 
-- ``state``: Persistent module-level ``MelodicState`` carrying pitch history
-  across bar boundaries so interval expectations continue across bar lines.
-- ``spacing``: Beat interval between generated note onsets (quarter notes
-  ``1.0``, eighth notes ``0.5``, sixteenth notes ``0.25``).
-- ``velocity``: Both a fixed ``int`` level and a ``(low, high)`` uniform
-  random range drawn per onset.
-- ``duration``: Gate length in beats, from crisp staccato (``0.14``) to
-  sustained tenuto (``0.85``).
-- ``chord_tones``: MIDI pitches from the active ``Chord`` (``chord.tones()``)
-  giving harmonic pull, contrasted with ``chord_tones=None`` (pure scale walk).
-- ``seed`` and ``rng``:
-  - ``rng``: An explicit ``random.Random`` stream advancing across calls.
-  - ``seed``: Fixes the uniform random rolls for that call, NOT the output
-    pitches in isolation. Exact phrase repetition requires identical scoring
-    inputs as well (same pool, same ``history``, and invariant ``chord_tones``).
-    When ``chord_tones`` follows changing harmony, the same ``seed`` and cleared
-    ``history`` re-draw against new chord weights, adapting the phrase to each
-    chord rather than repeating literal MIDI notes.
+Paired with voice-led Dorian harmony and a grounded bass line.
 
 Renders 16 bars to ``01_p_melody.mid``.
 """
 
 import pathlib
-import random
 
 import subsequence
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 LEAD_CHANNEL = 1
-OSTINATO_CHANNEL = 2
+CHORD_CHANNEL = 2
+BASS_CHANNEL = 3
 
 composition = subsequence.Composition(bpm=116, key="D", scale="dorian", seed=42)
+composition.form([
+	subsequence.Section("eighth_walk", bars=4),
+	subsequence.Section("sixteenth_flurry", bars=4),
+	subsequence.Section("quarter_cantabile", bars=4),
+	subsequence.Section("closing_line", bars=4),
+], loop=True)
 composition.harmony(style="dorian_minor", cycle_beats=4, key_pull=0.35)
 
-# Persistent module-level states survive pattern rebuilds each bar.
-lead_state = subsequence.MelodicState(low=60, high=79, chord_weight=0.6)
-ostinato_state = subsequence.MelodicState(low=48, high=64, chord_weight=0.6)
-stream_rng = random.Random(108)
+LEAD_STATE = subsequence.MelodicState(low=60, high=79, chord_weight=0.6)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
 def lead (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Cycle through spacing, velocity, duration, chord_tones, and rng settings."""
+	"""Vary spacing, velocity, duration, and chord_tones across sections."""
 
-	phase = p.cycle % 4
+	sec_name = p.section.name if p.section is not None else "eighth_walk"
 	active_tones = chord.tones(root=60, count=4)
 
-	if phase == 0:
-		# Phase 0: eighth-note spacing, fixed int velocity, crisp duration, chord context.
-		p.melody(
-			state=lead_state,
-			spacing=0.5,
-			velocity=86,
-			duration=0.35,
-			chord_tones=active_tones,
-		)
-
-	elif phase == 1:
-		# Phase 1: sixteenth-note spacing, dynamic (low, high) velocity tuple, short gate.
-		p.melody(
-			state=lead_state,
-			spacing=0.25,
-			velocity=(64, 106),
-			duration=0.14,
-			chord_tones=active_tones,
-		)
-
-	elif phase == 2:
-		# Phase 2: quarter-note spacing, sustained duration, no chord pull (chord_tones=None).
-		p.melody(
-			state=lead_state,
-			spacing=1.0,
-			velocity=(78, 96),
-			duration=0.85,
-			chord_tones=None,
-		)
-
+	if sec_name == "eighth_walk":
+		p.melody(state=LEAD_STATE, spacing=0.5, velocity=(70, 92), duration=0.38, chord_tones=active_tones)
+	elif sec_name == "sixteenth_flurry":
+		p.melody(state=LEAD_STATE, spacing=0.25, velocity=(62, 102), duration=0.16, chord_tones=active_tones)
+	elif sec_name == "quarter_cantabile":
+		p.melody(state=LEAD_STATE, spacing=1.0, velocity=(76, 94), duration=0.85, chord_tones=None)
 	else:
-		# Phase 3: explicit random.Random stream (rng= overrides seed= and p.rng).
-		p.melody(
-			state=lead_state,
-			spacing=0.5,
-			velocity=(72, 100),
-			duration=0.42,
-			chord_tones=active_tones,
-			rng=stream_rng,
-		)
+		p.melody(state=LEAD_STATE, spacing=0.5, velocity=(68, 96), duration=0.42, chord_tones=active_tones)
 
 
-@composition.pattern(channel=OSTINATO_CHANNEL, beats=4)
-def seeded_counterline (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+@composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
+def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Contrast literal seeded repetition (invariant inputs) with chord-adapted seeding."""
+	"""Sustain warm voice-led Dorian harmony beneath the lead."""
 
-	if p.cycle % 2 == 0:
-		ostinato_state.history.clear()
+	p.strum(chord, root=48, count=4, spacing=0.04, direction="low_to_high", velocity=(52, 68), legato=0.92)
 
-	pair_seed = 7 + (p.cycle % 2)
 
-	if p.cycle < 8:
-		# Bars 1-8: chord_tones=None + cleared history + fixed seed pair -> every 2-bar
-		# unit (bars 1-2, 3-4, 5-6, 7-8) emits the exact same MIDI pitch sequence.
-		p.melody(
-			state=ostinato_state,
-			spacing=0.5,
-			velocity=76,
-			duration=0.4,
-			chord_tones=None,
-			seed=pair_seed,
-		)
+@composition.pattern(channel=BASS_CHANNEL, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	else:
-		# Bars 9-16: same seed pair and cleared history, now with live chord_tones.
-		# Changing chord weights reshape candidate probabilities, so bars 9-10 and
-		# 11-12 share random rolls but adapt their pitches to the active harmony.
-		p.melody(
-			state=ostinato_state,
-			spacing=0.5,
-			velocity=76,
-			duration=0.4,
-			chord_tones=chord.tones(root=48, count=3),
-			seed=pair_seed,
-		)
+	"""Anchor each bar with chord.bass_note()."""
+
+	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(82, 94))
 
 
 if __name__ == "__main__":

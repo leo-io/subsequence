@@ -1,32 +1,13 @@
 """Didactic example 01 - su.weighted_choice probability-weighted selection.
 
-Focuses exclusively on ``subsequence.sequence_utils.weighted_choice()`` and
-its two parameters:
-
-- ``options``: ``List[Tuple[T, float]]`` pairing candidate values with
-  relative non-negative weights (weights need not sum to ``1.0``).
-- ``rng``: An explicit ``random.Random`` stream driving selection.
-
-Three 4-bar phases (followed by a 4-bar recap of the skewed weights, 16 bars
-total) draw ``n = 64`` samples each using identical ``random.Random(SEED)``
-streams:
-
-- Phase 0 (bars 1-4): Equal weights ``[("q", 1), ("e", 1), ("s", 1)]``.
-- Phase 1 (bars 5-8): Skewed weights ``[("q", 5), ("e", 3), ("s", 1)]``.
-- Phase 2 (bars 9-12): Degenerate single-positive weights
-  ``[("q", 0), ("e", 1), ("s", 0)]`` (must emit 100% ``"e"``).
-- Phase 3 (bars 13-16): Recap of the skewed distribution for musical balance.
-
-Each label maps to a note duration in beats (``"q": 1.0``, ``"e": 0.5``,
-``"s": 0.25``). Empirical counts are printed and asserted at module load.
+Demonstrates ``subsequence.sequence_utils.weighted_choice(options, rng)``
+comparing equal, skewed, and degenerate weight tables mapped onto rhythmic
+durations over warm C-minor harmony and bass.
 
 Renders 16 bars to ``01_su_weighted_choice.mid``.
 """
 
-import collections
 import pathlib
-import random
-import typing
 
 import subsequence
 import subsequence.sequence_utils as su
@@ -34,96 +15,63 @@ import subsequence.sequence_utils as su
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 LEAD_CHANNEL = 1
+PAD_CHANNEL = 2
+BASS_CHANNEL = 3
 SEED = 42
-SAMPLES_PER_PHASE = 64
 
-DURATION_MAP: typing.Dict[str, float] = {
-	"q": 1.0,
-	"e": 0.5,
-	"s": 0.25,
+SKEWED = [(1.0, 5), (0.5, 3), (0.25, 1)]
+OPTIONS = {
+	"equal": [(1.0, 1), (0.5, 1), (0.25, 1)],
+	"skewed": SKEWED,
+	"degenerate": [(1.0, 0), (0.5, 1), (0.25, 0)],
+	"recap": SKEWED,
 }
-
-EQUAL_OPTIONS: typing.List[typing.Tuple[str, float]] = [("q", 1), ("e", 1), ("s", 1)]
-SKEWED_OPTIONS: typing.List[typing.Tuple[str, float]] = [("q", 5), ("e", 3), ("s", 1)]
-DEGENERATE_OPTIONS: typing.List[typing.Tuple[str, float]] = [("q", 0), ("e", 1), ("s", 0)]
-
-PITCH_POOL = [60, 62, 63, 65, 67, 70, 72]
-
-
-def draw_labels (
-	options: typing.List[typing.Tuple[str, float]],
-	count: int,
-	seed: int,
-) -> typing.List[str]:
-
-	"""Draw ``count`` labels from ``options`` using a fresh seeded RNG."""
-
-	rng = random.Random(seed)
-	return [su.weighted_choice(options, rng) for _ in range(count)]
-
-
-equal_labels = draw_labels(EQUAL_OPTIONS, SAMPLES_PER_PHASE, SEED)
-skewed_labels = draw_labels(SKEWED_OPTIONS, SAMPLES_PER_PHASE, SEED)
-degenerate_labels = draw_labels(DEGENERATE_OPTIONS, SAMPLES_PER_PHASE, SEED)
-
-equal_counts = collections.Counter(equal_labels)
-skewed_counts = collections.Counter(skewed_labels)
-degenerate_counts = collections.Counter(degenerate_labels)
-
-print("equal weights counts:", dict(equal_counts))
-print("skewed weights counts:", dict(skewed_counts))
-print("degenerate weights counts:", dict(degenerate_counts))
-
-# Verify degenerate single-positive weights emit 100% "e".
-assert degenerate_counts["e"] == SAMPLES_PER_PHASE
-assert degenerate_counts["q"] == 0
-assert degenerate_counts["s"] == 0
-# Verify skewed weights favour "q" over "e" over "s" with this seed.
-assert skewed_counts["q"] > skewed_counts["e"] > skewed_counts["s"]
+VELOCITIES = {1.0: (82, 96), 0.5: (70, 84), 0.25: (58, 72)}
 
 composition = subsequence.Composition(bpm=116, key="C", scale="minor", seed=SEED)
+composition.form([
+	subsequence.Section("equal", bars=4),
+	subsequence.Section("skewed", bars=4),
+	subsequence.Section("degenerate", bars=4),
+	subsequence.Section("recap", bars=4),
+], loop=True)
+composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
 
-def place_label_slice (
-	p: subsequence.PatternBuilder,
-	labels: typing.List[str],
-	slice_index: int,
-) -> None:
+@composition.pattern(channel=LEAD_CHANNEL, beats=4)
+def weighted_rhythm (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Place 4 beats of notes drawn from a 16-label slice of ``labels``."""
+	"""Draw note durations via su.weighted_choice() against active chord tones."""
 
-	offset = (slice_index * 16) % len(labels)
+	sec = p.section.name if p.section is not None else "equal"
+	options = OPTIONS[sec]
+	tones = chord.tones(root=60, count=5)
 	beat = 0.0
 	idx = 0
 
 	while beat < 4.0:
-		label = labels[(offset + idx) % len(labels)]
-		dur = DURATION_MAP[label]
-		if beat + dur > 4.0:
-			dur = 4.0 - beat
-		pitch = PITCH_POOL[(slice_index * 3 + idx) % len(PITCH_POOL)]
-		velocity = 92 if label == "q" else (80 if label == "e" else 68)
-		p.note(pitch=pitch, beat=beat, velocity=velocity, duration=dur * 0.9)
+		value = su.weighted_choice(options, p.rng)
+		dur = min(value, 4.0 - beat)
+		vel = VELOCITIES[value]
+		p.note(pitch=tones[idx % len(tones)], beat=beat, velocity=vel, duration=dur * 0.88)
 		beat += dur
 		idx += 1
 
 
-@composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def weighted_rhythm (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=PAD_CHANNEL, beats=4, voice_leading=True)
+def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Cycle through equal, skewed, degenerate, and skewed recap phases."""
+	"""Sustain gentle C-minor harmony behind the weighted rhythms."""
 
-	phase = (p.cycle // 4) % 4
-	local_bar = p.cycle % 4
+	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
 
-	if phase == 0:
-		place_label_slice(p, equal_labels, local_bar)
-	elif phase == 1:
-		place_label_slice(p, skewed_labels, local_bar)
-	elif phase == 2:
-		place_label_slice(p, degenerate_labels, local_bar)
-	else:
-		place_label_slice(p, skewed_labels, local_bar)
+
+@composition.pattern(channel=BASS_CHANNEL, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Anchor each bar with chord.bass_note()."""
+
+	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
 
 
 if __name__ == "__main__":

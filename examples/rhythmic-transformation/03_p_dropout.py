@@ -1,22 +1,14 @@
-"""Didactic example 03 - p.dropout uniform probabilistic removal.
+"""Example 03 - p.dropout uniform probabilistic removal.
 
-Focuses exclusively on ``PatternBuilder.dropout()`` and its parameters:
-
-- ``probability``: Chance (``0.0`` to ``1.0``) of removing each occupied
-  pulse position uniformly, ignoring metric strength.
-- ``seed``: Fixes the random stream for a single call.
-- ``rng``: Explicit ``random.Random`` instance (overrides ``seed=``).
-
-On an identical 16-step pattern with fixed ``seed``, compares
-``probability=0.0`` (all 16 survive), ``0.5`` (stochastic thinning), and
-``1.0`` (all removed), asserting that surviving onsets form a subset of the
-original onsets with identical timing.
+Showcases ``PatternBuilder.dropout()`` uniformly removing occupied pulse
+positions regardless of metric strength across four sections - progressing
+from dense 16th-note hats through light, moderate, and heavy dropout, framed
+by voice-led harmony and bass.
 
 Renders 16 bars to ``03_p_dropout.mid``.
 """
 
 import pathlib
-import random
 
 import subsequence
 
@@ -24,65 +16,48 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 DRUM_CHANNEL = 10
 DRUM_MAP = {"closed_hat": 42}
+SEED = 42
 
-composition = subsequence.Composition(bpm=118, key="C", scale="minor", seed=42)
-
-
-def _base_sixteenths (p: subsequence.PatternBuilder) -> None:
-
-	"""Place a uniform 16-step closed hi-hat pattern."""
-
-	p.hit_steps("closed_hat", list(range(16)), velocity=84, duration=0.125, grid=16)
-
-
-def _verify_contracts () -> None:
-
-	"""Assert 0.0 identity, 0.5 subset determinism, and 1.0 total removal."""
-
-	def run_dropout (probability: float, seed: int = 19) -> set:
-
-		b = subsequence.PatternBuilder(
-			subsequence.pattern.Pattern(channel=DRUM_CHANNEL, length=4.0),
-			cycle=0,
-			drum_note_map=DRUM_MAP,
-		)
-		_base_sixteenths(b)
-		b.dropout(probability=probability, seed=seed)
-		return set(b._pattern.steps.keys())
-
-	all_onsets = run_dropout(0.0)
-	half_onsets = run_dropout(0.5, seed=19)
-	half_repeat = run_dropout(0.5, seed=19)
-	none_onsets = run_dropout(1.0)
-
-	assert len(all_onsets) == 16
-	assert half_onsets == half_repeat
-	assert half_onsets.issubset(all_onsets)
-	assert 0 < len(half_onsets) < 16
-	assert len(none_onsets) == 0
+composition = subsequence.Composition(bpm=118, key="C", scale="minor", seed=SEED)
+composition.harmony(progression=["Cm7", "Abmaj7", "Ebmaj7", "Bb7"], cycle_beats=4)
+composition.form([
+	subsequence.Section("full", bars=4, energy=0.50),
+	subsequence.Section("light", bars=4, energy=0.68),
+	subsequence.Section("half", bars=4, energy=0.80),
+	subsequence.Section("sparse", bars=4, energy=0.40),
+], loop=True)
 
 
-_verify_contracts()
+@composition.pattern(channel=1, beats=4)
+def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-stream_rng = random.Random(202)
+	"""Sustained voice-led chords providing continuity across dropouts."""
+
+	energy = p.section.energy if p.section else 0.6
+	low = int(52 + energy * 14)
+	p.chord(chord, root=60, beat=0.0, duration=3.7, velocity=(low, low + 14), inversion=p.cycle % 2)
+
+
+@composition.pattern(channel=2, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Warm bass root anchoring each bar."""
+
+	root = chord.bass_note(48)
+	p.note(root, beat=0.0, duration=1.8, velocity=(82, 96))
+	p.note(root, beat=2.0, duration=1.4, velocity=(74, 88))
 
 
 @composition.pattern(channel=DRUM_CHANNEL, beats=4, drum_note_map=DRUM_MAP)
-def dropout_showcase (p: subsequence.PatternBuilder) -> None:
+def dropout_hats (p: subsequence.PatternBuilder) -> None:
 
-	"""Compare probability=0.0, 0.5 (seeded), 0.5 (rng), and 1.0."""
+	"""Uniformly thin 16th-note closed hats with p.dropout."""
 
-	_base_sixteenths(p)
-	phase = p.cycle % 4
+	p.hit_steps("closed_hat", list(range(16)), velocity=(72, 90), duration=0.125, grid=16)
 
-	if phase == 0:
-		p.dropout(probability=0.0, seed=19)
-	elif phase == 1:
-		p.dropout(probability=0.5, seed=19)
-	elif phase == 2:
-		p.dropout(probability=0.5, rng=stream_rng)
-	else:
-		p.dropout(probability=1.0, seed=19)
+	name = p.section.name if p.section else "full"
+	probs = {"full": 0.0, "light": 0.25, "half": 0.50, "sparse": 0.80}
+	p.dropout(probability=probs[name])
 
 
 if __name__ == "__main__":

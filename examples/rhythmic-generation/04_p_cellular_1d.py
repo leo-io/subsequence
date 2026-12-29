@@ -1,24 +1,14 @@
-"""Didactic example 04 - p.cellular_1d elementary Wolfram cellular automata.
+"""Example 04 - p.cellular_1d elementary Wolfram cellular automata.
 
-Focuses on ``PatternBuilder.cellular_1d()`` on a 16-cell grid:
-
-- ``pitch``: Drum MIDI note (kick ``36``, snare ``38``, hi-hat ``42``).
-- ``rule``: Elementary Wolfram CA rule number (contrasting chaotic Rule ``30``
-  against fractal/Sierpinski Rule ``90``).
-- ``generation``: Fixed generation index (``generation=2``) vs advancing
-  ``generation=None`` (tracks ``p.cycle`` across bars).
-- ``velocity``: Fixed ``int`` velocity (default ``60``).
-- ``duration``: Gate length in beats (default ``0.1``).
-- ``no_overlap``: When ``True``, skips steps where the same pitch already
-  exists (tested against a preplaced anchor on step ``0``).
-- ``probability``: Per-step trigger probability (``1.0`` vs ``0.7``).
-- ``seed`` and ``rng``: Held fixed when comparing rules or generations.
+Showcases ``PatternBuilder.cellular_1d()`` across four sections, comparing
+chaotic Rule 30 against Sierpinski Rule 90, fixed vs advancing generations,
+trigger probability, and ``no_overlap=True`` - paired with voice-led harmony
+and bass.
 
 Renders 16 bars to ``04_p_cellular_1d.mid``.
 """
 
 import pathlib
-import random
 
 import subsequence
 
@@ -27,51 +17,60 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 KICK = 36
 SNARE = 38
 HAT = 42
-GRID = 16
 SEED = 42
 
 composition = subsequence.Composition(bpm=120, key="C", scale="minor", seed=SEED)
+composition.harmony(progression=["Cm7", "Abmaj7", "Fm7", "G7"], cycle_beats=4)
+composition.form([
+	subsequence.Section("rule30", bars=4, energy=0.50),
+	subsequence.Section("rule90", bars=4, energy=0.65),
+	subsequence.Section("evolving", bars=4, energy=0.80),
+	subsequence.Section("layered", bars=4, energy=0.90),
+], loop=True)
 
 
-def _ca_steps (rule: int, generation: int, seed: int = SEED) -> list[int]:
+@composition.pattern(channel=1, beats=4)
+def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Return step indices emitted by cellular_1d for a given rule and generation."""
+	"""Voice-led chords tracing the harmonic cycle."""
 
-	pat = subsequence.pattern.Pattern(channel=9, length=4)
-	probe = subsequence.PatternBuilder(pat, cycle=0, default_grid=GRID, rng=random.Random(seed))
-	probe.cellular_1d(SNARE, rule=rule, generation=generation, velocity=80, duration=0.1, seed=seed)
-	return [int(round((pulse / pat.pulses_per_beat) * GRID / 4.0)) for pulse in sorted(pat.steps)]
+	energy = p.section.energy if p.section else 0.6
+	low = int(52 + energy * 14)
+	p.chord(chord, root=60, beat=0.0, duration=3.5, velocity=(low, low + 14), inversion=p.cycle % 2)
 
 
-_r30 = _ca_steps(rule=30, generation=2)
-_r90 = _ca_steps(rule=90, generation=2)
-assert _r30 != _r90
-assert len(_r30) > 0 and len(_r90) > 0
+@composition.pattern(channel=2, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Driving bass root note anchoring each bar."""
+
+	root = chord.bass_note(48)
+	p.note(root, beat=0.0, duration=1.5, velocity=(84, 98))
+	p.note(root, beat=2.0, duration=1.2, velocity=(74, 88))
 
 
 @composition.pattern(channel=10, beats=4)
-def cellular_1d_study (p: subsequence.PatternBuilder) -> None:
+def ca_drums (p: subsequence.PatternBuilder) -> None:
 
-	"""Compare Rule 30 vs Rule 90, fixed vs advancing generation, probability, and no_overlap."""
+	"""Generate percussion rows from Wolfram CA rules 30 and 90."""
 
-	phase = p.cycle % 4
-	p.hit_steps(KICK, [0], velocity=115, duration=0.1)
+	name = p.section.name if p.section else "rule30"
+	p.hit_steps(KICK, [0], velocity=(108, 118), duration=0.12)
 
-	if phase == 0:
-		# Rule 30 (chaotic), fixed generation=2.
-		p.cellular_1d(SNARE, rule=30, generation=2, velocity=84, duration=0.1, probability=1.0, seed=SEED)
+	if name == "rule30":
+		p.cellular_1d(SNARE, rule=30, generation=2, velocity=(76, 90), duration=0.1)
 
-	elif phase == 1:
-		# Rule 90 (fractal / Sierpinski), fixed generation=2.
-		p.cellular_1d(SNARE, rule=90, generation=2, velocity=84, duration=0.1, probability=1.0, seed=SEED)
+	elif name == "rule90":
+		p.cellular_1d(SNARE, rule=90, generation=2, velocity=(78, 92), duration=0.1)
+		p.cellular_1d(HAT, rule=90, generation=1, velocity=(54, 70), duration=0.08)
 
-	elif phase == 2:
-		# Rule 30, advancing generation=None (tracks p.cycle) with probability=0.7.
-		p.cellular_1d(HAT, rule=30, generation=None, velocity=74, duration=0.08, probability=0.7, seed=SEED)
+	elif name == "evolving":
+		p.cellular_1d(HAT, rule=30, generation=None, velocity=(56, 74), duration=0.08, probability=0.75)
+		p.cellular_1d(SNARE, rule=30, generation=None, velocity=(74, 88), duration=0.1, probability=0.65)
 
 	else:
-		# no_overlap=True against preplaced anchor on step 0.
-		p.cellular_1d(KICK, rule=90, generation=None, velocity=96, duration=0.1, no_overlap=True, seed=SEED)
+		p.cellular_1d(KICK, rule=90, generation=None, velocity=(90, 104), duration=0.12, no_overlap=True)
+		p.cellular_1d(HAT, rule=30, generation=None, velocity=(58, 76), duration=0.08, probability=0.80)
 
 
 if __name__ == "__main__":

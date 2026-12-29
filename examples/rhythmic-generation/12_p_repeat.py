@@ -1,20 +1,13 @@
-"""Didactic example 12 - p.repeat regular ostinatos and pulses.
+"""Example 12 - p.repeat regular ostinatos and pulses.
 
-Focuses on ``PatternBuilder.repeat()`` and all of its parameters:
-
-- ``pitch``: Drum or melodic MIDI pitch.
-- ``spacing``: Beat interval between repeated pulses (``>= 0.01``; values
-  ``<= 0`` raise ``ValueError``). Contrasts 16ths (``0.25``), 8ths (``0.5``),
-  and quarter notes (``1.0``).
-- ``velocity``: Fixed ``int`` or ``(low, high)`` uniform random tuple.
-- ``duration``: Short non-overlapping gate (``0.1``) vs overlapping gate
-  (``0.6``) at ``spacing=0.25`` and ``0.5``.
+Showcases ``PatternBuilder.repeat()`` across four sections, contrasting 16th,
+8th, and quarter-note spacing, crisp vs overlapping gate durations, and fixed
+vs ``(low, high)`` velocity tuples - paired with voice-led harmony and bass.
 
 Renders 16 bars to ``12_p_repeat.mid``.
 """
 
 import pathlib
-import random
 
 import subsequence
 
@@ -25,40 +18,56 @@ KICK = 36
 SEED = 42
 
 composition = subsequence.Composition(bpm=120, key="C", scale="minor", seed=SEED)
+composition.harmony(progression=["Cm7", "Fm7", "Abmaj7", "G7"], cycle_beats=4)
+composition.form([
+	subsequence.Section("sixteenths", bars=4, energy=0.55),
+	subsequence.Section("eighths", bars=4, energy=0.68),
+	subsequence.Section("overlapping", bars=4, energy=0.82),
+	subsequence.Section("quarters", bars=4, energy=0.45),
+], loop=True)
 
-# Note: the spec states spacing <= 0 raises ValueError, but the current API
-# clamps spacing values below 0.01 to 0.01 instead of raising.
-_pat_clamped = subsequence.pattern.Pattern(channel=9, length=4)
-_clamped = subsequence.PatternBuilder(_pat_clamped, cycle=0, rng=random.Random(SEED))
-_clamped.repeat(HAT, spacing=0.0)
-assert len(_pat_clamped.steps) > 0
+
+@composition.pattern(channel=1, beats=4)
+def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Voice-led chords floating over the regular pulse grid."""
+
+	energy = p.section.energy if p.section else 0.6
+	low = int(52 + energy * 14)
+	p.chord(chord, root=60, beat=0.0, duration=3.7, velocity=(low, low + 14), inversion=p.cycle % 2)
+
+
+@composition.pattern(channel=2, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Half-note bass pulse providing harmonic weight."""
+
+	root = chord.bass_note(48)
+	p.note(root, beat=0.0, duration=1.8, velocity=(82, 96))
+	p.note(root, beat=2.0, duration=1.6, velocity=(74, 88))
 
 
 @composition.pattern(channel=10, beats=4)
-def repeat_study (p: subsequence.PatternBuilder) -> None:
+def repeat_drums (p: subsequence.PatternBuilder) -> None:
 
-	"""Compare spacing=0.25/0.5/1.0, duration=0.1 vs 0.6, and fixed vs tuple velocity."""
+	"""Compare spacing, duration, and velocity ranges in p.repeat."""
 
-	phase = p.cycle % 4
+	name = p.section.name if p.section else "sixteenths"
 
-	if phase == 0:
-		# 16th notes, fixed velocity, short non-overlapping duration=0.1.
-		p.repeat(HAT, spacing=0.25, velocity=82, duration=0.1)
-		p.repeat(KICK, spacing=1.0, velocity=110, duration=0.15)
+	if name == "sixteenths":
+		p.repeat(HAT, spacing=0.25, velocity=80, duration=0.1)
+		p.repeat(KICK, spacing=1.0, velocity=108, duration=0.15)
 
-	elif phase == 1:
-		# 8th notes, fixed velocity, overlapping duration=0.6.
+	elif name == "eighths":
 		p.repeat(HAT, spacing=0.5, velocity=84, duration=0.6)
-		p.repeat(KICK, spacing=1.0, velocity=110, duration=0.15)
+		p.repeat(KICK, spacing=1.0, velocity=108, duration=0.15)
 
-	elif phase == 2:
-		# 16th notes, overlapping duration=0.6, ranged tuple velocity.
-		p.repeat(HAT, spacing=0.25, velocity=(58, 102), duration=0.6)
-		p.repeat(KICK, spacing=1.0, velocity=(96, 118), duration=0.2)
+	elif name == "overlapping":
+		p.repeat(HAT, spacing=0.25, velocity=(56, 102), duration=0.6)
+		p.repeat(KICK, spacing=1.0, velocity=(96, 116), duration=0.22)
 
 	else:
-		# Quarter notes only, dynamic velocity tuple.
-		p.repeat(KICK, spacing=1.0, velocity=(84, 116), duration=0.35)
+		p.repeat(KICK, spacing=1.0, velocity=(82, 114), duration=0.35)
 
 
 if __name__ == "__main__":

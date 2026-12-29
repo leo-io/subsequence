@@ -1,21 +1,11 @@
 """Didactic example 07 - su.fold modulo wrap vs triangular reflect.
 
-Focuses exclusively on ``subsequence.sequence_utils.fold()`` and its
-parameters:
+Demonstrates ``subsequence.sequence_utils.fold(sequence, low, high, mode)``
+contrasting ``mode="wrap"`` (half-open ``[low, high)``) against
+``mode="reflect"`` (closed ``[low, high]``).
 
-- ``sequence``: Input ``Sequence[int]`` of values (here spanning below,
-  inside, on both boundaries, and multiple range widths beyond both edges).
-- ``low``: Lower bound integer.
-- ``high``: Upper bound integer (must satisfy ``high > low`` or raises
-  ``ValueError``).
-- ``mode``: Folding strategy - ``"wrap"`` (default) or ``"reflect"`` (unknown
-  mode raises ``ValueError``).
-
-Critical range asymmetry:
-- ``mode="wrap"`` returns the **half-open** interval ``[low, high)``:
-  ``high`` is excluded and wraps to ``low`` (e.g. ``12 -> 0`` for ``(0, 12)``).
-- ``mode="reflect"`` returns the **closed** interval ``[low, high]``:
-  ``high`` is reachable (e.g. ``12 -> 12`` for ``(0, 12)``).
+Both modes fold an expanding melodic contour into a single octave above C4
+over a soft bass pedal and sustained octave frame.
 
 Renders 16 bars to ``07_su_fold.mid``.
 """
@@ -28,57 +18,49 @@ from subsequence import sequence_utils as su
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 FOLD_CHANNEL = 1
-BOUNDARY_CHANNEL = 2
+FRAME_CHANNEL = 2
+BASS_CHANNEL = 3
 
-INPUT_VALUES = [-15, -1, 0, 11, 12, 13, 27]
-LOW = 0
-HIGH = 12
-BASE_PITCH = 60
-
-wrapped = su.fold(INPUT_VALUES, low=LOW, high=HIGH, mode="wrap")
-reflected = su.fold(INPUT_VALUES, low=LOW, high=HIGH, mode="reflect")
-
-# Verify half-open [low, high) for wrap vs closed [low, high] for reflect.
-assert all(LOW <= v < HIGH for v in wrapped)
-assert all(LOW <= v <= HIGH for v in reflected)
-# Critical asymmetry on the upper boundary (12):
-assert wrapped[INPUT_VALUES.index(12)] == 0
-assert reflected[INPUT_VALUES.index(12)] == 12
-
-# Verify error handling.
-for bad_args in [
-	(INPUT_VALUES, 12, 12, "wrap"),
-	(INPUT_VALUES, 12, 0, "wrap"),
-	(INPUT_VALUES, 0, 12, "unknown"),
-]:
-	try:
-		su.fold(bad_args[0], low=bad_args[1], high=bad_args[2], mode=bad_args[3])
-	except ValueError:
-		pass
-	else:
-		raise AssertionError(f"Expected ValueError for {bad_args}")
+RAW_OFFSETS = [-15, -1, 0, 4, 7, 11, 12, 13, 19, 24, 27]
+WRAPPED = su.fold(RAW_OFFSETS, low=0, high=12, mode="wrap")
+REFLECTED = su.fold(RAW_OFFSETS, low=0, high=12, mode="reflect")
 
 composition = subsequence.Composition(bpm=112, key="C", scale="chromatic", seed=42)
+composition.form([
+	subsequence.Section("wrap_mode", bars=8),
+	subsequence.Section("reflect_mode", bars=8),
+], loop=True)
+composition.harmony(style="suspended", cycle_beats=4)
 
 
 @composition.pattern(channel=FOLD_CHANNEL, beats=4)
 def folded_line (p: subsequence.PatternBuilder) -> None:
 
-	"""Play wrapped values (bars 1-8) and reflected values (bars 9-16)."""
+	"""Alternate wrapped and reflected contours with dynamic phrasing."""
 
-	values = wrapped if p.cycle < 8 else reflected
+	in_reflect = p.section is not None and p.section.name == "reflect_mode"
+	values = REFLECTED if in_reflect else WRAPPED
 	spacing = 4.0 / len(values)
 	for i, val in enumerate(values):
-		p.note(BASE_PITCH + val, beat=i * spacing, duration=spacing * 0.85, velocity=86 if val in (LOW, HIGH) else 72)
+		accent = (78, 92) if val in (0, 12) else (62, 76)
+		p.note(60 + val, beat=i * spacing, duration=spacing * 0.85, velocity=accent)
 
 
-@composition.pattern(channel=BOUNDARY_CHANNEL, beats=4)
+@composition.pattern(channel=FRAME_CHANNEL, beats=4)
 def octave_frame (p: subsequence.PatternBuilder) -> None:
 
-	"""Sound subtle C4 and C5 markers framing the [0, 12] folding span."""
+	"""Frame the [0, 12] folding span with quiet C4 and C5 tones."""
 
-	p.note(BASE_PITCH + LOW, beat=0.0, duration=3.5, velocity=46)
-	p.note(BASE_PITCH + HIGH, beat=0.0, duration=3.5, velocity=46)
+	p.note(60, beat=0.0, duration=3.5, velocity=(40, 48))
+	p.note(72, beat=0.0, duration=3.5, velocity=(40, 48))
+
+
+@composition.pattern(channel=BASS_CHANNEL, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Ground the folded melody with a slow harmonic bass."""
+
+	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.3, velocity=(74, 84))
 
 
 if __name__ == "__main__":

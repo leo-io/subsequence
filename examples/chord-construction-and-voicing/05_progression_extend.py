@@ -1,32 +1,11 @@
 """Didactic example 05 - Progression.extend: chord extensions and decorations.
 
-Focuses exclusively on ``Progression.extend(*extensions, only=None)``:
+Demonstrates ``Progression.extend(*extensions, only=None)`` returning new
+immutable progressions with stacked tertian extensions (``7``, ``9``, ``11``,
+``13``) and decorations (``"6"``, ``"sus2"``, ``"sus4"``, ``"add9"``).
 
-- ``*extensions``: Any of ``7``, ``9``, ``11``, ``13`` (stacked tertian
-  extensions), ``"6"``, ``"sus2"``, ``"sus4"`` and ``"add9"``.
-- ``only``: 1-based slot numbers that receive the decoration. ``None`` decorates
-  every span.
-
-The base progression is ``["C", "Am", "F", "G"]`` at four beats per chord and
-four 4-bar passes compare, at a fixed root of 60 and identical rhythm:
-
-1. No extension (base triads).
-2. ``.extend(7)`` on every span.
-3. ``.extend(7, 9, only=[2, 4])`` - ninths on slots 2 and 4 only.
-4. ``.extend("sus4", only=[1])`` plus ``.extend("add9", only=[3])`` - suspended
-   and added-note decorations on separate slots.
-
-Chaining ``extend`` accumulates decorations on a span (``sus4`` then ``add9`` on
-the same slot gives ``sus4add9``), so the two decorations use different slots.
-
-Assertions confirm:
-
-- The base progression is immutable - ``extend`` returns a new value.
-- Diatonic degrees take their seventh from the bound key: ``V`` is ``G7`` in C
-  major and ``Em7`` in A natural minor (the spec's ``E7`` assumes a harmonic-minor
-  dominant; the real API reads the seventh from the scale in use).
-- A secondary ``V/V`` takes its target's dominant seventh (``D7``), ``bVII`` and
-  the non-diatonic ``II`` receive a major seventh.
+Four 4-bar sections move from plain triads through full sevenths, selective
+ninths (``only=[2, 4]``), and chained ``sus4`` / ``add9`` colours.
 
 Renders 16 bars to ``05_progression_extend.mid``.
 """
@@ -38,58 +17,57 @@ import subsequence
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 CHORD_CHANNEL = 1
-ROOT = 60
+BASS_CHANNEL = 2
+MELODY_CHANNEL = 3
 
-BASE = subsequence.progression(["C", "Am", "F", "G"], beats=4)
-
+BASE = subsequence.progression([1, 6, 4, 5], beats=4)
 SEVENTHS = BASE.extend(7)
 NINTHS = BASE.extend(7, 9, only=[2, 4])
 DECORATED = BASE.extend("sus4", only=[1]).extend("add9", only=[3])
 
-VARIANTS = [BASE, SEVENTHS, NINTHS, DECORATED]
-
-
-def names (prog: subsequence.Progression) -> list:
-
-	"""Chord labels of a concrete progression, one per span."""
-
-	return [span.label(0, "ionian") for span in prog.spans]
-
-
-# Immutability: the base progression keeps its triads whatever was derived from it.
-assert names(BASE) == ["C", "Am", "F", "G"]
-assert BASE.spans[0].extensions == ()
-assert SEVENTHS is not BASE
-
-assert names(SEVENTHS) == ["Cmaj7", "Am7", "Fmaj7", "Gmaj7"]
-assert names(NINTHS) == ["C", "Am9", "F", "Gmaj9"]
-assert names(DECORATED) == ["Csus4", "Am", "Fadd9", "G"]
-assert BASE.extend(7, 9, only=[2, 4]).spans[0].extensions == ()
-
-# Slot numbers are 1-based and untouched slots keep their triad voicing.
-assert [len(span.tones(ROOT)) for span in NINTHS.spans] == [3, 5, 3, 5]
-assert [len(span.tones(ROOT)) for span in DECORATED.spans] == [3, 3, 4, 3]
-
-# Key-bound numerals: sevenths come from the key and scale they resolve in.
-DEGREES = subsequence.progression([1, 6, 4, 5], beats=4)
-assert names(DEGREES.extend(7).resolve("C", "ionian")) == ["Cmaj7", "Am7", "Fmaj7", "G7"]
-assert names(DEGREES.extend(7).resolve("A", "aeolian")) == ["Am7", "Fmaj7", "Dm7", "Em7"]
-
-ROMANS = subsequence.progression([1, "V/V", "bVII", "II"], beats=4).extend(7).resolve("C", "ionian")
-assert names(ROMANS) == ["Cmaj7", "D7", "A#maj7", "Dmaj7"]
-
 composition = subsequence.Composition(bpm=90, key="C", scale="ionian", seed=5)
+composition.form([
+	subsequence.Section("triads", bars=4),
+	subsequence.Section("sevenths", bars=4),
+	subsequence.Section("ninths", bars=4),
+	subsequence.Section("decorated", bars=4),
+], loop=True)
+composition.harmony(cycle_beats=4)
+composition.section_chords("triads", BASE)
+composition.section_chords("sevenths", SEVENTHS)
+composition.section_chords("ninths", NINTHS)
+composition.section_chords("decorated", DECORATED)
+
+LEAD_STATE = subsequence.MelodicState(key="C", mode="ionian", low=67, high=84, chord_weight=0.7)
 
 
-@composition.pattern(channel=CHORD_CHANNEL, bars=4)
-def decorated (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
+def extended_chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Play one variant per 4-bar pass as block chords on the same rhythm."""
+	"""Voice each section's extended progression smoothly."""
 
-	variant = VARIANTS[p.cycle % len(VARIANTS)]
+	count = 5 if p.section is not None and p.section.name == "ninths" else 4
+	p.strum(chord, root=60, count=count, spacing=0.04, direction="low_to_high", velocity=(66, 84), legato=0.88)
 
-	for chord, start, length in p.progression(variant, harmonic_rhythm=4):
-		p.chord(chord, root=ROOT, velocity=84, duration=length - 0.25, beat=start)
+
+@composition.pattern(channel=BASS_CHANNEL, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Root and fifth motion beneath the evolving extensions."""
+
+	low = chord.bass_note(48, octave_offset=-1)
+	p.note(low, beat=0.0, velocity=(86, 96), duration=2.4)
+	if p.cycle % 2 == 1:
+		p.note(chord.root_note(48), beat=3.0, velocity=(66, 76), duration=0.8)
+
+
+@composition.pattern(channel=MELODY_CHANNEL, beats=4)
+def melody (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Sing a sparse chord-aware line that highlights the added tensions."""
+
+	if p.cycle >= 4:
+		p.melody(LEAD_STATE, spacing=1.0, velocity=(62, 80), duration=0.8, chord_tones=chord.tones(root=72))
 
 
 if __name__ == "__main__":

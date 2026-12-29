@@ -1,19 +1,9 @@
 """Didactic example 01 - Phrase.develop thematic growth and plans.
 
-Focuses on ``Phrase.develop()`` and every parameter:
-
-- ``motif``: Source ``Motif`` whose length tiles into ``bars / len(units)``
-  bars (at ``beats_per_bar`` beats per bar).
-- ``bars``: Total phrase length in bars (must divide evenly by the unit count).
-- ``plan``: A list of unit labels (``["a", "a", "b", "a"]``) or a known recipe
-  name (``"call_response"``). Spec note: the spec asks to compare ``bars=4`` vs
-  ``bars=8`` with default ``plan=None``, but the real API requires ``plan=``
-  and raises ``ValueError`` when ``plan=None`` or when given a bare letter
-  string such as ``"aaba"``.
-- ``seed``: Fixes the random stream for generated contrast units so repeated
-  calls produce identical phrases.
-- ``beats_per_bar``: Bar size in beats (``4.0`` by default; ``3.0`` for 3/4
-  metre with a 3-beat motif).
+Demonstrates ``Phrase.develop(motif, bars, plan, seed, beats_per_bar)``
+growing a 1-bar cell into a 4-bar ``"call_response"`` recipe, an 8-bar
+expansion, an explicit ``["a", "a", "b", "a"]`` plan, and a 3-beat-per-bar
+waltz phrase over C-major harmony and bass.
 
 Renders 16 bars to ``01_phrase_develop.mid``.
 """
@@ -24,82 +14,58 @@ import subsequence
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
-DEFAULT_RECIPE_CHANNEL = 1
-LABEL_PLAN_CHANNEL = 2
+LEAD_CHANNEL = 1
+LABEL_CHANNEL = 2
 WALTZ_CHANNEL = 3
+BASS_CHANNEL = 4
 
-# 1-bar (4-beat) source motif in 4/4 time.
-cell = subsequence.motif([1, 2, 3, 5, 3, 2, 1, None], beats=[0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5], length=4.0)
-assert cell.length == 4.0
+CELL = subsequence.motif([1, 2, 3, 5, 3, 2, 1, None], beats=[0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5], length=4.0)
+CR_4 = subsequence.Phrase.develop(CELL, bars=4, plan="call_response", seed=11)
+CR_8 = subsequence.Phrase.develop(CELL, bars=8, plan="call_response", seed=11)
+AABA = subsequence.Phrase.develop(CELL, bars=4, plan=["a", "a", "b", "a"], seed=11)
 
-# Confirm plan=None and bare letter string "aaba" raise ValueError.
-try:
-	subsequence.Phrase.develop(cell, bars=4, plan=None, seed=11)
-	raise AssertionError("Expected ValueError for plan=None")
-except ValueError:
-	pass
-
-try:
-	subsequence.Phrase.develop(cell, bars=4, plan="aaba", seed=11)
-	raise AssertionError("Expected ValueError for bare letter string plan='aaba'")
-except ValueError:
-	pass
-
-# (1) bars=4 vs bars=8 using a known recipe name ("call_response" has 4 units).
-cr_4 = subsequence.Phrase.develop(cell, bars=4, plan="call_response", seed=11)
-cr_8 = subsequence.Phrase.develop(cell, bars=8, plan="call_response", seed=11)
-assert len(cr_4.segments) == 4 and cr_4.length == 16.0
-assert len(cr_8.segments) == 4 and cr_8.length == 32.0
-assert cr_4.recipe is not None and cr_8.recipe is not None
-
-# (2) Explicit label list plan=["a", "a", "b", "a"].
-aaba = subsequence.Phrase.develop(cell, bars=4, plan=["a", "a", "b", "a"], seed=11)
-assert len(aaba.segments) == 4 and aaba.length == 16.0
-assert aaba.segments[0] == aaba.segments[1] == aaba.segments[3]
-assert aaba.segments[2] != aaba.segments[0]
-assert aaba.recipe is not None
-
-# (3) Named recipe "call_response" with determinism check.
-cr_repeat = subsequence.Phrase.develop(cell, bars=4, plan="call_response", seed=11)
-assert cr_4.segments == cr_repeat.segments
-
-# (4) 3/4 waltz motif at beats_per_bar=3.0 (matching 3-beat motif).
-waltz_cell = subsequence.motif([5, 3, 1, 2, 3, None], beats=[0.0, 0.5, 1.0, 1.5, 2.0, 2.5], length=3.0)
-waltz_a = subsequence.Phrase.develop(waltz_cell, bars=4, plan=["a", "a", "b", "a"], seed=23, beats_per_bar=3.0)
-waltz_b = subsequence.Phrase.develop(waltz_cell, bars=4, plan=["a", "a", "b", "a"], seed=23, beats_per_bar=3.0)
-assert waltz_a.length == 12.0
-assert waltz_a.segments == waltz_b.segments
-assert waltz_a.recipe is not None
+WALTZ_CELL = subsequence.motif([5, 3, 1, 2, 3, None], beats=[0.0, 0.5, 1.0, 1.5, 2.0, 2.5], length=3.0)
+WALTZ_PHRASE = subsequence.Phrase.develop(WALTZ_CELL, bars=4, plan=["a", "a", "b", "a"], seed=23, beats_per_bar=3.0)
 
 composition = subsequence.Composition(bpm=116, key="C", scale="major", seed=42)
+composition.form([
+	subsequence.Section("four_bar_recipe", bars=8),
+	subsequence.Section("eight_bar_expansion", bars=8),
+], loop=True)
 composition.harmony(style="functional_major", cycle_beats=4, key_pull=0.3)
 
 
-@composition.pattern(channel=DEFAULT_RECIPE_CHANNEL, beats=4)
+@composition.pattern(channel=LEAD_CHANNEL, beats=4)
 def call_response_part (p: subsequence.PatternBuilder) -> None:
 
-	"""Play the 4-bar call_response phrase for bars 1-8, then the 8-bar expansion."""
+	"""Switch from the 4-bar call_response recipe to the 8-bar expansion."""
 
-	if p.cycle < 8:
-		p.phrase(cr_4, root=60, fit=0.0)
-	else:
-		p.phrase(cr_8, root=60, fit=0.0)
+	in_eight = p.section is not None and p.section.name == "eight_bar_expansion"
+	p.phrase(CR_8 if in_eight else CR_4, root=60, velocity=(74, 92), fit=0.0)
 
 
-@composition.pattern(channel=LABEL_PLAN_CHANNEL, beats=4)
+@composition.pattern(channel=LABEL_CHANNEL, beats=4)
 def label_plan_part (p: subsequence.PatternBuilder) -> None:
 
-	"""Play the explicit ['a', 'a', 'b', 'a'] phrase."""
+	"""Layer the explicit ['a', 'a', 'b', 'a'] phrase in a lower register."""
 
-	p.phrase(aaba, root=48, fit=0.0)
+	p.phrase(AABA, root=48, velocity=(58, 72), fit=0.0)
 
 
 @composition.pattern(channel=WALTZ_CHANNEL, beats=4)
 def waltz_part (p: subsequence.PatternBuilder) -> None:
 
-	"""Play the 3-beat-per-bar developed phrase overlaid across the 4/4 grid."""
+	"""Float the 3-beat-per-bar waltz development in an upper register."""
 
-	p.phrase(waltz_a, root=72, fit=0.0)
+	p.phrase(WALTZ_PHRASE, root=72, velocity=(52, 68), fit=0.0)
+
+
+@composition.pattern(channel=BASS_CHANNEL, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Anchor each bar with chord.bass_note()."""
+
+	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
 
 
 if __name__ == "__main__":

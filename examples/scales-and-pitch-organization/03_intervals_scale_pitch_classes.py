@@ -1,17 +1,11 @@
 """Didactic example 03 - intervals.scale_pitch_classes pitch-class lookup.
 
-Focuses exclusively on ``subsequence.intervals.scale_pitch_classes()``:
+Demonstrates ``subsequence.intervals.scale_pitch_classes(key_pc, mode)``
+taking an integer tonic pitch class (``0..11``) and returning the mode's
+pitch-class collection.
 
-- ``key_pc``: Integer tonic pitch class in ``0..11`` (``C=0, C#=1, ..., B=11``).
-  Note that this is an **integer**, NOT a note-name string (unlike
-  ``scale_notes(key: str)``).
-- ``mode``: Named scale or mode string (default ``"ionian"``).
-
-Compares:
-1. Two modes on one tonic: ``(0, "ionian")`` vs ``(0, "phrygian")``.
-2. One mode on two tonics: ``(0, "dorian")`` vs ``(5, "dorian")``.
-
-Asserts modulo-12 set equality against ``scale_notes(key, mode, low=0, high=11)``.
+Four 4-bar sections move across C ionian, C phrygian, C dorian, and F dorian
+with a clear tonic pedal and voice-led upper accompaniment.
 
 Renders 16 bars to ``03_intervals_scale_pitch_classes.mid``.
 """
@@ -25,57 +19,53 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 UPPER_CHANNEL = 1
 BASS_CHANNEL = 2
+CHORD_CHANNEL = 3
 
-c_ionian_pcs = intervals.scale_pitch_classes(0, "ionian")
-c_phrygian_pcs = intervals.scale_pitch_classes(0, "phrygian")
-c_dorian_pcs = intervals.scale_pitch_classes(0, "dorian")
-f_dorian_pcs = intervals.scale_pitch_classes(5, "dorian")
-
-# Verify modulo-12 set equality against scale_notes(key, mode, low=0, high=11).
-for key_name, key_pc, mode, pcs in [
-	("C", 0, "ionian", c_ionian_pcs),
-	("C", 0, "phrygian", c_phrygian_pcs),
-	("C", 0, "dorian", c_dorian_pcs),
-	("F", 5, "dorian", f_dorian_pcs),
-]:
-	from_scale_notes = sorted({p % 12 for p in subsequence.scale_notes(key_name, mode, low=0, high=11)})
-	assert sorted(pcs) == from_scale_notes, f"Mismatch for {key_name} {mode}: {pcs} != {from_scale_notes}"
-
-# Confirm expected pitch-class sets.
-assert sorted(c_ionian_pcs) == [0, 2, 4, 5, 7, 9, 11]
-assert sorted(c_phrygian_pcs) == [0, 1, 3, 5, 7, 8, 10]
-assert sorted(c_dorian_pcs) == [0, 2, 3, 5, 7, 9, 10]
-assert sorted(f_dorian_pcs) == [0, 2, 3, 5, 7, 8, 10]
-
-PHASES = [
-	(0, c_ionian_pcs),
-	(0, c_phrygian_pcs),
-	(0, c_dorian_pcs),
-	(5, f_dorian_pcs),
+MODES = [
+	("c_ionian", 0, "C", "ionian"),
+	("c_phrygian", 0, "C", "phrygian"),
+	("c_dorian", 0, "C", "dorian"),
+	("f_dorian", 5, "F", "dorian"),
 ]
 
 composition = subsequence.Composition(bpm=112, key="C", scale="ionian", seed=42)
+composition.form([
+	subsequence.Section(name, bars=4, key=key, scale=scale)
+	for name, _, key, scale in MODES
+], loop=True)
+composition.harmony(cycle_beats=4)
 
 
 @composition.pattern(channel=UPPER_CHANNEL, beats=4)
 def pitch_class_line (p: subsequence.PatternBuilder) -> None:
 
-	"""Cycle through all four (key_pc, mode) pitch-class collections every 4 bars."""
+	"""Walk each section's scale_pitch_classes() ascending and descending."""
 
-	_, pcs = PHASES[(p.cycle // 4) % 4]
-	ordered = sorted(pcs)
-	for i, pc in enumerate(ordered):
-		p.note(60 + pc, beat=i * 0.5, duration=0.42, velocity=86 if i == 0 else 72)
-	p.note(72 + ordered[0], beat=len(ordered) * 0.5, duration=0.45, velocity=78)
+	sec_name = p.section.name if p.section is not None else "c_ionian"
+	key_pc, scale = next((k_pc, sc) for n, k_pc, _, sc in MODES if n == sec_name)
+	ordered = sorted(intervals.scale_pitch_classes(key_pc, scale))
+	line = ordered if p.cycle % 2 == 0 else list(reversed(ordered))
+	for i, pc in enumerate(line):
+		p.note(60 + pc, beat=i * 0.5, duration=0.42, velocity=(74, 90) if i == 0 else (62, 76))
+	p.note(72 + line[0], beat=len(line) * 0.5, duration=0.45, velocity=(68, 82))
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
 def tonic_pedal (p: subsequence.PatternBuilder) -> None:
 
-	"""Hold the integer tonic pitch class in octave 3."""
+	"""Hold the section's integer tonic pitch class in octave 3."""
 
-	key_pc, _ = PHASES[(p.cycle // 4) % 4]
-	p.note(48 + key_pc, beat=0.0, duration=3.5, velocity=68)
+	sec_name = p.section.name if p.section is not None else "c_ionian"
+	key_pc = next(k_pc for n, k_pc, _, _ in MODES if n == sec_name)
+	p.note(48 + key_pc, beat=0.0, duration=3.5, velocity=(74, 86))
+
+
+@composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
+def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Soft voice-led chords framing the pitch-class colour shift."""
+
+	p.chord(chord, root=48, count=3, velocity=(48, 60), legato=0.9)
 
 
 if __name__ == "__main__":

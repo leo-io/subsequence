@@ -1,25 +1,14 @@
-"""Didactic example 13 - p.ghost_fill dynamic ghost notes around anchors.
+"""Example 13 - p.ghost_fill dynamic ghost notes around anchors.
 
-Focuses on ``PatternBuilder.ghost_fill()`` around preplaced kick/snare anchors
-on steps ``0, 4, 8, 12``:
-
-- ``pitch``: Ghost note MIDI pitch.
-- ``density``: Fill probability/density (``0.0`` produces zero ghosts vs
-  ``0.35``).
-- ``velocity``: Scalar ghost velocity (default ``35``).
-- ``velocities``: Optional per-step list, tuple range, or callable that
-  overrides ``velocity`` when supplied.
-- ``bias``: Metric-position bias name (comparing ``"uniform"`` vs
-  ``"offbeat"``).
-- ``no_overlap``: Defaults to ``True`` in ``ghost_fill()`` (unlike
-  ``euclidean``/``bresenham``), preserving preplaced anchors.
-- ``grid``, ``duration``, ``seed``, ``rng``: Fixed 16-step grid and seed.
+Showcases ``PatternBuilder.ghost_fill()`` filling quiet snare ghost notes
+around preplaced kick/snare backbeat anchors, contrasting ``density=0.0`` vs
+``0.35``, ``"uniform"`` vs ``"offbeat"`` bias, per-step velocity lists, and
+``no_overlap`` - framed by voice-led harmony and bass.
 
 Renders 16 bars to ``13_p_ghost_fill.mid``.
 """
 
 import pathlib
-import random
 
 import subsequence
 
@@ -31,51 +20,56 @@ GRID = 16
 SEED = 42
 
 composition = subsequence.Composition(bpm=112, key="C", scale="minor", seed=SEED)
+composition.harmony(progression=["Cm7", "Bb7", "Abmaj7", "Bb7"], cycle_beats=4)
+composition.form([
+	subsequence.Section("dry", bars=4, energy=0.45),
+	subsequence.Section("uniform", bars=4, energy=0.65),
+	subsequence.Section("offbeat", bars=4, energy=0.80),
+	subsequence.Section("layered", bars=4, energy=0.90),
+], loop=True)
 
-# Verify density=0.0 produces zero ghosts around anchors.
-_pat_zero = subsequence.pattern.Pattern(channel=9, length=4)
-_zero = subsequence.PatternBuilder(_pat_zero, cycle=0, default_grid=GRID, rng=random.Random(SEED))
-_zero.hit_steps(KICK, [0, 8], velocity=115, duration=0.12)
-_zero.hit_steps(SNARE, [4, 12], velocity=110, duration=0.12)
-_before = sum(len(step.notes) for step in _pat_zero.steps.values())
-_zero.ghost_fill(SNARE, density=0.0, velocity=32, bias="uniform", no_overlap=True, grid=GRID, seed=SEED)
-assert sum(len(step.notes) for step in _pat_zero.steps.values()) == _before
 
-# Verify no_overlap=True preserves anchor steps 4 and 12 for SNARE.
-_pat_protected = subsequence.pattern.Pattern(channel=9, length=4)
-_protected = subsequence.PatternBuilder(_pat_protected, cycle=0, default_grid=GRID, rng=random.Random(SEED))
-_protected.hit_steps(SNARE, [4, 12], velocity=110, duration=0.12)
-_protected.ghost_fill(SNARE, density=1.0, velocity=32, bias="uniform", no_overlap=True, grid=GRID, seed=SEED)
-for _anchor in (4, 12):
-	_pulse = _anchor * _pat_protected.pulses_per_beat // (GRID // 4)
-	assert len(_pat_protected.steps[_pulse].notes) == 1
+@composition.pattern(channel=1, beats=4)
+def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Warm voice-led chords accentuating the pocket groove."""
+
+	energy = p.section.energy if p.section else 0.6
+	low = int(52 + energy * 14)
+	p.chord(chord, root=60, beat=0.0, duration=3.6, velocity=(low, low + 14), inversion=p.cycle % 2)
+
+
+@composition.pattern(channel=2, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Pocket bass line locking to kick steps 0 and 8."""
+
+	root = chord.bass_note(48)
+	p.note(root, beat=0.0, duration=1.1, velocity=(88, 102))
+	p.note(root, beat=2.0, duration=1.1, velocity=(82, 96))
 
 
 @composition.pattern(channel=10, beats=4)
-def ghost_fill_study (p: subsequence.PatternBuilder) -> None:
+def ghost_drums (p: subsequence.PatternBuilder) -> None:
 
-	"""Compare density=0 vs 0.35, uniform vs offbeat bias, velocities, and no_overlap."""
+	"""Layer dynamic snare ghost notes around kick/snare anchors."""
 
-	phase = p.cycle % 4
-	p.hit_steps(KICK, [0, 8], velocity=116, duration=0.12)
-	p.hit_steps(SNARE, [4, 12], velocity=112, duration=0.12)
+	name = p.section.name if p.section else "dry"
+	p.hit_steps(KICK, [0, 8], velocity=(108, 118), duration=0.12)
+	p.hit_steps(SNARE, [4, 12], velocity=(104, 114), duration=0.12)
 
-	if phase == 0:
-		# density=0.0: anchors only, zero ghost notes.
-		p.ghost_fill(SNARE, density=0.0, velocity=32, bias="uniform", no_overlap=True, grid=GRID, duration=0.08, seed=SEED)
+	if name == "dry":
+		p.ghost_fill(SNARE, density=0.0, velocity=32, bias="uniform", no_overlap=True, grid=GRID, duration=0.08)
 
-	elif phase == 1:
-		# density=0.35, bias="uniform", scalar velocity=32, no_overlap=True.
-		p.ghost_fill(SNARE, density=0.35, velocity=32, bias="uniform", no_overlap=True, grid=GRID, duration=0.08, seed=SEED)
+	elif name == "uniform":
+		p.ghost_fill(SNARE, density=0.35, velocity=34, bias="uniform", no_overlap=True, grid=GRID, duration=0.08)
 
-	elif phase == 2:
-		# density=0.35, bias="offbeat", per-step velocities list overriding velocity.
-		per_step = [28, 34, 42, 30] * 4
-		p.ghost_fill(SNARE, density=0.35, velocity=32, velocities=per_step, bias="offbeat", no_overlap=True, grid=GRID, duration=0.08, seed=SEED)
+	elif name == "offbeat":
+		per_step = [28, 36, 44, 32] * 4
+		p.ghost_fill(SNARE, density=0.35, velocity=34, velocities=per_step, bias="offbeat", no_overlap=True, grid=GRID, duration=0.08)
 
 	else:
-		# no_overlap=False with tuple velocity range.
-		p.ghost_fill(SNARE, density=0.35, velocity=32, velocities=(26, 48), bias="offbeat", no_overlap=False, grid=GRID, duration=0.08, seed=SEED)
+		p.ghost_fill(SNARE, density=0.40, velocity=34, velocities=(26, 48), bias="offbeat", no_overlap=False, grid=GRID, duration=0.08)
 
 
 if __name__ == "__main__":

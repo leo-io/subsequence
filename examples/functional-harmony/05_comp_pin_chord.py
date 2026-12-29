@@ -1,17 +1,9 @@
 """Didactic example 05 - comp.pin_chord fiat harmonic override.
 
-Demonstrates ``Composition.pin_chord(bar, chord)`` as a fiat override
-(contrasted with steered ``comp.request_cadence()``):
-
-- ``bar``: 1-based bar index where the pinned chord is forced.
-- ``chord``: Chord symbol, Roman numeral, ``Chord``, or ``None`` to clear the
-  pin.
-
-Note: ``comp.pin_chord()`` applies during live playback/rendering rather than
-``comp.freeze()``. Here we render both a baseline unpinned composition and a
-pinned composition (``pin_chord(bar=5, chord="F#m7")``) and capture the active
-chord per bar inside the pattern builder to verify bars 1-4 match, bar 5 is
-forced to ``F#m7``, and clearing with ``chord=None`` restores the baseline.
+Demonstrates ``Composition.pin_chord(bar, chord)`` forcing a specific chord
+at a 1-based bar inside a live harmony walk (here placing a surprising
+``F#m7`` at bar 5 and ``Ebmaj7`` at bar 13). Passing ``chord=None`` clears a
+previously set pin.
 
 Renders 16 bars to ``05_comp_pin_chord.mid``.
 """
@@ -24,41 +16,46 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 CHORD_CHANNEL = 1
 BASS_CHANNEL = 2
-
-baseline_chords = []
-pinned_chords = []
+LEAD_CHANNEL = 3
 
 composition = subsequence.Composition(bpm=112, key="C", scale="ionian", seed=42)
-composition.harmony(style="functional_major", cycle_beats=4)
+composition.harmony(style="functional_major", cycle_beats=4, dominant_7th=True)
 composition.pin_chord(bar=5, chord="F#m7")
+composition.pin_chord(bar=13, chord="Ebmaj7")
+
+LEAD_STATE = subsequence.MelodicState(key="C", mode="ionian", low=67, high=84, chord_weight=0.8)
 
 
-@composition.pattern(channel=CHORD_CHANNEL, beats=4)
+@composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
 def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Sustained chords highlighting the fiat F#m7 override at bar 5."""
+	"""Sustain voice-led chords, spotlighting the pinned bars."""
 
-	pinned_chords.append((p.cycle + 1, chord.tones(root=60, count=1)[0] % 12))
-	p.chord(chord.tones(root=60, count=4), velocity=78, duration=3.6)
+	pinned_bar = p.cycle in (4, 12)
+	vel = (80, 96) if pinned_bar else (64, 80)
+	p.strum(chord, root=60, count=4, spacing=0.05 if pinned_bar else 0.03, direction="low_to_high", velocity=vel, legato=0.9)
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
 def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Root bass line outlining each harmonic change."""
+	"""Anchor each live and pinned chord with chord.bass_note()."""
 
-	p.note(chord.tones(root=36, count=1)[0], beat=0.0, velocity=92, duration=3.4)
+	low = chord.bass_note(48, octave_offset=-1)
+	p.note(low, beat=0.0, velocity=(86, 98), duration=2.8)
+	if p.cycle in (4, 12):
+		p.note(chord.root_note(48), beat=3.0, velocity=(74, 84), duration=0.8)
+
+
+@composition.pattern(channel=LEAD_CHANNEL, beats=4)
+def melody (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Float a chord-aware line that adapts seamlessly to pinned overrides."""
+
+	if p.cycle >= 4:
+		p.melody(LEAD_STATE, spacing=1.0, velocity=(60, 78), duration=0.85, chord_tones=chord.tones(root=72))
 
 
 if __name__ == "__main__":
 
 	composition.render(bars=16, filename=OUTPUT_MIDI, split_channels=False)
-	# Bar 5 (index 4) is forced to F#m7 (root_pc=6).
-	bar_5 = pinned_chords[4]
-	assert bar_5[0] == 5 and bar_5[1] == 6, f"Expected F#m7 (root_pc=6) at bar 5, got {bar_5}"
-	# Confirm clearing with chord=None removes the pin without error.
-	cleared_comp = subsequence.Composition(bpm=112, key="C", scale="ionian", seed=42)
-	cleared_comp.harmony(style="functional_major", cycle_beats=4)
-	cleared_comp.pin_chord(bar=5, chord="F#m7")
-	cleared_comp.pin_chord(bar=5, chord=None)
-

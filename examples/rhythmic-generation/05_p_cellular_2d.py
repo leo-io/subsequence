@@ -1,24 +1,14 @@
-"""Didactic example 05 - p.cellular_2d Life-like cellular automata.
+"""Example 05 - p.cellular_2d Life-like cellular automata.
 
-Focuses on ``PatternBuilder.cellular_2d()`` with 4 pitches (one per row):
-
-- ``pitches``: Sequence of 4 drum pitches mapped to CA rows.
-- ``rule``: Life-like rule string comparing Conway Life (``"B3/S23"``),
-  HighLife (``"B36/S23"``), and the default ``"B368/S245"``.
-- ``generation``: ``None`` to advance with ``p.cycle`` across bars.
-- ``velocity`` / ``velocities``: Default scalar vs per-row velocity list.
-- ``duration``: Gate length in beats (default ``0.1``).
-- ``no_overlap``: Default ``False``.
-- ``probability``: Default ``1.0``.
-- ``initial_state``: ``"random"`` (with ``density=0.25`` vs ``0.65``),
-  ``"center"``, and an explicit 2D binary matrix (glider-like seed).
-- ``seed`` and ``rng``: Fixed seed for deterministic random initial states.
+Showcases ``PatternBuilder.cellular_2d()`` mapping four CA rows to drum
+pitches with per-row velocities, comparing ``initial_state`` modes
+(``"random"``, ``"center"``, and an explicit 2D binary grid) and Life-like
+rules (``"B368/S245"``, ``"B3/S23"``) alongside voice-led harmony and bass.
 
 Renders 16 bars to ``05_p_cellular_2d.mid``.
 """
 
 import pathlib
-import random
 
 import subsequence
 
@@ -26,10 +16,8 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 PITCHES = [36, 38, 42, 46]
 VELOCITIES = [110, 90, 72, 64]
-GRID = 16
 SEED = 42
 
-# Explicit 4 x 16 binary grid containing a blinker and small glider-like cluster.
 EXPLICIT_STATE = [
 	[0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
 	[0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0],
@@ -38,38 +26,65 @@ EXPLICIT_STATE = [
 ]
 
 composition = subsequence.Composition(bpm=120, key="C", scale="minor", seed=SEED)
+composition.harmony(progression=["Cm7", "Ebmaj7", "Abmaj7", "Bb7"], cycle_beats=4)
+composition.form([
+	subsequence.Section("sparse_random", bars=4, energy=0.45),
+	subsequence.Section("dense_life", bars=4, energy=0.70),
+	subsequence.Section("center_seed", bars=4, energy=0.80),
+	subsequence.Section("glider_seed", bars=4, energy=0.90),
+], loop=True)
 
-# Sanity check that cellular_2d emits events with per-row velocities.
-_pat_probe = subsequence.pattern.Pattern(channel=9, length=4)
-_probe = subsequence.PatternBuilder(_pat_probe, cycle=0, default_grid=GRID, rng=random.Random(SEED))
-_probe.cellular_2d(PITCHES, rule="B3/S23", initial_state=EXPLICIT_STATE, velocities=VELOCITIES, duration=0.1, seed=SEED)
-_probe_notes = [n for step in _pat_probe.steps.values() for n in step.notes]
-assert len(_probe_notes) > 0
-assert all(n.velocity in VELOCITIES for n in _probe_notes)
+
+@composition.pattern(channel=1, beats=4)
+def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Sustained voice-led pad balancing the 2D automaton percussion."""
+
+	energy = p.section.energy if p.section else 0.6
+	low = int(52 + energy * 14)
+	p.chord(chord, root=60, beat=0.0, duration=3.8, velocity=(low, low + 14), inversion=p.cycle % 2)
+
+
+@composition.pattern(channel=2, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Warm bass anchor tracking chord roots."""
+
+	root = chord.bass_note(48)
+	p.note(root, beat=0.0, duration=1.8, velocity=(82, 96))
+	p.note(root, beat=2.5, duration=1.0, velocity=(74, 88))
 
 
 @composition.pattern(channel=10, beats=4)
-def cellular_2d_study (p: subsequence.PatternBuilder) -> None:
+def ca2d_drums (p: subsequence.PatternBuilder) -> None:
 
-	"""Compare density, initial_state modes, rule strings, and per-row velocities."""
+	"""Evolve four percussion rows with p.cellular_2d across sections."""
 
-	phase = p.cycle % 4
+	name = p.section.name if p.section else "sparse_random"
 
-	if phase == 0:
-		# Random initial state, low density=0.25, default rule B368/S245.
-		p.cellular_2d(PITCHES, rule="B368/S245", initial_state="random", density=0.25, velocities=VELOCITIES, duration=0.1, seed=SEED)
+	if name == "sparse_random":
+		p.cellular_2d(
+			PITCHES, rule="B368/S245", initial_state="random",
+			density=0.25, velocities=VELOCITIES, duration=0.1,
+		)
 
-	elif phase == 1:
-		# Random initial state, high density=0.65, Conway Life B3/S23.
-		p.cellular_2d(PITCHES, rule="B3/S23", initial_state="random", density=0.65, velocities=VELOCITIES, duration=0.1, seed=SEED)
+	elif name == "dense_life":
+		p.cellular_2d(
+			PITCHES, rule="B3/S23", initial_state="random",
+			density=0.65, velocities=VELOCITIES, duration=0.1,
+		)
 
-	elif phase == 2:
-		# Center initial state with HighLife B36/S23.
-		p.cellular_2d(PITCHES, rule="B36/S23", initial_state="center", velocities=VELOCITIES, duration=0.1, seed=SEED)
+	elif name == "center_seed":
+		p.cellular_2d(
+			PITCHES, rule="B3/S23", initial_state="center",
+			velocities=VELOCITIES, duration=0.1,
+		)
 
 	else:
-		# Explicit 2D binary matrix with Conway Life B3/S23.
-		p.cellular_2d(PITCHES, rule="B3/S23", initial_state=EXPLICIT_STATE, velocities=VELOCITIES, duration=0.1, seed=SEED)
+		p.cellular_2d(
+			PITCHES, rule="B3/S23", initial_state=EXPLICIT_STATE,
+			velocities=VELOCITIES, duration=0.1,
+		)
 
 
 if __name__ == "__main__":

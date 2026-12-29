@@ -1,18 +1,12 @@
 """Didactic example 10 - p.strum: staggered chord attacks and directions.
 
-Focuses exclusively on ``PatternBuilder.strum()``:
+Demonstrates ``PatternBuilder.strum()`` across its four directions
+(``"forward"``, ``"reverse"``, ``"low_to_high"``, ``"high_to_low"``), varying
+``spacing``, ``inversion``, ``count``, and release policies (``sustain=True``,
+``legato=0.9``, ``detached=0.15``).
 
-- ``chord_obj``: Both an unsorted pitch list (``[67, 60, 71, 64]``) and a
-  ``Chord`` object. The unsorted list makes the difference between input-order
-  directions (``"forward"``, ``"reverse"``) and pitch-sorted directions
-  (``"low_to_high"``, ``"high_to_low"``) immediately audible.
-- ``spacing``: Beat offset between consecutive note onsets (``0.02`` vs
-  ``0.08``).
-- ``direction``: ``"forward"``, ``"reverse"``, ``"low_to_high"`` or
-  ``"high_to_low"``.
-- ``inversion`` and ``count``: Tested on the ``Chord`` object.
-- Release policies: ``sustain=True``, ``legato=0.9`` and ``detached=0.15``
-  each isolated in its own bar.
+An unsorted pitch list opens the first section so input-order and pitch-sorted
+directions contrast immediately; later sections strum the active harmony chord.
 
 Renders 16 bars to ``10_p_strum.mid``.
 """
@@ -24,55 +18,53 @@ import subsequence
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 STRUM_CHANNEL = 1
-ROOT = 60
+BASS_CHANNEL = 2
 
 UNSORTED_VOICING = [67, 60, 71, 64]
-PROG = subsequence.progression(["Cmaj7", "Am7", "Fmaj7", "G7"], beats=4)
 DIRECTIONS = ["forward", "reverse", "low_to_high", "high_to_low"]
+PROG = subsequence.progression(["Cmaj7", "Am7", "Fmaj7", "G7"], beats=4)
 
 composition = subsequence.Composition(bpm=88, key="C", scale="ionian", seed=10)
+composition.form([
+	subsequence.Section("tight_unsorted", bars=4),
+	subsequence.Section("wide_unsorted", bars=4),
+	subsequence.Section("harmony_inversions", bars=4),
+	subsequence.Section("release_policies", bars=4),
+], loop=True)
+composition.harmony(progression=PROG, cycle_beats=4)
 
 
 @composition.pattern(channel=STRUM_CHANNEL, beats=4)
-def strums (p: subsequence.PatternBuilder) -> None:
+def strums (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Isolate strum direction, spacing, inversion, count and release policy."""
+	"""Contrast p.strum() directions, spacings, voicings and release policies."""
 
-	bar = p.cycle
-	chord = PROG.resolve(key="C").spans[bar % len(PROG.spans)].chord
+	name = p.section.name if p.section is not None else "tight_unsorted"
+	direction = DIRECTIONS[p.cycle % len(DIRECTIONS)]
 
-	if bar < 4:
-		# Unsorted pitch list at spacing=0.02 across all 4 directions.
-		p.strum(UNSORTED_VOICING, velocity=86, spacing=0.02, direction=DIRECTIONS[bar], duration=1.5, beat=0.0)
-		p.strum(UNSORTED_VOICING, velocity=86, spacing=0.02, direction=DIRECTIONS[bar], duration=1.5, beat=2.0)
-
-	elif bar < 8:
-		# Same unsorted list and 4 directions at wider spacing=0.08.
-		p.strum(UNSORTED_VOICING, velocity=86, spacing=0.08, direction=DIRECTIONS[bar - 4], duration=1.5, beat=0.0)
-		p.strum(UNSORTED_VOICING, velocity=86, spacing=0.08, direction=DIRECTIONS[bar - 4], duration=1.5, beat=2.0)
-
-	elif bar < 11:
-		# Chord object varying inversion (0, 1, 2).
-		p.strum(chord, root=ROOT, velocity=84, spacing=0.05, direction="low_to_high", inversion=bar - 8, duration=1.5, beat=0.0)
-		p.strum(chord, root=ROOT, velocity=84, spacing=0.05, direction="high_to_low", inversion=bar - 8, duration=1.5, beat=2.0)
-
-	elif bar < 13:
-		# Chord object varying count (3 vs 5).
-		count = 3 if bar == 11 else 5
-		p.strum(chord, root=ROOT, velocity=84, spacing=0.05, direction="low_to_high", count=count, duration=1.5, beat=0.0)
-
-	elif bar == 13:
-		# Release policy: sustain=True (all strings hold to end of pattern).
-		p.strum(chord, root=ROOT, velocity=82, spacing=0.06, direction="low_to_high", sustain=True, beat=0.0)
-
-	elif bar == 14:
-		# Release policy: legato=0.9 (all strings ring together up to next chord).
-		p.strum(chord, root=ROOT, velocity=82, spacing=0.06, direction="low_to_high", legato=0.9, beat=0.0)
-		p.strum(chord, root=ROOT, velocity=82, spacing=0.06, direction="high_to_low", legato=0.9, beat=2.0)
-
+	if name == "tight_unsorted":
+		p.strum(UNSORTED_VOICING, velocity=(70, 88), spacing=0.025, direction=direction, duration=1.5, beat=0.0)
+		p.strum(UNSORTED_VOICING, velocity=(64, 80), spacing=0.025, direction=direction, duration=1.5, beat=2.0)
+	elif name == "wide_unsorted":
+		p.strum(UNSORTED_VOICING, velocity=(70, 88), spacing=0.08, direction=direction, duration=1.6, beat=0.0)
+		p.strum(UNSORTED_VOICING, velocity=(62, 78), spacing=0.08, direction="high_to_low", duration=1.4, beat=2.0)
+	elif name == "harmony_inversions":
+		inv = p.cycle % 3
+		p.strum(chord, root=60, inversion=inv, count=4, velocity=(68, 86), spacing=0.05, direction="low_to_high", legato=0.9, beat=0.0)
+		p.strum(chord, root=60, inversion=inv, count=4, velocity=(64, 80), spacing=0.05, direction="high_to_low", legato=0.9, beat=2.0)
 	else:
-		# Release policy: detached=0.15 (measured against pattern length).
-		p.strum(chord, root=ROOT, velocity=82, spacing=0.06, direction="low_to_high", detached=0.15, beat=0.0)
+		if p.cycle % 2 == 0:
+			p.strum(chord, root=60, count=5, velocity=(66, 84), spacing=0.06, direction="low_to_high", sustain=True, beat=0.0)
+		else:
+			p.strum(chord, root=60, count=4, velocity=(66, 84), spacing=0.06, direction="high_to_low", detached=0.15, beat=0.0)
+
+
+@composition.pattern(channel=BASS_CHANNEL, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Provide a soft low root pulse underneath the strums."""
+
+	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, velocity=(82, 92), duration=3.0)
 
 
 if __name__ == "__main__":

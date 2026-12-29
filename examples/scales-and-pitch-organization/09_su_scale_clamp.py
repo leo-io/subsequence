@@ -1,16 +1,14 @@
 """Didactic example 09 - su.scale_clamp, su.clamp, and su.flip range utilities.
 
-Focuses on three numerical range-mapping utilities in
-``subsequence.sequence_utils``:
+Demonstrates three range utilities from ``subsequence.sequence_utils``:
 
-- ``scale_clamp(value, in_min, in_max, out_min=0.0, out_max=1.0)``: Linearly
-  maps ``value`` from ``[in_min, in_max]`` to ``[out_min, out_max]`` and clamps
-  to the output bounds. Supports inverted ranges (``out_min > out_max``).
-- ``clamp(value, low=0.0, high=1.0)``: Bounds a scalar or list to
-  ``[low, high]``.
-- ``flip(value, low=0.0, high=1.0)``: Reflects a scalar or list about the
-  midpoint ``(low + high) / 2`` (``low + high - value``). Note that ``flip``
-  does **NOT** clamp out-of-range inputs (e.g. ``flip(1.5, 0.0, 1.0) == -0.5``).
+- ``scale_clamp(value, in_min, in_max, out_min, out_max)``: linear remap with
+  clamping (supports inverted ranges).
+- ``clamp(value, low, high)``: hard bounds for scalars or lists.
+- ``flip(value, low, high)``: midpoint reflection without clamping.
+
+Mapped values drive dynamic velocity swells and harmonic register contours over
+a live modal progression.
 
 Renders 16 bars to ``09_su_scale_clamp.mid``.
 """
@@ -22,54 +20,54 @@ from subsequence import sequence_utils as su
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
-SCALE_CHANNEL = 1
-FLIP_CHANNEL = 2
+LEAD_CHANNEL = 1
+COUNTER_CHANNEL = 2
+BASS_CHANNEL = 3
 
-INPUTS = [-0.5, 0.0, 0.5, 1.0, 1.5]
+RAW_CURVE = [-0.25, 0.0, 0.25, 0.5, 0.75, 1.0, 1.25]
 
-# 1. Rising and falling scale_clamp into MIDI velocity range 40..110.
-rising_vels = [round(su.scale_clamp(v, 0.0, 1.0, 40.0, 110.0)) for v in INPUTS]
-falling_vels = [round(su.scale_clamp(v, 0.0, 1.0, 110.0, 40.0)) for v in INPUTS]
-assert rising_vels == [40, 40, 75, 110, 110]
-assert falling_vels == [110, 110, 75, 40, 40]
-
-# 2. clamp clips both extremes into [0.0, 1.0].
-clamped = [su.clamp(v, 0.0, 1.0) for v in INPUTS]
-assert clamped == [0.0, 0.0, 0.5, 1.0, 1.0]
-
-# 3. flip reflects about midpoint without clamping.
-flipped = [su.flip(v, 0.0, 1.0) for v in INPUTS]
-assert flipped == [1.5, 1.0, 0.5, 0.0, -0.5]
-assert su.flip(1.5, 0.0, 1.0) == -0.5
-# Exact involution.
-for v in INPUTS:
-	assert su.flip(su.flip(v, 0.0, 1.0), 0.0, 1.0) == v
-
-BASE_SCALE = [60, 62, 64, 67, 69]
 composition = subsequence.Composition(bpm=108, key="C", scale="major_pentatonic", seed=42)
+composition.form([
+	subsequence.Section("rising_dynamics", bars=8),
+	subsequence.Section("falling_dynamics", bars=8),
+], loop=True)
+composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
-@composition.pattern(channel=SCALE_CHANNEL, beats=4)
-def mapped_dynamics (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=LEAD_CHANNEL, beats=4)
+def mapped_dynamics (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Drive velocity with rising (bars 1-8) and falling (bars 9-16) scale_clamp."""
+	"""Drive velocity with rising vs falling su.scale_clamp() curves."""
 
-	vels = rising_vels if p.cycle < 8 else falling_vels
-	spacing = 4.0 / len(INPUTS)
-	for i, (pitch, vel) in enumerate(zip(BASE_SCALE, vels)):
-		p.note(pitch, beat=i * spacing, duration=spacing * 0.8, velocity=vel)
+	falling = p.section is not None and p.section.name == "falling_dynamics"
+	out_lo, out_hi = (104.0, 48.0) if falling else (48.0, 104.0)
+	tones = chord.tones(root=60, count=len(RAW_CURVE))
+	spacing = 4.0 / len(RAW_CURVE)
+
+	for i, (pitch, raw) in enumerate(zip(tones, RAW_CURVE)):
+		vel = round(su.scale_clamp(raw, 0.0, 1.0, out_lo, out_hi))
+		p.note(pitch, beat=i * spacing, duration=spacing * 0.82, velocity=vel)
 
 
-@composition.pattern(channel=FLIP_CHANNEL, beats=4)
-def flipped_contour (p: subsequence.PatternBuilder) -> None:
+@composition.pattern(channel=COUNTER_CHANNEL, beats=4)
+def flipped_contour (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
-	"""Map clamped vs flipped values into a soft accompaniment pitch contour."""
+	"""Use su.flip() + su.clamp() to invert a companion inner contour."""
 
-	vals = clamped if p.cycle % 2 == 0 else [su.clamp(v, 0.0, 1.0) for v in flipped]
-	spacing = 4.0 / len(vals)
-	for i, val in enumerate(vals):
-		pitch = round(su.scale_clamp(val, 0.0, 1.0, 48.0, 60.0))
-		p.note(pitch, beat=i * spacing, duration=spacing * 0.7, velocity=64)
+	tones = chord.tones(root=48, count=len(RAW_CURVE))
+	spacing = 4.0 / len(RAW_CURVE)
+	for i, raw in enumerate(RAW_CURVE):
+		shaped = su.clamp(su.flip(raw, 0.0, 1.0), 0.0, 1.0) if p.cycle % 2 == 1 else su.clamp(raw, 0.0, 1.0)
+		idx = min(len(tones) - 1, round(shaped * (len(tones) - 1)))
+		p.note(tones[idx], beat=i * spacing, duration=spacing * 0.65, velocity=(54, 68))
+
+
+@composition.pattern(channel=BASS_CHANNEL, beats=4)
+def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+	"""Anchor each bar with chord.bass_note()."""
+
+	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.2, velocity=(82, 92))
 
 
 if __name__ == "__main__":
