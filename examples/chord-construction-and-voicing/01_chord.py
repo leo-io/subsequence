@@ -45,7 +45,7 @@ composition.section_chords("stacked", subsequence.Progression((subsequence.Chord
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4)
-def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def chords (p, chord):
 
 	"""Voice each section's Chord with evolving count, inversion and strum."""
 
@@ -60,7 +60,7 @@ def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note() and an occasional fifth reply."""
 
@@ -71,7 +71,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def top_line (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def top_line (p, chord):
 
 	"""Outline upper chord.tones() so each quality's colour is heard clearly."""
 

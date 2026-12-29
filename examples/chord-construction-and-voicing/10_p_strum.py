@@ -35,7 +35,7 @@ composition.harmony(progression=PROG, cycle_beats=4)
 
 
 @composition.pattern(channel=STRUM_CHANNEL, beats=4)
-def strums (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def strums (p, chord):
 
 	"""Contrast p.strum() directions, spacings, voicings and release policies."""
 
@@ -60,7 +60,7 @@ def strums (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Provide a soft low root pulse underneath the strums."""
 

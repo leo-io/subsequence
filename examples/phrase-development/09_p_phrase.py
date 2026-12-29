@@ -33,7 +33,7 @@ composition.form([
 
 
 @composition.pattern(channel=PATTERN_CHANNEL, beats=4)
-def pattern_align_part (p: subsequence.PatternBuilder) -> None:
+def pattern_align_part (p):
 
 	"""Continuous pattern-aligned phrase traversal."""
 
@@ -41,7 +41,7 @@ def pattern_align_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=SECTION_CHANNEL, beats=4)
-def section_align_part (p: subsequence.PatternBuilder) -> None:
+def section_align_part (p):
 
 	"""Section-aligned phrase restarts at bar 7 ('main')."""
 
@@ -49,7 +49,7 @@ def section_align_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=OFFSET_CHANNEL, beats=4)
-def offset_part (p: subsequence.PatternBuilder) -> None:
+def offset_part (p):
 
 	"""Phase-shifted pattern-aligned bass line (offset=2.0)."""
 

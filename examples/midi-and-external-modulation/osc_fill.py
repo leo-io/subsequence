@@ -22,7 +22,7 @@ radio_active = False
 
 
 @composition.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
-def groove (p: subsequence.PatternBuilder) -> None:
+def groove (p):
 
 	"""Steady kick and closed-hat groove backing incoming OSC triggers."""
 

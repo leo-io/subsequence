@@ -26,7 +26,7 @@ def _attach_groove (comp: subsequence.Composition) -> None:
 	"""Register a tight pulse so clock lock is immediately audible."""
 
 	@comp.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
-	def pulse (p: subsequence.PatternBuilder) -> None:
+	def pulse (p):
 
 		"""Four-on-the-floor kick and offbeat closed hats."""
 

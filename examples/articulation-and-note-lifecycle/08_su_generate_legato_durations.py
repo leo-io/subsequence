@@ -29,7 +29,7 @@ composition.harmony(style="mixolydian", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=CHANNEL, steps=8, step_duration=0.5)
-def legato_from_hits (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def legato_from_hits (p, chord):
 
 	"""Convert binary hit lists into sustained non-wrapping gate lengths."""
 
@@ -42,7 +42,7 @@ def legato_from_hits (p: subsequence.PatternBuilder, chord: subsequence.Chord) -
 
 
 @composition.pattern(channel=PAD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle G-mixolydian harmony above the legato bass hits."""
 

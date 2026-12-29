@@ -29,7 +29,7 @@ def _vel (level: float) -> int:
 
 
 @composition.pattern(channel=BAR_STEP_CHANNEL, beats=4)
-def bar_step_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bar_step_voice (p, chord):
 
 	"""Sample bar_ramp once at bar start with p.signal()."""
 
@@ -39,7 +39,7 @@ def bar_step_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> 
 
 
 @composition.pattern(channel=BEAT_RAMP_CHANNEL, beats=4)
-def beat_ramp_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def beat_ramp_voice (p, chord):
 
 	"""Sample bar_ramp per attack with p.c.get(name, p.start_beat + beat)."""
 

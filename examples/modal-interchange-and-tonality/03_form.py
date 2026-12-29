@@ -49,7 +49,7 @@ composition.harmony(cycle_beats=4)
 
 
 @composition.pattern(channel=MOTIF_CHANNEL, beats=4)
-def shared_motif (p: subsequence.PatternBuilder) -> None:
+def shared_motif (p):
 
 	"""Place the shared degree motif resolved against each effective mode."""
 
@@ -57,7 +57,7 @@ def shared_motif (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=DRONE_CHANNEL, beats=4)
-def root_drone (p: subsequence.PatternBuilder) -> None:
+def root_drone (p):
 
 	"""Sound degree 1 in a lower register so each tonic centre rings clear."""
 
@@ -65,7 +65,7 @@ def root_drone (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Add gentle voice-led chords tracking the inherited/overridden tonality."""
 

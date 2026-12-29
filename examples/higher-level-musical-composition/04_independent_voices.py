@@ -36,7 +36,7 @@ def _is_direct_perfect (prev_pair: typing.Optional[typing.Tuple[int, int]], curr
 
 
 @composition.pattern(channel=UPPER_CHANNEL, beats=4)
-def cantus_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def cantus_voice (p, chord):
 
 	"""Upper voice: publishes quarter-note pitches to p.data['cantus']."""
 
@@ -53,7 +53,7 @@ def cantus_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> No
 
 
 @composition.pattern(channel=LOWER_CHANNEL, beats=4)
-def counter_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def counter_voice (p, chord):
 
 	"""Lower voice: selects counterpoint notes avoiding crossings and parallels."""
 

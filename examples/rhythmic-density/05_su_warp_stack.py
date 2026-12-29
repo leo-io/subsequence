@@ -24,7 +24,7 @@ composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=1, beats=4)
-def stacked_knobs_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def stacked_knobs_part (p, chord):
 
 	"""Cycle commutative knob stacks across active E-minor chord tones."""
 
@@ -36,7 +36,7 @@ def stacked_knobs_part (p: subsequence.PatternBuilder, chord: subsequence.Chord)
 
 
 @composition.pattern(channel=2, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
@@ -44,7 +44,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=10, beats=4)
-def envelope_hats (p: subsequence.PatternBuilder) -> None:
+def envelope_hats (p):
 
 	"""Stack a scalar knob (0.6) with a per-step envelope for hats."""
 

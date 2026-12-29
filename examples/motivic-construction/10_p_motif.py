@@ -43,7 +43,7 @@ CUSTOM_WEIGHTS = [1.0, 0.25, 0.85, 0.25, 0.9, 0.25, 0.75, 0.25]
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def motif_placement (p: subsequence.PatternBuilder) -> None:
+def motif_placement (p):
 
 	"""Cycle beat/span, root, velocity, fit/fit_weights, and resolution."""
 
@@ -67,7 +67,7 @@ def motif_placement (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Support the placed motifs with gentle voice-led chords."""
 
@@ -75,7 +75,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

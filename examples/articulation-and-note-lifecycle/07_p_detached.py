@@ -24,7 +24,7 @@ composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=CHANNEL, beats=4)
-def detached_line (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def detached_line (p, chord):
 
 	"""Alternate narrow (0.05) and wide (0.25) detached gaps across chord tones."""
 
@@ -34,7 +34,7 @@ def detached_line (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> N
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

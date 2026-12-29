@@ -42,7 +42,7 @@ ANCHOR = subsequence.motif(degrees=[1, 5], beats=[0.0, 2.0], velocities=(68, 82)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def lead (p: subsequence.PatternBuilder) -> None:
+def lead (p):
 
 	"""Cycle simple, syncopated, and probabilistic degree motifs."""
 
@@ -51,7 +51,7 @@ def lead (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass_anchor (p: subsequence.PatternBuilder) -> None:
+def bass_anchor (p):
 
 	"""Anchor each bar with a scale-degree tonic-fifth bass motif."""
 
@@ -59,7 +59,7 @@ def bass_anchor (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle voice-led chords beneath the degree motifs."""
 

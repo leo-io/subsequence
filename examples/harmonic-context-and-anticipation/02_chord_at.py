@@ -23,7 +23,7 @@ composition.harmony(progression=subsequence.progression([1, 5, 6, 4], beats=2))
 
 
 @composition.pattern(channel=PROBE_CHANNEL, beats=4)
-def boundary_probe (p: subsequence.PatternBuilder) -> None:
+def boundary_probe (p):
 
 	"""Articulate chord_at() queries straddling the internal beat 2.0 change."""
 
@@ -41,7 +41,7 @@ def boundary_probe (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=PAD_CHANNEL, beats=4, voice_leading=True)
-def split_pad (p: subsequence.PatternBuilder) -> None:
+def split_pad (p):
 
 	"""Voice both halves of the bar using chord_at(0.0) and chord_at(2.0)."""
 
@@ -52,7 +52,7 @@ def split_pad (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def split_bass (p: subsequence.PatternBuilder) -> None:
+def split_bass (p):
 
 	"""Track each half-bar chord change with chord.bass_note()."""
 

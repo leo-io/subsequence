@@ -71,7 +71,7 @@ BASS_POOL_MOTIF = subsequence.Motif.generate(
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def lead_part (p: subsequence.PatternBuilder) -> None:
+def lead_part (p):
 
 	"""Place the generated phrase with fit=0.0 so section scales shine."""
 
@@ -79,7 +79,7 @@ def lead_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=MASK_CHANNEL, beats=4)
-def mask_part (p: subsequence.PatternBuilder) -> None:
+def mask_part (p):
 
 	"""Slice the 8-beat interval-mask motif with harmonic fit=0.7."""
 
@@ -88,7 +88,7 @@ def mask_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass_pool_part (p: subsequence.PatternBuilder) -> None:
+def bass_pool_part (p):
 
 	"""Place the explicit MIDI pool bass motif with occasional transposition."""
 

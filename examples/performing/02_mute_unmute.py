@@ -29,7 +29,7 @@ composition.form(
 
 
 @composition.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
-def kick (p: subsequence.PatternBuilder) -> None:
+def kick (p):
 
 	"""Steady kick that plays continuously regardless of hat mutes."""
 
@@ -37,7 +37,7 @@ def kick (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
-def hats (p: subsequence.PatternBuilder) -> None:
+def hats (p):
 
 	"""Eighth-note closed hats muted and restored by scheduled cues."""
 

@@ -33,7 +33,7 @@ composition.form([
 
 
 @composition.pattern(channel=1, beats=4)
-def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def chords (p, chord):
 
 	"""Voice-led harmonic layer supporting the shifted rimshot."""
 
@@ -43,7 +43,7 @@ def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=2, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Root bass anchoring the downbeat and beat 3."""
 
@@ -53,7 +53,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=DRUM_CHANNEL, beats=4, drum_note_map=DRUM_MAP)
-def rotated_drums (p: subsequence.PatternBuilder) -> None:
+def rotated_drums (p):
 
 	"""Compare sparse su.rotate and dense su.displace shifts."""
 

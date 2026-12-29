@@ -18,7 +18,7 @@ composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
 @composition.pattern(channel=1, steps=16, step_duration=0.25)
-def alternating_length (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def alternating_length (p, chord):
 
 	"""Alternate beats mode (3.0 beats, 16 steps) and steps mode (12 steps)."""
 
@@ -35,7 +35,7 @@ def alternating_length (p: subsequence.PatternBuilder, chord: subsequence.Chord)
 
 
 @composition.pattern(channel=2, bars=1)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor the 4/4 grid underneath the shifting pattern length."""
 

@@ -47,7 +47,7 @@ composition.harmony(progression=CUSTOM_PROG, cycle_beats=4)
 
 
 @composition.pattern(channel=MELODY_CHANNEL, beats=4)
-def custom_melody (p: subsequence.PatternBuilder) -> None:
+def custom_melody (p):
 
 	"""Snap an evolving motif into each custom scale via p.snap_to_scale()."""
 
@@ -59,7 +59,7 @@ def custom_melody (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def custom_chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def custom_chords (p, chord):
 
 	"""Voice diatonic chords derived from the custom scale's qualities."""
 
@@ -67,7 +67,7 @@ def custom_chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> N
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each custom degree triad with chord.bass_note()."""
 

@@ -24,7 +24,7 @@ composition = subsequence.Composition(bpm=118, key="E", scale="minor", seed=42)
 
 
 @composition.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
-def drums (p: subsequence.PatternBuilder) -> None:
+def drums (p):
 
 	"""Anchor a four-beat kick with a five-pulse Euclidean snare and steady hats."""
 

@@ -27,7 +27,7 @@ composition.form([
 
 
 @composition.pattern(channel=2, beats=4)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Soft voice-led chords below the shimmering golden-ratio figure."""
 
@@ -37,7 +37,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=3, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Deep pedal bass sustaining each bar's root."""
 
@@ -45,7 +45,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=1, beats=4)
-def golden_arp (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def golden_arp (p, chord):
 
 	"""Scatter chord tones at golden-ratio positions across sections."""
 

@@ -22,7 +22,7 @@ composition.harmony(progression=subsequence.progression([1, 6, 4, 5], beats=2))
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def anticipate_next (p: subsequence.PatternBuilder) -> None:
+def anticipate_next (p):
 
 	"""Anticipate the upcoming chord root/third 0.5 beats before the change."""
 
@@ -40,7 +40,7 @@ def anticipate_next (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def chord_bed (p: subsequence.PatternBuilder) -> None:
+def chord_bed (p):
 
 	"""Voice both current and upcoming chords across the bar."""
 
@@ -53,7 +53,7 @@ def chord_bed (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder) -> None:
+def bass (p):
 
 	"""Outline both chord roots in the bass register."""
 

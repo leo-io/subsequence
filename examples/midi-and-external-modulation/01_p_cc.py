@@ -22,7 +22,7 @@ composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4, cc_name_map=CC_MAP, voice_leading=True)
-def filter_sweep (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def filter_sweep (p, chord):
 
 	"""Pair voice-led chords with discrete CC writes and varied CC ramps."""
 
@@ -42,7 +42,7 @@ def filter_sweep (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> No
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

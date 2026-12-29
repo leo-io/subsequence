@@ -23,7 +23,7 @@ composition.harmony(style="functional_major", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=1, beats=4)
-def default_midpoint_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def default_midpoint_part (p, chord):
 
 	"""Cycle contraction, identity, and expansion about midpoint=0.5."""
 
@@ -40,7 +40,7 @@ def default_midpoint_part (p: subsequence.PatternBuilder, chord: subsequence.Cho
 
 
 @composition.pattern(channel=2, beats=4)
-def shifted_midpoint_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def shifted_midpoint_part (p, chord):
 
 	"""Pivot contrast around midpoint=0.25 an octave above."""
 
@@ -57,7 +57,7 @@ def shifted_midpoint_part (p: subsequence.PatternBuilder, chord: subsequence.Cho
 
 
 @composition.pattern(channel=3, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

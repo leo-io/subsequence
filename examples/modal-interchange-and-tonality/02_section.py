@@ -46,7 +46,7 @@ composition.harmony(cycle_beats=4)
 
 
 @composition.pattern(channel=MOTIF_CHANNEL, beats=4)
-def modal_motif (p: subsequence.PatternBuilder) -> None:
+def modal_motif (p):
 
 	"""Place the identical degree motif with fit=0.0 so section modes rule."""
 
@@ -55,7 +55,7 @@ def modal_motif (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=PEDAL_CHANNEL, beats=4)
-def fixed_pedal (p: subsequence.PatternBuilder) -> None:
+def fixed_pedal (p):
 
 	"""Hold a fixed absolute C3 pedal across every modal shift."""
 
@@ -63,7 +63,7 @@ def fixed_pedal (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=HARMONY_CHANNEL, beats=4, voice_leading=True)
-def modal_halo (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def modal_halo (p, chord):
 
 	"""Support each section with quiet voice-led chords."""
 

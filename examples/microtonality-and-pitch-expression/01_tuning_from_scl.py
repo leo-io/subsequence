@@ -53,7 +53,7 @@ composition.form([
 
 
 @composition.pattern(channel=1, beats=4)
-def equal_temperament_comparison (p: subsequence.PatternBuilder) -> None:
+def equal_temperament_comparison (p):
 
 	"""Compare 19-TET against Bohlen-Pierce tritave tuning."""
 
@@ -65,7 +65,7 @@ def equal_temperament_comparison (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=2, beats=4)
-def tonic_pedal (p: subsequence.PatternBuilder) -> None:
+def tonic_pedal (p):
 
 	"""Hold a quiet C3 reference drone beneath both microtonal systems."""
 

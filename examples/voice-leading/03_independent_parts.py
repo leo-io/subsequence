@@ -27,7 +27,7 @@ SOPRANO.set_pool(subsequence.PitchSet([67, 69, 72, 74, 76, 79, 81]).tones())
 
 
 @composition.pattern(channel=1, beats=4)
-def bass_voice (p: subsequence.PatternBuilder) -> None:
+def bass_voice (p):
 
 	"""Resolve each bar of the two-bar figure against its own chord."""
 
@@ -35,7 +35,7 @@ def bass_voice (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=2, beats=4)
-def inner_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def inner_voice (p, chord):
 
 	"""Move twice per bar, favouring the current chord."""
 
@@ -43,7 +43,7 @@ def inner_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> Non
 
 
 @composition.pattern(channel=3, beats=4)
-def upper_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def upper_voice (p, chord):
 
 	"""Hold a single upper colour across both tenor notes."""
 

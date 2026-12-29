@@ -24,7 +24,7 @@ composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
 @composition.pattern(channel=CH_WIDE, beats=4)
-def shaped_default_range (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def shaped_default_range (p, chord):
 
 	"""Place 16 chord-tone hits and shape velocities across [64, 120]."""
 
@@ -34,7 +34,7 @@ def shaped_default_range (p: subsequence.PatternBuilder, chord: subsequence.Chor
 
 
 @composition.pattern(channel=CH_SOFT, beats=4)
-def shaped_soft_range (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def shaped_soft_range (p, chord):
 
 	"""Layer a softer van der Corput curve across [34, 88]."""
 
@@ -44,7 +44,7 @@ def shaped_soft_range (p: subsequence.PatternBuilder, chord: subsequence.Chord) 
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

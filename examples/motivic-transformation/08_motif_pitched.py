@@ -35,7 +35,7 @@ VARIANTS = [AS_MIDI, AS_DEGREE, AS_THIRD]
 
 
 @composition.pattern(channel=MOTIF_CHANNEL, beats=4)
-def repitched_line (p: subsequence.PatternBuilder) -> None:
+def repitched_line (p):
 
 	"""Cycle absolute MIDI, Degree(5), and ChordTone('third') on one rhythm."""
 
@@ -43,7 +43,7 @@ def repitched_line (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain warm harmony so repitched ChordTone colours stand out."""
 
@@ -51,7 +51,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

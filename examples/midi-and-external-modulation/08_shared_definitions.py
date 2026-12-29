@@ -27,7 +27,7 @@ composition = subsequence.Composition(bpm=118, key="E", scale="minor", seed=42)
 	drum_note_map=KIT.notes,
 	cc_name_map=KIT.cc,
 )
-def field_kit (p: subsequence.PatternBuilder) -> None:
+def field_kit (p):
 
 	"""Emit a groove and filter cutoff automation using shared YAML names."""
 

@@ -40,7 +40,7 @@ composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=DRUM_CHANNEL, beats=4)
-def simulation_part (p: subsequence.PatternBuilder) -> None:
+def simulation_part (p):
 
 	"""Cycle 1D CA, 2D CA, and thresholded reaction-diffusion gates."""
 
@@ -69,7 +69,7 @@ def simulation_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain warm C-minor harmony framing the simulation gates."""
 
@@ -77,7 +77,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

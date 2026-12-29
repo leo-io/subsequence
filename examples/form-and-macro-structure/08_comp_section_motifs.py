@@ -53,7 +53,7 @@ composition.section_motifs("chorus", CHORUS_LEAD, part="lead")
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def lead (p: subsequence.PatternBuilder) -> None:
+def lead (p):
 
 	"""Play the section-bound lead Motif or Phrase."""
 
@@ -67,7 +67,7 @@ def lead (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder) -> None:
+def bass (p):
 
 	"""Play the bass binding only where it is explicitly bound."""
 
@@ -77,7 +77,7 @@ def bass (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=DEFAULT_CHANNEL, beats=4)
-def default_part (p: subsequence.PatternBuilder) -> None:
+def default_part (p):
 
 	"""Play the unlabelled (part=None) binding."""
 

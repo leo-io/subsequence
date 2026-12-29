@@ -44,7 +44,7 @@ composition.section_chords("return_home", BASELINE)
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Voice each diatonic or borrowed chord smoothly across sections."""
 
@@ -52,7 +52,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar on the active chord's bass note."""
 
@@ -62,7 +62,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def melody (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def melody (p, chord):
 
 	"""Outline the borrowed modal colour notes in the upper register."""
 

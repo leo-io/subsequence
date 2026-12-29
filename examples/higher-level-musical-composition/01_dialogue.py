@@ -46,7 +46,7 @@ composition.phrase_part(channel=REPLY_CHANNEL, part="reply", root=67, beats=4, v
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Support the thematic dialogue with warm voice-led harmony."""
 

@@ -20,7 +20,7 @@ composition = subsequence.Composition(bpm=100, key="C", scale="chromatic", seed=
 
 
 @composition.pattern(channel=1, beats=4)
-def portamento_showcase (p: subsequence.PatternBuilder) -> None:
+def portamento_showcase (p):
 
 	"""Compare glide time, easing shape, wrap mode, and bend_range."""
 
@@ -44,7 +44,7 @@ def portamento_showcase (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=2, beats=4)
-def bass_pedal (p: subsequence.PatternBuilder) -> None:
+def bass_pedal (p):
 
 	"""Hold a quiet unbent C3 reference tone beneath the glides."""
 

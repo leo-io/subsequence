@@ -82,7 +82,7 @@ def _next_voicing (
 
 
 @composition.pattern(channel=1, beats=4)
-def constrained_chorale (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def constrained_chorale (p, chord):
 
 	"""Render the constrained four-voice chorale with gentle breath."""
 

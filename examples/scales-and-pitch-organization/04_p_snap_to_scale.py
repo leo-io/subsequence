@@ -35,7 +35,7 @@ composition.harmony(style="functional_major", cycle_beats=4)
 
 
 @composition.pattern(channel=SNAP_CHANNEL, beats=4)
-def snapped_chromatic (p: subsequence.PatternBuilder) -> None:
+def snapped_chromatic (p):
 
 	"""Morph a chromatic line into the active scale via p.snap_to_scale()."""
 
@@ -53,7 +53,7 @@ def snapped_chromatic (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with a gentle tonic or chord bass note."""
 
@@ -61,7 +61,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=PAD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain subtle harmony so snapped resolutions register clearly."""
 

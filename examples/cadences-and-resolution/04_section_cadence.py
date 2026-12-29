@@ -35,7 +35,7 @@ LEAD_STATE = subsequence.MelodicState(key="C", mode="major", low=67, high=84, ch
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Shift texture between verse and chorus as standing cadences arrive."""
 
@@ -45,7 +45,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each live chord change with chord.bass_note()."""
 
@@ -55,7 +55,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def lead (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def lead (p, chord):
 
 	"""Bring the melody forward during each chorus section."""
 

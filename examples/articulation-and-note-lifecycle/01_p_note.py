@@ -31,7 +31,7 @@ composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=CHANNEL, beats=4)
-def note_gate (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def note_gate (p, chord):
 
 	"""Vary velocity mode and gate length across active chord tones."""
 
@@ -42,7 +42,7 @@ def note_gate (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

@@ -34,7 +34,7 @@ def _vel (level: float, low: int = 40, high: int = 112) -> int:
 
 
 @composition.pattern(channel=DELAYED_CHANNEL, beats=4)
-def delayed_rise_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def delayed_rise_voice (p, chord):
 
 	"""Arpeggiate chord tones following the delayed linear rise."""
 
@@ -43,7 +43,7 @@ def delayed_rise_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord)
 
 
 @composition.pattern(channel=LOOPING_CHANNEL, beats=4)
-def looping_fall_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def looping_fall_voice (p, chord):
 
 	"""Pulse chord.bass_note() following the looping linear fall."""
 
@@ -54,7 +54,7 @@ def looping_fall_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord)
 
 
 @composition.pattern(channel=EASED_CHANNEL, beats=4)
-def eased_rise_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def eased_rise_voice (p, chord):
 
 	"""Trace upper chord tones following the eased rise."""
 

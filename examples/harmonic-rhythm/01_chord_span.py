@@ -50,7 +50,7 @@ composition = subsequence.Composition(bpm=100, key="C", scale="ionian", seed=10)
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4)
-def chord_span_demo (p: subsequence.PatternBuilder) -> None:
+def chord_span_demo (p):
 
 	"""Cycle through each ChordSpan decoration layer with strummed warmth."""
 
@@ -59,7 +59,7 @@ def chord_span_demo (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def span_bass (p: subsequence.PatternBuilder) -> None:
+def span_bass (p):
 
 	"""Sound the span's resolved bass note when set, else its root."""
 
@@ -69,7 +69,7 @@ def span_bass (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=ARP_CHANNEL, beats=4)
-def halo (p: subsequence.PatternBuilder) -> None:
+def halo (p):
 
 	"""Trace the decorated span's tones in an upper arpeggio."""
 

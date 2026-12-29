@@ -33,7 +33,7 @@ composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def vdc_velocities (p: subsequence.PatternBuilder) -> None:
+def vdc_velocities (p):
 
 	"""Compare base 2 vs base 3 low-discrepancy accents at n=8 and n=16."""
 
@@ -45,7 +45,7 @@ def vdc_velocities (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=PAD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle C-minor harmony behind the van der Corput line."""
 
@@ -53,7 +53,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

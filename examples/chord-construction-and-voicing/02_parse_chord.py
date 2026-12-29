@@ -32,7 +32,7 @@ composition.harmony(progression=PROGRESSION, cycle_beats=4)
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def harmony_pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def harmony_pad (p, chord):
 
 	"""Voice each parsed chord smoothly across the bar with dynamic touch."""
 
@@ -43,7 +43,7 @@ def harmony_pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> Non
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Outline each parsed root with a warm bass pulse."""
 
@@ -53,7 +53,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=ARP_CHANNEL, beats=4)
-def sparkle (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def sparkle (p, chord):
 
 	"""Echo the parsed chord's upper tones during the second pass."""
 

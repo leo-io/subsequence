@@ -40,7 +40,7 @@ VARIANTS = [
 
 
 @composition.pattern(channel=MOTIF_CHANNEL, beats=4)
-def varied_line (p: subsequence.PatternBuilder) -> None:
+def varied_line (p):
 
 	"""Cycle source and each vary() configuration across 16 bars."""
 
@@ -48,7 +48,7 @@ def varied_line (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle C-dorian chords beneath the evolving variations."""
 
@@ -56,7 +56,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

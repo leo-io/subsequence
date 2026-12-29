@@ -32,7 +32,7 @@ REST_CURVE = [0.0, 0.2, 0.4, 0.6]
 
 
 @composition.pattern(channel=INHERITED_CHANNEL, beats=4)
-def mid_inherited_line (p: subsequence.PatternBuilder) -> None:
+def mid_inherited_line (p):
 
 	"""Track section key/scale automatically while shaping rest_probability."""
 
@@ -41,7 +41,7 @@ def mid_inherited_line (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def low_locked_line (p: subsequence.PatternBuilder) -> None:
+def low_locked_line (p):
 
 	"""Stay locked to G minor_pentatonic in the bass register."""
 
@@ -49,7 +49,7 @@ def low_locked_line (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=HIGH_CHANNEL, beats=4)
-def high_sparse_line (p: subsequence.PatternBuilder) -> None:
+def high_sparse_line (p):
 
 	"""Add sparse upper G harmonic_minor colour tones."""
 

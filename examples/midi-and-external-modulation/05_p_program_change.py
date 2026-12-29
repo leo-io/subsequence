@@ -21,7 +21,7 @@ composition.harmony(style="functional_major", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=SYNTH_CHANNEL, beats=4, voice_leading=True)
-def patch_switcher (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def patch_switcher (p, chord):
 
 	"""Switch program/bank before playing the bar's chord."""
 
@@ -40,7 +40,7 @@ def patch_switcher (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> 
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

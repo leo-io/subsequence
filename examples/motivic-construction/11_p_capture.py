@@ -43,7 +43,7 @@ SOURCE_MOTIF = subsequence.Motif.from_events(
 
 
 @composition.pattern(channel=SOURCE_CHANNEL, beats=4)
-def source_part (p: subsequence.PatternBuilder) -> None:
+def source_part (p):
 
 	"""Place SOURCE_MOTIF and capture the [1.0, 3.0) window on cycle 0."""
 
@@ -53,7 +53,7 @@ def source_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=REPLAY_CHANNEL, beats=4)
-def replay_part (p: subsequence.PatternBuilder) -> None:
+def replay_part (p):
 
 	"""Replay the captured absolute-MIDI motif under contrasting roots."""
 
@@ -66,7 +66,7 @@ def replay_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Ground the source and captured replay with chord.bass_note()."""
 

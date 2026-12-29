@@ -27,7 +27,7 @@ composition.harmony(progression=subsequence.progression(["I", "IV", "V", "I", "v
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def harmonic_bed (p: subsequence.PatternBuilder) -> None:
+def harmonic_bed (p):
 
 	"""Voice each 2-beat chord change smoothly."""
 
@@ -38,7 +38,7 @@ def harmonic_bed (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=LINE_CHANNEL, beats=4)
-def boundary_line (p: subsequence.PatternBuilder) -> None:
+def boundary_line (p):
 
 	"""Contrast suspension, chromatic approach, and delayed resolution."""
 
@@ -71,7 +71,7 @@ def boundary_line (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder) -> None:
+def bass (p):
 
 	"""Anchor each 2-beat chord change with chord.bass_note()."""
 

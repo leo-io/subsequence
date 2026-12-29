@@ -22,7 +22,7 @@ composition.conductor.line("drive", 0.0, 1.0, duration_beats=16.0)
 
 
 @composition.pattern(channel=ONE_BAR_CHANNEL, bars=1)
-def one_bar_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def one_bar_part (p, chord):
 
 	"""Sample drive once per bar to swell arpeggiated chord tones."""
 
@@ -32,7 +32,7 @@ def one_bar_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> No
 
 
 @composition.pattern(channel=TWO_BAR_CHANNEL, bars=2)
-def two_bar_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def two_bar_part (p, chord):
 
 	"""Sample drive every two bars to swell the sustained bass note."""
 

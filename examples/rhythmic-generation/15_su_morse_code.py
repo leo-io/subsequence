@@ -35,7 +35,7 @@ composition.form([
 
 
 @composition.pattern(channel=2, beats=4)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustained voice-led chords under the Morse melodic signal."""
 
@@ -45,7 +45,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=3, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Low harmonic pedal grounding each bar."""
 
@@ -53,7 +53,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=1, beats=4)
-def morse_melody (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def morse_melody (p, chord):
 
 	"""Map cell-padded Morse durations onto cycling chord tones."""
 

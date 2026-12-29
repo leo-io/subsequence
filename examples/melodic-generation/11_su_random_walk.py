@@ -27,7 +27,7 @@ LYDIAN_LADDER = subsequence.scale_notes("F", "lydian", low=53, high=77)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def mapped_scale_index_walk (p: subsequence.PatternBuilder) -> None:
+def mapped_scale_index_walk (p):
 
 	"""Walk scale indices and velocities seamlessly across bar lines."""
 
@@ -56,7 +56,7 @@ def mapped_scale_index_walk (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def direct_numerical_midi_walk (p: subsequence.PatternBuilder) -> None:
+def direct_numerical_midi_walk (p):
 
 	"""Walk raw MIDI numbers [41, 57] and snap into F lydian."""
 
@@ -69,7 +69,7 @@ def direct_numerical_midi_walk (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=PAD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Whisper quiet F-lydian harmony behind the twin random walks."""
 

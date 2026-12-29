@@ -18,7 +18,7 @@ composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
 @composition.pattern(channel=1, beats=4)
-def ref_beats (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def ref_beats (p, chord):
 
 	"""Anchor the 4-beat cycle declared with beats=4."""
 
@@ -26,7 +26,7 @@ def ref_beats (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=2, bars=1)
-def ref_bars (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def ref_bars (p, chord):
 
 	"""Backbeat chord hits declared with bars=1."""
 
@@ -35,7 +35,7 @@ def ref_bars (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=3, steps=16, step_duration=0.25)
-def ref_steps (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def ref_steps (p, chord):
 
 	"""Quarter-note chord pulse declared with steps=16, step_duration=0.25."""
 
@@ -45,7 +45,7 @@ def ref_steps (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=4, steps=5, step_duration=0.25)
-def polymetric_five (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def polymetric_five (p, chord):
 
 	"""Polymetric 5-step figure phasing against the 4/4 downbeat."""
 

@@ -31,7 +31,7 @@ composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
 @composition.pattern(channel=FOLDED_CHANNEL, beats=4)
-def folded_register (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def folded_register (p, chord):
 
 	"""Fold wide chord-tone stacks cleanly into [54, 69]."""
 
@@ -41,7 +41,7 @@ def folded_register (p: subsequence.PatternBuilder, chord: subsequence.Chord) ->
 
 
 @composition.pattern(channel=REFERENCE_CHANNEL, beats=4)
-def folded_source_echo (p: subsequence.PatternBuilder) -> None:
+def folded_source_echo (p):
 
 	"""Echo the folded extreme-pitch motif during the second half."""
 
@@ -52,7 +52,7 @@ def folded_source_echo (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Support the folded register with a grounded bass line."""
 

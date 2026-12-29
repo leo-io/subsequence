@@ -45,7 +45,7 @@ composition.harmony(progression=FULL_PROGRESSION, cycle_beats=4)
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustained chords following the pinned and cadenced 8-bar walks."""
 
@@ -53,7 +53,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Root pulses anchoring each bar of the generated walk."""
 
@@ -63,7 +63,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def melody (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def melody (p, chord):
 
 	"""Outline the generated harmony with a sparse melodic line."""
 

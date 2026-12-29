@@ -24,7 +24,7 @@ composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=1, beats=4)
-def combined_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def combined_part (p, chord):
 
 	"""Rotate through geomean, min, mean, and product consensus profiles."""
 
@@ -41,7 +41,7 @@ def combined_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> N
 
 
 @composition.pattern(channel=2, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
@@ -49,7 +49,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=10, beats=4)
-def pulse_reference (p: subsequence.PatternBuilder) -> None:
+def pulse_reference (p):
 
 	"""Quarter-note pulse framing the zero-step gaps."""
 

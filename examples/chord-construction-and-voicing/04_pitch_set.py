@@ -35,7 +35,7 @@ composition.harmony(style="suspended", cycle_beats=4)
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4)
-def sonority_pad (p: subsequence.PatternBuilder) -> None:
+def sonority_pad (p):
 
 	"""Place the fixed PitchSet across sections, rotating inversion and count."""
 
@@ -51,7 +51,7 @@ def sonority_pad (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def pedal_bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pedal_bass (p, chord):
 
 	"""Ground the fixed upper cluster with a slow harmonic bass."""
 
@@ -59,7 +59,7 @@ def pedal_bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None
 
 
 @composition.pattern(channel=ARP_CHANNEL, beats=4)
-def shimmer (p: subsequence.PatternBuilder) -> None:
+def shimmer (p):
 
 	"""Ripple through the PitchSet tones as a gentle upper texture."""
 

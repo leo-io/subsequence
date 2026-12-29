@@ -30,7 +30,7 @@ OSC_RAMP = subsequence.Motif.osc_ramp(address="/synth/cutoff", start=0.1, end=1.
 
 
 @composition.pattern(channel=CH_NRPN, beats=4)
-def nrpn_pattern (p: subsequence.PatternBuilder) -> None:
+def nrpn_pattern (p):
 
 	"""Alternate discrete 7-bit NRPN and 14-bit NRPN ramp."""
 
@@ -38,7 +38,7 @@ def nrpn_pattern (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CH_RPN, beats=4)
-def rpn_pattern (p: subsequence.PatternBuilder) -> None:
+def rpn_pattern (p):
 
 	"""Alternate named discrete RPN and numeric 14-bit RPN ramp."""
 
@@ -46,7 +46,7 @@ def rpn_pattern (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CH_OSC, beats=4)
-def osc_pattern (p: subsequence.PatternBuilder) -> None:
+def osc_pattern (p):
 
 	"""Alternate discrete OSC sends and logarithmic OSC ramp."""
 
@@ -54,7 +54,7 @@ def osc_pattern (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

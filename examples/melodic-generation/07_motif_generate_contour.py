@@ -59,7 +59,7 @@ DIAL_PHRASE = (
 
 
 @composition.pattern(channel=CONTOUR_CHANNEL, beats=4)
-def contour_lead (p: subsequence.PatternBuilder) -> None:
+def contour_lead (p):
 
 	"""Cycle None, ascending, arch, descending, and valley contours."""
 
@@ -67,7 +67,7 @@ def contour_lead (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=DIAL_CHANNEL, beats=4)
-def dial_counterline (p: subsequence.PatternBuilder) -> None:
+def dial_counterline (p):
 
 	"""Cycle neutral, nir_strength, pitch_diversity, and tessitura_strength."""
 
@@ -75,7 +75,7 @@ def dial_counterline (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

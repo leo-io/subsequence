@@ -35,7 +35,7 @@ composition.harmony(progression=PROG, cycle_beats=4)
 
 
 @composition.pattern(channel=BROKEN_CHANNEL, beats=4)
-def broken_chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def broken_chords (p, chord):
 
 	"""Alternate ascending and Alberti broken-chord cells across sections."""
 
@@ -57,7 +57,7 @@ def broken_chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> N
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Support the accompaniment figure with a steady bass root."""
 
@@ -65,7 +65,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def melody (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def melody (p, chord):
 
 	"""Float a gentle chord-aware melody over the second half."""
 

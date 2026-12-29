@@ -36,7 +36,7 @@ composition.harmony(progression=PROG, cycle_beats=4)
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4)
-def block_chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def block_chords (p, chord):
 
 	"""Showcase p.chord() root, inversion, count, velocity and gate policies."""
 
@@ -57,7 +57,7 @@ def block_chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> No
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Play a complementary root bass beneath each articulation section."""
 

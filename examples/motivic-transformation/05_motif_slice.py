@@ -33,7 +33,7 @@ VARIANTS = [SOURCE, FIRST_HALF + FIRST_HALF, SECOND_HALF + SECOND_HALF, SECOND_H
 
 
 @composition.pattern(channel=MOTIF_CHANNEL, beats=4)
-def fragmented_line (p: subsequence.PatternBuilder) -> None:
+def fragmented_line (p):
 
 	"""Cycle full motif and recombined half-open slices."""
 
@@ -41,7 +41,7 @@ def fragmented_line (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain warm E-minor harmony underneath the fragmented line."""
 
@@ -49,7 +49,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

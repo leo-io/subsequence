@@ -41,7 +41,7 @@ MIDI_CYCLE = [MIDI_SOURCE, MIDI_SOURCE.transpose(semitones=7), MIDI_SOURCE, MIDI
 
 
 @composition.pattern(channel=DEGREE_CHANNEL, beats=4)
-def degree_line (p: subsequence.PatternBuilder) -> None:
+def degree_line (p):
 
 	"""Cycle source, +2 steps, source, and -3 steps with fit=0.0."""
 
@@ -49,7 +49,7 @@ def degree_line (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=MIDI_CHANNEL, beats=4)
-def midi_line (p: subsequence.PatternBuilder) -> None:
+def midi_line (p):
 
 	"""Cycle source, +7 semitones, source, and -5 semitones."""
 
@@ -57,7 +57,7 @@ def midi_line (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=PAD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle harmony framing both transposition modes."""
 

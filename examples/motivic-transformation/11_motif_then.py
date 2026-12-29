@@ -31,7 +31,7 @@ LINE = STACKED.then(JOINED) + REPEATED
 
 
 @composition.pattern(channel=MOTIF_CHANNEL, beats=4)
-def combined_line (p: subsequence.PatternBuilder) -> None:
+def combined_line (p):
 
 	"""Walk the four-bar phrase one bar at a time."""
 
@@ -39,7 +39,7 @@ def combined_line (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain warm G-major harmony beneath the combined motifs."""
 
@@ -47,7 +47,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

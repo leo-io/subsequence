@@ -25,7 +25,7 @@ composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
 @composition.pattern(channel=CH_CONSTANT, beats=4)
-def constant_velocity (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def constant_velocity (p, chord):
 
 	"""Place chord-tone hits at a fixed velocity of 78."""
 
@@ -33,7 +33,7 @@ def constant_velocity (p: subsequence.PatternBuilder, chord: subsequence.Chord) 
 
 
 @composition.pattern(channel=CH_NARROW, beats=4)
-def narrow_tuple_velocity (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def narrow_tuple_velocity (p, chord):
 
 	"""Add subtle dynamic breathing with the narrow tuple (74, 88)."""
 
@@ -41,7 +41,7 @@ def narrow_tuple_velocity (p: subsequence.PatternBuilder, chord: subsequence.Cho
 
 
 @composition.pattern(channel=CH_BROAD, beats=4)
-def broad_tuple_velocity (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def broad_tuple_velocity (p, chord):
 
 	"""Highlight wide dynamic contrast using (40, 114)."""
 
@@ -49,7 +49,7 @@ def broad_tuple_velocity (p: subsequence.PatternBuilder, chord: subsequence.Chor
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

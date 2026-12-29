@@ -31,7 +31,7 @@ composition.form([
 
 
 @composition.pattern(channel=2, beats=4)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Voice-led chords supporting the polymetric sequence."""
 
@@ -41,7 +41,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=3, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Subtle bass anchor following the harmonic roots."""
 
@@ -51,7 +51,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=1, beats=4)
-def sequence_lead (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def sequence_lead (p, chord):
 
 	"""Cycle chord tones, velocities, and durations via p.sequence."""
 

@@ -43,7 +43,7 @@ BY_NAME = subsequence.Motif.from_events(
 
 
 @composition.pattern(channel=ARP_CHANNEL, beats=4)
-def chord_tone_arp (p: subsequence.PatternBuilder) -> None:
+def chord_tone_arp (p):
 
 	"""Alternate index-based and name-based ChordTone motifs over harmony."""
 
@@ -51,7 +51,7 @@ def chord_tone_arp (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain warm voice-led chords beneath the ChordTone arpeggio."""
 
@@ -59,7 +59,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

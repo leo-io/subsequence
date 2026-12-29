@@ -33,7 +33,7 @@ composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=CH_PARTIAL, beats=4)
-def partial_factors (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def partial_factors (p, chord):
 
 	"""Swing hits and scale only the first 4 steps; remaining steps stay 90."""
 
@@ -43,7 +43,7 @@ def partial_factors (p: subsequence.PatternBuilder, chord: subsequence.Chord) ->
 
 
 @composition.pattern(channel=CH_FULL, beats=4)
-def full_factors (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def full_factors (p, chord):
 
 	"""Apply a 16-step accent/mute mask across chord tones."""
 
@@ -52,7 +52,7 @@ def full_factors (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> No
 
 
 @composition.pattern(channel=CH_GRID8, beats=4)
-def alternate_grid8 (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def alternate_grid8 (p, chord):
 
 	"""Map eighth-note hits onto an 8-step factor list via grid=8."""
 
@@ -61,7 +61,7 @@ def alternate_grid8 (p: subsequence.PatternBuilder, chord: subsequence.Chord) ->
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

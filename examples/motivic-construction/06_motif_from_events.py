@@ -39,7 +39,7 @@ M_EXPLICIT = subsequence.Motif.from_events(events=EVENTS, length=6.0, controls=(
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def explicit_part (p: subsequence.PatternBuilder) -> None:
+def explicit_part (p):
 
 	"""Alternate inferred-length and explicit-length motifs with CC74 sweep."""
 
@@ -48,7 +48,7 @@ def explicit_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

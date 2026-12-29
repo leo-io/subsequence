@@ -21,7 +21,7 @@ composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
 @composition.pattern(channel=1, beats=4)
-def bend_showcase (p: subsequence.PatternBuilder) -> None:
+def bend_showcase (p):
 
 	"""Cycle target index, sign, window, easing shape, and resolution."""
 
@@ -47,7 +47,7 @@ def bend_showcase (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=2, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain quiet unbent harmony framing the pitch-bend gestures."""
 
@@ -55,7 +55,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=3, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

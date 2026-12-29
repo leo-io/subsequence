@@ -34,7 +34,7 @@ VARIANTS = [SOURCE, SOURCE.reverse(), SOURCE.rotate(1.0), SOURCE.rotate(-0.5)]
 
 
 @composition.pattern(channel=MOTIF_CHANNEL, beats=4)
-def motivic_line (p: subsequence.PatternBuilder) -> None:
+def motivic_line (p):
 
 	"""Cycle source, reverse(), rotate(1.0), and rotate(-0.5)."""
 
@@ -42,7 +42,7 @@ def motivic_line (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain warm G-minor chords behind the retrograde and rotations."""
 
@@ -50,7 +50,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

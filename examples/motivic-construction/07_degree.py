@@ -40,7 +40,7 @@ DRONE = subsequence.Motif.notes(notes=[48], beats=[0.0], velocities=(58, 70), du
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def degree_lead (p: subsequence.PatternBuilder) -> None:
+def degree_lead (p):
 
 	"""Place the identical Degree motif with fit=0.0 across both modes."""
 
@@ -48,7 +48,7 @@ def degree_lead (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=DRONE_CHANNEL, beats=4)
-def tonic_drone (p: subsequence.PatternBuilder) -> None:
+def tonic_drone (p):
 
 	"""Hold a quiet C3 tonic drone framing the modal colour shift."""
 
@@ -56,7 +56,7 @@ def tonic_drone (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Soft voice-led chords behind the late-resolved Degree motif."""
 

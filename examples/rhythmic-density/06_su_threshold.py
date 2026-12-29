@@ -24,7 +24,7 @@ composition.harmony(style="functional_major", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=1, beats=4)
-def low_cutoff_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def low_cutoff_part (p, chord):
 
 	"""Gate the tiled ramp at cutoff=0.25 across chord tones."""
 
@@ -33,7 +33,7 @@ def low_cutoff_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) ->
 
 
 @composition.pattern(channel=2, beats=4)
-def high_cutoff_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def high_cutoff_part (p, chord):
 
 	"""Layer the stricter cutoff=0.5 gate an octave above."""
 
@@ -42,7 +42,7 @@ def high_cutoff_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -
 
 
 @composition.pattern(channel=3, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

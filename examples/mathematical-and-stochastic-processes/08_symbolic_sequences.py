@@ -40,7 +40,7 @@ composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def symbolic_part (p: subsequence.PatternBuilder) -> None:
+def symbolic_part (p):
 
 	"""Rotate through branch, L-system, and self-avoiding walk generators."""
 
@@ -64,7 +64,7 @@ def symbolic_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=PAD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle C-minor harmony behind the symbolic generators."""
 
@@ -72,7 +72,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

@@ -26,7 +26,7 @@ LEAD_LADDER = subsequence.scale_notes("E", "aeolian", low=64, high=79)
 
 
 @composition.pattern(channel=SCALE_WALK_CHANNEL, beats=4)
-def continuous_scale_walk (p: subsequence.PatternBuilder) -> None:
+def continuous_scale_walk (p):
 
 	"""Walk a fixed scale ladder while shifting spacing, velocity and gate."""
 
@@ -40,7 +40,7 @@ def continuous_scale_walk (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_WALK_CHANNEL, beats=4)
-def dynamic_chord_walk (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def dynamic_chord_walk (p, chord):
 
 	"""Walk a chord-derived pool that adapts on every bar boundary."""
 
@@ -49,7 +49,7 @@ def dynamic_chord_walk (p: subsequence.PatternBuilder, chord: subsequence.Chord)
 
 
 @composition.pattern(channel=PAD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Whisper quiet E-aeolian chords beneath both walks."""
 

@@ -23,7 +23,7 @@ composition.harmony(style="dorian_minor", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=CHANNEL, beats=4)
-def legato_line (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def legato_line (p, chord):
 
 	"""Alternate mezzo-staccato (0.5) and full legato (1.0) on uneven onsets."""
 
@@ -33,7 +33,7 @@ def legato_line (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> Non
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

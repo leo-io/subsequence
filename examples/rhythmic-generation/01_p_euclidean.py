@@ -30,7 +30,7 @@ composition.form([
 
 
 @composition.pattern(channel=1, beats=4)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustained voice-led chords outlining the minor progression."""
 
@@ -40,7 +40,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=2, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Syncopated bass pedal anchoring each bar."""
 
@@ -50,7 +50,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=10, beats=4)
-def euclidean_drums (p: subsequence.PatternBuilder) -> None:
+def euclidean_drums (p):
 
 	"""Drive kick, snare, and hi-hat via p.euclidean across sections."""
 

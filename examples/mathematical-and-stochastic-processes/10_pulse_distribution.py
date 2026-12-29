@@ -31,7 +31,7 @@ composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=DRUM_CHANNEL, beats=4)
-def pulse_demo (p: subsequence.PatternBuilder) -> None:
+def pulse_demo (p):
 
 	"""Compare Euclidean, Bresenham, and weighted Bresenham rhythms."""
 
@@ -49,7 +49,7 @@ def pulse_demo (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=HARMONY_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain warm C-minor harmony framing the pulse distributions."""
 
@@ -57,7 +57,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Articulate the active Euclidean bass pulse on chord.bass_note()."""
 

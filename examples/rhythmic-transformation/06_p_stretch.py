@@ -28,7 +28,7 @@ composition.form([
 
 
 @composition.pattern(channel=2, beats=4)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Voice-led chords providing steady harmonic time beneath the stretch."""
 
@@ -38,7 +38,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=3, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Steady pedal bass rooting each chord."""
 
@@ -46,7 +46,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=1, beats=4)
-def stretched_lead (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def stretched_lead (p, chord):
 
 	"""Apply diminution (0.5), unity (1.0), and augmentation (2.0)."""
 

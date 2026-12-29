@@ -44,7 +44,7 @@ for name, prog in SPREADS.items():
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4)
-def chords_part (p: subsequence.PatternBuilder) -> None:
+def chords_part (p):
 
 	"""Strum the active section's spread voicing with energy-scaled warmth."""
 
@@ -55,7 +55,7 @@ def chords_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=PEDAL_CHANNEL, beats=4)
-def pedal_bass (p: subsequence.PatternBuilder) -> None:
+def pedal_bass (p):
 
 	"""Hold the C2 tonic pedal underneath the evolving upper structures."""
 
@@ -63,7 +63,7 @@ def pedal_bass (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=UPPER_CHANNEL, beats=4)
-def upper_layer (p: subsequence.PatternBuilder) -> None:
+def upper_layer (p):
 
 	"""Bloom the PitchSet upper structure during the final section."""
 

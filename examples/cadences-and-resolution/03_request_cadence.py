@@ -31,7 +31,7 @@ LEAD_STATE = subsequence.MelodicState(key="C", mode="major", low=67, high=84, ch
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Voice-led chords gliding into the steered cadences at bars 8 and 16."""
 
@@ -41,7 +41,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Outline each chord root with breathing space before cadences."""
 
@@ -51,7 +51,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def melody (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def melody (p, chord):
 
 	"""Weave a gentle chord-aware line over the steered live walk."""
 

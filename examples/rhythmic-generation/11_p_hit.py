@@ -30,7 +30,7 @@ composition.form([
 
 
 @composition.pattern(channel=1, beats=4)
-def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def chords (p, chord):
 
 	"""Voice-led chords complementing the explicit beat/step study."""
 
@@ -40,7 +40,7 @@ def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=2, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Bass hits aligned with the tresillo kick positions."""
 
@@ -49,7 +49,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=10, beats=4)
-def hit_drums (p: subsequence.PatternBuilder) -> None:
+def hit_drums (p):
 
 	"""Contrast p.hit float positions and p.hit_steps grid indices."""
 

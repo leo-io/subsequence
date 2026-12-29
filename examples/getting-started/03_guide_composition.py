@@ -95,7 +95,7 @@ composition.schedule(advance_weather, cycle_beats=16)
 
 
 @composition.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
-def drums (p: subsequence.PatternBuilder) -> None:
+def drums (p):
 
 	"""Swung drum groove storing pre-groove syncopation for adaptive bass."""
 
@@ -121,7 +121,7 @@ def drums (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
-def hats (p: subsequence.PatternBuilder) -> None:
+def hats (p):
 
 	"""Rotating closed hats with a deliberate pre-drop mute on bar 12 (cycle 11)."""
 
@@ -134,7 +134,7 @@ def hats (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=1, beats=4)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustained pad with a continuous CC 74 filter sweep across bar boundaries."""
 
@@ -145,7 +145,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=2, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Adaptive bass thinning out whenever drum syncopation exceeds 0.5."""
 
@@ -161,7 +161,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=3, beats=4)
-def melody (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def melody (p, chord):
 
 	"""Stateful Narmour melody evolving continuously across bar boundaries."""
 
@@ -169,7 +169,7 @@ def melody (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=4, beats=4)
-def weather_lead (p: subsequence.PatternBuilder) -> None:
+def weather_lead (p):
 
 	"""Offline weather-driven lead modulating pitch and CC 74 independently."""
 
@@ -185,7 +185,7 @@ def weather_lead (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=5, beats=4)
-def motif_voice (p: subsequence.PatternBuilder) -> None:
+def motif_voice (p):
 
 	"""Call-and-response motif alternating statement and inversion."""
 

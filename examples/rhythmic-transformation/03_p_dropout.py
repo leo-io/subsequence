@@ -29,7 +29,7 @@ composition.form([
 
 
 @composition.pattern(channel=1, beats=4)
-def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def chords (p, chord):
 
 	"""Sustained voice-led chords providing continuity across dropouts."""
 
@@ -39,7 +39,7 @@ def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=2, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Warm bass root anchoring each bar."""
 
@@ -49,7 +49,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=DRUM_CHANNEL, beats=4, drum_note_map=DRUM_MAP)
-def dropout_hats (p: subsequence.PatternBuilder) -> None:
+def dropout_hats (p):
 
 	"""Uniformly thin 16th-note closed hats with p.dropout."""
 

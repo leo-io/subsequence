@@ -37,7 +37,7 @@ composition.harmony(style="functional_major", cycle_beats=4, key_pull=0.25)
 
 
 @composition.pattern(channel=MOTIF_CHANNEL, beats=4)
-def motif_period_part (p: subsequence.PatternBuilder) -> None:
+def motif_period_part (p):
 
 	"""Play the Motif-based period across open and strong sections."""
 
@@ -46,7 +46,7 @@ def motif_period_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=PHRASE_CHANNEL, beats=4)
-def phrase_period_part (p: subsequence.PatternBuilder) -> None:
+def phrase_period_part (p):
 
 	"""Play the Phrase-based period an octave below."""
 
@@ -55,7 +55,7 @@ def phrase_period_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

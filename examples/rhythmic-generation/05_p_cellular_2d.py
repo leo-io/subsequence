@@ -36,7 +36,7 @@ composition.form([
 
 
 @composition.pattern(channel=1, beats=4)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustained voice-led pad balancing the 2D automaton percussion."""
 
@@ -46,7 +46,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=2, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Warm bass anchor tracking chord roots."""
 
@@ -56,7 +56,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=10, beats=4)
-def ca2d_drums (p: subsequence.PatternBuilder) -> None:
+def ca2d_drums (p):
 
 	"""Evolve four percussion rows with p.cellular_2d across sections."""
 

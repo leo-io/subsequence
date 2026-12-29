@@ -35,7 +35,7 @@ QUARTAL_POOL = [53, 58, 60, 65, 67, 72, 74, 79]
 
 
 @composition.pattern(channel=PRIMARY_CHANNEL, beats=4)
-def manual_decision_line (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def manual_decision_line (p, chord):
 
 	"""Drive MelodicState manually via configure_defaults, record, and choose_next."""
 
@@ -61,7 +61,7 @@ def manual_decision_line (p: subsequence.PatternBuilder, chord: subsequence.Chor
 
 
 @composition.pattern(channel=BRANCH_CHANNEL, beats=4)
-def cloned_custom_pool_line (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def cloned_custom_pool_line (p, chord):
 
 	"""Clone PRIMARY_STATE and swap in a quartal pool on alternating bars."""
 
@@ -78,7 +78,7 @@ def cloned_custom_pool_line (p: subsequence.PatternBuilder, chord: subsequence.C
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

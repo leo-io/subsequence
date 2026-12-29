@@ -37,7 +37,7 @@ composition.harmony(style="dorian_minor", cycle_beats=4)
 
 
 @composition.pattern(channel=BOUNDED_CHANNEL, beats=4)
-def bounded_line (p: subsequence.PatternBuilder) -> None:
+def bounded_line (p):
 
 	"""Weave ascending and descending lines from bounded scale_notes()."""
 
@@ -50,7 +50,7 @@ def bounded_line (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=COUNT_CHANNEL, beats=4)
-def fixed_count_line (p: subsequence.PatternBuilder) -> None:
+def fixed_count_line (p):
 
 	"""Layer an 8-note fixed-count arpeggio over the bounded line."""
 
@@ -61,7 +61,7 @@ def fixed_count_line (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=PEDAL_CHANNEL, beats=4)
-def modal_pedal (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def modal_pedal (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

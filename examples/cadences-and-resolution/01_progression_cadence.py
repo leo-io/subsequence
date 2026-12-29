@@ -37,7 +37,7 @@ for name in CADENCE_NAMES:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Voice each section's cadential progression smoothly."""
 
@@ -45,7 +45,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Outline the cadential bass root on beats 1 and 3.5."""
 
@@ -55,7 +55,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def cadence_bell (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def cadence_bell (p, chord):
 
 	"""Echo the chord's upper tones across the cadential arrival."""
 

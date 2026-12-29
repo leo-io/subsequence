@@ -29,7 +29,7 @@ composition.form([
 
 
 @composition.pattern(channel=1, beats=4)
-def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def chords (p, chord):
 
 	"""Voice-led harmonic bed supporting the ratcheted snare rolls."""
 
@@ -39,7 +39,7 @@ def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=2, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Syncopated bass root anchoring the snare rolls."""
 
@@ -49,7 +49,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=DRUM_CHANNEL, beats=4, drum_note_map=DRUM_MAP)
-def ratchet_drums (p: subsequence.PatternBuilder) -> None:
+def ratchet_drums (p):
 
 	"""Apply p.ratchet to snare hits across formal sections."""
 

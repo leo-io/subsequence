@@ -23,7 +23,7 @@ composition.conductor.line(name="cutoff", start_val=20.0, end_val=127.0, duratio
 
 
 @composition.pattern(channel=1, beats=4)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain a chord pad while stitching continuous CC 74 ramps bar by bar."""
 

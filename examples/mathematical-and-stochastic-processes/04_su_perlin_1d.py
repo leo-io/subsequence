@@ -30,7 +30,7 @@ composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def perlin_line (p: subsequence.PatternBuilder) -> None:
+def perlin_line (p):
 
 	"""Compare fine (0.05) and coarse (0.6) Perlin 1D trajectories."""
 
@@ -46,7 +46,7 @@ def perlin_line (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=PAD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle C-minor harmony behind the Perlin contour."""
 
@@ -54,7 +54,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

@@ -23,7 +23,7 @@ composition.harmony(progression=["Em7", "Cmaj7", "Am7", "B7"], cycle_beats=8)
 
 
 @composition.pattern(channel=2, beats=4, mirrors=[(SECOND_PORT, 3)])
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Drive a syncopated eighth-note bass mirrored to port SECOND_PORT channel 3."""
 

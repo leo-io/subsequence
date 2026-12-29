@@ -54,7 +54,7 @@ M_HITS = subsequence.Motif.hits(
 
 
 @composition.pattern(channel=STEPS_CHANNEL, beats=4)
-def steps_part (p: subsequence.PatternBuilder) -> None:
+def steps_part (p):
 
 	"""Cycle single-pitch, melodic, and stretched step-duration figures."""
 
@@ -70,7 +70,7 @@ def steps_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=HITS_CHANNEL, beats=4)
-def hits_part (p: subsequence.PatternBuilder) -> None:
+def hits_part (p):
 
 	"""Layer the matching Motif.hits() pulse an octave below."""
 
@@ -78,7 +78,7 @@ def hits_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain quiet chords beneath the rhythmic cells."""
 

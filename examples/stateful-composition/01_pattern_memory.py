@@ -24,7 +24,7 @@ composition = subsequence.Composition(bpm=112, key="C", scale="minor", seed=42)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, bars=1)
-def lead (p: subsequence.PatternBuilder) -> None:
+def lead (p):
 
 	"""Carry the last step of a two-note walk into the next bar."""
 
@@ -35,7 +35,7 @@ def lead (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, bars=1)
-def bass (p: subsequence.PatternBuilder) -> None:
+def bass (p):
 
 	"""Move more slowly, keeping an independent index in the pentatonic scale."""
 

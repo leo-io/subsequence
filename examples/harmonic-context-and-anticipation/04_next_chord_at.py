@@ -22,7 +22,7 @@ composition.harmony(progression=subsequence.progression([1, 6, 4, 5], beats=2))
 
 
 @composition.pattern(channel=LOOKAHEAD_CHANNEL, beats=4)
-def shifted_lookahead (p: subsequence.PatternBuilder) -> None:
+def shifted_lookahead (p):
 
 	"""Preview upcoming chord tones 0.5 beats before beats 2.0 and 4.0."""
 
@@ -36,7 +36,7 @@ def shifted_lookahead (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def chord_bed (p: subsequence.PatternBuilder) -> None:
+def chord_bed (p):
 
 	"""Voice both sounding chords inside the bar as warm context."""
 
@@ -47,7 +47,7 @@ def chord_bed (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder) -> None:
+def bass (p):
 
 	"""Anchor beats 0.0 and 2.0 with chord.bass_note()."""
 

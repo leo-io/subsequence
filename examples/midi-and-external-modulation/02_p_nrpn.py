@@ -22,7 +22,7 @@ composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=SYNTH_CHANNEL, beats=4, nrpn_name_map=NRPN_MAP, voice_leading=True)
-def nrpn_automation (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def nrpn_automation (p, chord):
 
 	"""Alternate discrete NRPN writes with linear and ease_in_out ramps."""
 
@@ -41,7 +41,7 @@ def nrpn_automation (p: subsequence.PatternBuilder, chord: subsequence.Chord) ->
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

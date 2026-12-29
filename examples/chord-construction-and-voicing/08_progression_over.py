@@ -44,7 +44,7 @@ for name, variant in VARIANTS.items():
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def upper_chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def upper_chords (p, chord):
 
 	"""Voice the upper harmony smoothly above the pedal or slash bass."""
 
@@ -52,7 +52,7 @@ def upper_chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> No
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def slash_bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def slash_bass (p, chord):
 
 	"""Sound the span's pedal/slash bass when present, else the chord root."""
 

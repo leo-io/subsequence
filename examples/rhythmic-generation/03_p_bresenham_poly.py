@@ -30,7 +30,7 @@ composition.form([
 
 
 @composition.pattern(channel=1, beats=4)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Voice-led chords tracing the minor modal vamp."""
 
@@ -40,7 +40,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=2, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Octave-leaping bass figure grounding the interlocking percussion."""
 
@@ -51,7 +51,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=10, beats=4)
-def poly_drums (p: subsequence.PatternBuilder) -> None:
+def poly_drums (p):
 
 	"""Interlock kick, snare, and hi-hat via p.bresenham_poly."""
 

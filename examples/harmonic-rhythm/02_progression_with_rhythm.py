@@ -28,7 +28,7 @@ composition = subsequence.Composition(bpm=108, key="C", scale="ionian", seed=20)
 
 
 @composition.pattern(channel=SCALAR_CHANNEL, beats=8, voice_leading=True)
-def scalar_part (p: subsequence.PatternBuilder) -> None:
+def scalar_part (p):
 
 	"""Play the uniform 2-beat harmonic rhythm (8 beats per cycle)."""
 
@@ -37,7 +37,7 @@ def scalar_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CYCLIC_CHANNEL, beats=12, voice_leading=True)
-def cyclic_part (p: subsequence.PatternBuilder) -> None:
+def cyclic_part (p):
 
 	"""Play the cycling [4.0, 2.0, 2.0, 4.0] rhythm (12 beats per cycle)."""
 
@@ -46,7 +46,7 @@ def cyclic_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=12)
-def cyclic_bass (p: subsequence.PatternBuilder) -> None:
+def cyclic_bass (p):
 
 	"""Anchor the 12-beat cycling rhythm in the bass register."""
 

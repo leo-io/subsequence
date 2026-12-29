@@ -30,7 +30,7 @@ composition.form([
 
 
 @composition.pattern(channel=1, beats=4)
-def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def chords (p, chord):
 
 	"""Voice-led chords tracing the harmonic cycle."""
 
@@ -40,7 +40,7 @@ def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=2, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Driving bass root note anchoring each bar."""
 
@@ -50,7 +50,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=10, beats=4)
-def ca_drums (p: subsequence.PatternBuilder) -> None:
+def ca_drums (p):
 
 	"""Generate percussion rows from Wolfram CA rules 30 and 90."""
 

@@ -31,7 +31,7 @@ composition.data["steps"] = []
 
 
 @composition.pattern(channel=PATTERN_A_CHANNEL, steps=16, step_duration=0.25)
-def pattern_a (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pattern_a (p, chord):
 
 	"""Publish occupied steps to p.data and play upper chord tones on them."""
 
@@ -43,7 +43,7 @@ def pattern_a (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=PATTERN_B_CHANNEL, steps=16, step_duration=0.25)
-def pattern_b (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pattern_b (p, chord):
 
 	"""Fill the complement steps in a lower register."""
 
@@ -55,7 +55,7 @@ def pattern_b (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=PAD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle D-minor harmony tying the hocketing voices together."""
 

@@ -42,7 +42,7 @@ composition.harmony(progression=BASE, cycle_beats=4)
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4)
-def spread_chords (p: subsequence.PatternBuilder) -> None:
+def spread_chords (p):
 
 	"""Play each section's spread voicing via ChordSpan.tones()."""
 
@@ -53,7 +53,7 @@ def spread_chords (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Support each spread voicing with a gentle root bass."""
 
@@ -61,7 +61,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def inner_echo (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def inner_echo (p, chord):
 
 	"""Echo the top chord tones across the bar."""
 

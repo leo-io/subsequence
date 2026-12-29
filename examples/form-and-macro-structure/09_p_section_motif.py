@@ -43,7 +43,7 @@ composition.section_motifs("chorus", CHORUS_PHRASE, part="lead")
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def dispatch_pattern (p: subsequence.PatternBuilder) -> None:
+def dispatch_pattern (p):
 
 	"""Read lead and default bindings, resting cleanly during unbound 'break'."""
 
@@ -62,7 +62,7 @@ def dispatch_pattern (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Hold gentle A-minor harmony across all three sections."""
 

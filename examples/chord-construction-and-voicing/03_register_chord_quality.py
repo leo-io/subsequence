@@ -43,7 +43,7 @@ composition.harmony(progression=PROGRESSION, cycle_beats=4)
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4)
-def custom_chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def custom_chords (p, chord):
 
 	"""Contrast the lydian triad and quartal stack with open strummed voicings."""
 
@@ -52,7 +52,7 @@ def custom_chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> N
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Hold a low pedal root below each custom chord."""
 
@@ -60,7 +60,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def overtones (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def overtones (p, chord):
 
 	"""Arpeggiate the custom intervals in a bright upper register."""
 

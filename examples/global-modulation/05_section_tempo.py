@@ -49,7 +49,7 @@ composition.on_section(handle_section)
 
 
 @composition.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
-def drums (p: subsequence.PatternBuilder) -> None:
+def drums (p):
 
 	"""Provide a clear pulse so the tempo acceleration and return are audible."""
 
@@ -59,7 +59,7 @@ def drums (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=1, beats=4)
-def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def chords (p, chord):
 
 	"""Sustain E minor harmony beneath the changing tempo."""
 

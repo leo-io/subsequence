@@ -18,7 +18,7 @@ composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
 @composition.pattern(channel=1, bars=1)
-def cycle_four (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def cycle_four (p, chord):
 
 	"""Accent .first, fill .last, and swell intermediate bars over 4 bars."""
 
@@ -37,7 +37,7 @@ def cycle_four (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None
 
 
 @composition.pattern(channel=2, beats=2)
-def cycle_eight (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def cycle_eight (p, chord):
 
 	"""Track an 8-bar cycle independently from a 2-beat pattern."""
 

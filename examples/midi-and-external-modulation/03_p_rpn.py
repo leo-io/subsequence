@@ -21,7 +21,7 @@ composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=SYNTH_CHANNEL, beats=4, voice_leading=True)
-def rpn_automation (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def rpn_automation (p, chord):
 
 	"""Configure pitch bend sensitivity, coarse tuning, and fine-tuning ramps."""
 
@@ -39,7 +39,7 @@ def rpn_automation (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> 
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

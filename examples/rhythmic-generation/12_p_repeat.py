@@ -28,7 +28,7 @@ composition.form([
 
 
 @composition.pattern(channel=1, beats=4)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Voice-led chords floating over the regular pulse grid."""
 
@@ -38,7 +38,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=2, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Half-note bass pulse providing harmonic weight."""
 
@@ -48,7 +48,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=10, beats=4)
-def repeat_drums (p: subsequence.PatternBuilder) -> None:
+def repeat_drums (p):
 
 	"""Compare spacing, duration, and velocity ranges in p.repeat."""
 

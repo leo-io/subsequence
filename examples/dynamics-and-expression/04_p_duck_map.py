@@ -26,7 +26,7 @@ composition.data["duck_partial"] = [1.0] * 16
 
 
 @composition.pattern(channel=CH_KICK, beats=4)
-def kick (p: subsequence.PatternBuilder) -> None:
+def kick (p):
 
 	"""Play four-on-the-floor kick and publish full/partial duck maps."""
 
@@ -36,7 +36,7 @@ def kick (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CH_BASS, beats=4)
-def ducked_bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def ducked_bass (p, chord):
 
 	"""Apply full sidechain ducking (floor=0.0) on chord.bass_note()."""
 
@@ -45,7 +45,7 @@ def ducked_bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> Non
 
 
 @composition.pattern(channel=CH_PAD, beats=4)
-def pumped_pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pumped_pad (p, chord):
 
 	"""Apply partial sidechain pumping (floor=0.35) across chord tones."""
 

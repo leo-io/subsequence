@@ -26,7 +26,7 @@ composition.form(
 
 
 @composition.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
-def kick (p: subsequence.PatternBuilder) -> None:
+def kick (p):
 
 	"""Steady four-on-the-floor kick."""
 
@@ -34,7 +34,7 @@ def kick (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
-def snare (p: subsequence.PatternBuilder) -> None:
+def snare (p):
 
 	"""Euclidean snare whose density can be tweaked live with 's'."""
 
@@ -43,7 +43,7 @@ def snare (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
-def hats (p: subsequence.PatternBuilder) -> None:
+def hats (p):
 
 	"""Eighth-note closed hats toggled with 'm' and 'u'."""
 

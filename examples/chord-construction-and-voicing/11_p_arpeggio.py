@@ -37,7 +37,7 @@ composition.harmony(progression=PROG, cycle_beats=4)
 
 
 @composition.pattern(channel=ARP_CHANNEL, beats=4)
-def arpeggios (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def arpeggios (p, chord):
 
 	"""Cycle through arpeggio directions, spacings, inversions and tone counts."""
 
@@ -60,7 +60,7 @@ def arpeggios (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4)
-def soft_pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def soft_pad (p, chord):
 
 	"""Whisper quiet sustained chords beneath the moving arpeggio."""
 
@@ -68,7 +68,7 @@ def soft_pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

@@ -26,7 +26,7 @@ composition.harmony(progression=subsequence.progression([1, 6, 4, 5], beats=2))
 
 
 @composition.pattern(channel=ROOT_CHANNEL, beats=4)
-def snapshot_root (p: subsequence.PatternBuilder) -> None:
+def snapshot_root (p):
 
 	"""Anchor each bar on the cycle-start p.harmony.chord snapshot."""
 
@@ -38,7 +38,7 @@ def snapshot_root (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def cycle_voicing (p: subsequence.PatternBuilder) -> None:
+def cycle_voicing (p):
 
 	"""Sustain the cycle-start chord across the full bar."""
 
@@ -50,7 +50,7 @@ def cycle_voicing (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=MID_BAR_CHANNEL, beats=4)
-def mid_bar_reply (p: subsequence.PatternBuilder) -> None:
+def mid_bar_reply (p):
 
 	"""Contrast the cycle-start snapshot against p.harmony.chord_at(2.0)."""
 

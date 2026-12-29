@@ -28,7 +28,7 @@ composition.harmony(style="functional_major", cycle_beats=4, key_pull=0.25)
 
 
 @composition.pattern(channel=ORIGINAL_CHANNEL, beats=4)
-def original_part (p: subsequence.PatternBuilder) -> None:
+def original_part (p):
 
 	"""Play the original multi-segment phrase."""
 
@@ -36,7 +36,7 @@ def original_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=REPITCHED_CHANNEL, beats=4)
-def level_part (p: subsequence.PatternBuilder) -> None:
+def level_part (p):
 
 	"""Layer the repitched, level-velocity skeleton an octave above."""
 
@@ -44,7 +44,7 @@ def level_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle C-major chords beneath both phrase layers."""
 

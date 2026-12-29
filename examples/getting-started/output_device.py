@@ -25,7 +25,7 @@ composition.harmony(progression=["Em7", "Cmaj7", "Am7", "B7"], cycle_beats=8)
 
 
 @composition.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
-def drums (p: subsequence.PatternBuilder) -> None:
+def drums (p):
 
 	"""Simple kick and hat groove routed to the configured output port."""
 
@@ -34,7 +34,7 @@ def drums (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=2, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Warm bass anchor tracking the E minor progression."""
 

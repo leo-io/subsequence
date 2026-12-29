@@ -33,7 +33,7 @@ composition.form([
 
 
 @composition.pattern(channel=1, beats=4)
-def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def chords (p, chord):
 
 	"""Voice-led chords framing the masked hi-hat groove."""
 
@@ -43,7 +43,7 @@ def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=2, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Warm bass root anchoring the four-on-the-floor kick."""
 
@@ -53,7 +53,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=DRUM_CHANNEL, beats=4, drum_note_map=DRUM_MAP)
-def masked_drums (p: subsequence.PatternBuilder) -> None:
+def masked_drums (p):
 
 	"""Filter 16-step hi-hat velocities via su.mask across sections."""
 

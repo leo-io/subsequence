@@ -26,7 +26,7 @@ def _place_motif (p: subsequence.PatternBuilder, chord: subsequence.Chord, root:
 
 
 @composition.pattern(channel=1, bars=1)
-def one_bar_every (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def one_bar_every (p, chord):
 
 	"""Rotate every 2 cycles and reverse every 4 cycles on a 1-bar pattern."""
 
@@ -36,7 +36,7 @@ def one_bar_every (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> N
 
 
 @composition.pattern(channel=2, bars=2)
-def two_bar_every (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def two_bar_every (p, chord):
 
 	"""Apply the same cycle intervals to a 2-bar pattern in a lower register."""
 

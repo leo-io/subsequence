@@ -37,7 +37,7 @@ QUANT_16TH = SOURCE.quantize(0.25)
 
 
 @composition.pattern(channel=MOTIF_CHANNEL, beats=4)
-def rhythmic_line (p: subsequence.PatternBuilder) -> None:
+def rhythmic_line (p):
 
 	"""Cycle source, double-time, half-time, and quantized variants."""
 
@@ -53,7 +53,7 @@ def rhythmic_line (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle A-minor harmony beneath the rhythmic transforms."""
 
@@ -61,7 +61,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

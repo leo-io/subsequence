@@ -31,7 +31,7 @@ def _vel (level: float) -> int:
 
 
 @composition.pattern(channel=1, beats=4)
-def sine_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def sine_voice (p, chord):
 
 	"""Modulate mid-register chord tones with the sine LFO."""
 
@@ -42,7 +42,7 @@ def sine_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None
 
 
 @composition.pattern(channel=2, beats=4)
-def triangle_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def triangle_voice (p, chord):
 
 	"""Modulate bass root/fifth pulses with the triangle LFO."""
 
@@ -53,7 +53,7 @@ def triangle_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> 
 
 
 @composition.pattern(channel=3, beats=4)
-def saw_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def saw_voice (p, chord):
 
 	"""Modulate upper chord accents with the saw LFO."""
 
@@ -64,7 +64,7 @@ def saw_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=4, beats=4)
-def square_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def square_voice (p, chord):
 
 	"""Modulate off-beat bass echoes with the square LFO."""
 

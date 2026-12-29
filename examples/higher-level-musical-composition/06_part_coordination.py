@@ -55,7 +55,7 @@ composition.layer(foundation, reply, channel=HOCKET_CHANNEL, beats=4)
 
 
 @composition.pattern(channel=COLOUR_CHANNEL, beats=4, min_energy=0.7)
-def colour_voice (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def colour_voice (p, chord):
 
 	"""Upper arpeggiated halo entering only in the full-energy section."""
 

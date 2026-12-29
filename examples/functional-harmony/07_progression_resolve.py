@@ -37,7 +37,7 @@ composition.harmony(progression=FULL_PROGRESSION, cycle_beats=4)
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Voice each modal resolution smoothly across the 16-bar journey."""
 
@@ -45,7 +45,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each resolved chord with chord.bass_note()."""
 
@@ -53,7 +53,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=ARP_CHANNEL, beats=4)
-def colour (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def colour (p, chord):
 
 	"""Highlight modal third and seventh colours with a quiet arpeggio."""
 

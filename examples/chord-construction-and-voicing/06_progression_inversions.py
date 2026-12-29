@@ -41,7 +41,7 @@ composition.section_chords("second_inv", BASE.inversions(2))
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4)
-def inverted_chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def inverted_chords (p, chord):
 
 	"""Play the bound progression chord with dynamic velocity and release."""
 
@@ -52,7 +52,7 @@ def inverted_chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) ->
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def inverted_bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def inverted_bass (p, chord):
 
 	"""Sound the lowest tone of the chosen inversion an octave below."""
 
@@ -63,7 +63,7 @@ def inverted_bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> N
 
 
 @composition.pattern(channel=ARP_CHANNEL, beats=4)
-def counter_arp (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def counter_arp (p, chord):
 
 	"""Weave a light broken figure above the inverted voicing."""
 

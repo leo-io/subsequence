@@ -21,7 +21,7 @@ composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
 @composition.pattern(channel=CHANNEL, beats=4)
-def lifecycle (p: subsequence.PatternBuilder) -> None:
+def lifecycle (p):
 
 	"""Switch from intra-cycle eighth-note gate to cross-cycle sustain."""
 
@@ -37,7 +37,7 @@ def lifecycle (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=PAD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle C-major harmony beneath the raw note lifecycle."""
 

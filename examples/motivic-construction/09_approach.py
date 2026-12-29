@@ -33,7 +33,7 @@ APPROACH_MOTIF = subsequence.Motif.from_events(
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def approach_lead (p: subsequence.PatternBuilder) -> None:
+def approach_lead (p):
 
 	"""Place the three half-step Approach gestures over live harmony."""
 
@@ -41,7 +41,7 @@ def approach_lead (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain warm chords so each chromatic approach resolves clearly."""
 
@@ -49,7 +49,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

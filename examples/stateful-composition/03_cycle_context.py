@@ -21,7 +21,7 @@ composition.harmony(style="functional_major", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=HALF_BAR_CHANNEL, beats=2.0)
-def half_bar (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def half_bar (p, chord):
 
 	"""Step upward using p.cycle every half-bar with chord-aware tones."""
 
@@ -32,7 +32,7 @@ def half_bar (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=TWO_BAR_CHANNEL, bars=2)
-def two_bar (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def two_bar (p, chord):
 
 	"""Hold a warm bass chord every 2 bars, shifting articulation by p.cycle."""
 

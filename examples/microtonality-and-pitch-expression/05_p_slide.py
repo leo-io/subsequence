@@ -21,7 +21,7 @@ composition.harmony(style="suspended", cycle_beats=4)
 
 
 @composition.pattern(channel=1, beats=4)
-def slide_bassline (p: subsequence.PatternBuilder) -> None:
+def slide_bassline (p):
 
 	"""Compare notes vs steps selection while toggling extend and wrap."""
 
@@ -39,7 +39,7 @@ def slide_bassline (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=2, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle suspended harmony above the sliding bassline."""
 

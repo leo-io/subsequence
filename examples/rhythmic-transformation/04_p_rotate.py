@@ -30,7 +30,7 @@ composition.form([
 
 
 @composition.pattern(channel=1, beats=4)
-def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def chords (p, chord):
 
 	"""Voice-led chords framing the shifting rimshot accent."""
 
@@ -40,7 +40,7 @@ def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=2, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Steady half-note bass keeping the downbeat clear during rotation."""
 
@@ -50,7 +50,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=DRUM_CHANNEL, beats=4, drum_note_map=DRUM_MAP)
-def rotated_rim (p: subsequence.PatternBuilder) -> None:
+def rotated_rim (p):
 
 	"""Rotate the asymmetric rimshot pattern forward, backward, and full turn."""
 

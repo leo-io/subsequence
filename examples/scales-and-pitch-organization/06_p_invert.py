@@ -49,7 +49,7 @@ composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
 @composition.pattern(channel=PHRASE_CHANNEL, beats=4)
-def inverted_phrase (p: subsequence.PatternBuilder) -> None:
+def inverted_phrase (p):
 
 	"""Compare original, single inversion, double inversion, and alternation."""
 
@@ -66,7 +66,7 @@ def inverted_phrase (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=PIVOT_CHANNEL, beats=4)
-def pivot_drone (p: subsequence.PatternBuilder) -> None:
+def pivot_drone (p):
 
 	"""Hold the middle-C pivot softly as an audible mirror axis."""
 
@@ -74,7 +74,7 @@ def pivot_drone (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Support the mirror dialogue with gentle voice-led chords."""
 

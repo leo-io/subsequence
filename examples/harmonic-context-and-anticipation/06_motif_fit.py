@@ -41,7 +41,7 @@ composition.harmony(progression=[1, 6, 4, 5], cycle_beats=4)
 
 
 @composition.pattern(channel=MOTIF_CHANNEL, beats=4)
-def fitted_motif (p: subsequence.PatternBuilder) -> None:
+def fitted_motif (p):
 
 	"""Replay the non-chord-tone motif under each fitting regime."""
 
@@ -57,7 +57,7 @@ def fitted_motif (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def chord_bed (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def chord_bed (p, chord):
 
 	"""Voice the active harmony so snapped tones stand out clearly."""
 
@@ -65,7 +65,7 @@ def chord_bed (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

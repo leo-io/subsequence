@@ -28,7 +28,7 @@ composition.section_chords("chorus", ["i", "iv", "V", "i"])
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def chords (p, chord):
 
 	"""Voice each section's bound chord progression smoothly."""
 
@@ -37,7 +37,7 @@ def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Play chord.bass_note() on beats 1 and 3."""
 
@@ -47,7 +47,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=ARP_CHANNEL, beats=4)
-def chorus_arp (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def chorus_arp (p, chord):
 
 	"""Add upper chord arpeggiation during the chorus section."""
 

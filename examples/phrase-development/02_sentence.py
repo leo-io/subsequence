@@ -32,7 +32,7 @@ composition.harmony(style="functional_major", cycle_beats=4, key_pull=0.25)
 
 
 @composition.pattern(channel=OPEN_CHANNEL, beats=4)
-def open_sentence_part (p: subsequence.PatternBuilder) -> None:
+def open_sentence_part (p):
 
 	"""Play the open-cadence sentence in the upper register."""
 
@@ -41,7 +41,7 @@ def open_sentence_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=STRONG_CHANNEL, beats=4)
-def strong_sentence_part (p: subsequence.PatternBuilder) -> None:
+def strong_sentence_part (p):
 
 	"""Play the strong-cadence sentence an octave below."""
 
@@ -50,7 +50,7 @@ def strong_sentence_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle G-major chords beneath the classical sentences."""
 

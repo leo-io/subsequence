@@ -37,7 +37,7 @@ CONTROL_MOTIF = subsequence.Motif.from_events(
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def motif_with_controls (p: subsequence.PatternBuilder) -> None:
+def motif_with_controls (p):
 
 	"""Place the Motif carrying discrete, ramped, and probabilistic CC 74."""
 
@@ -45,7 +45,7 @@ def motif_with_controls (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

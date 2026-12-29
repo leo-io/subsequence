@@ -26,7 +26,7 @@ composition.data["arp_velocity"] = 0.7
 
 
 @composition.pattern(channel=1, beats=4)
-def keyboard_arp (p: subsequence.PatternBuilder) -> None:
+def keyboard_arp (p):
 
 	"""Arpeggiate currently held notes; stay silent when no keys are pressed."""
 
@@ -39,7 +39,7 @@ def keyboard_arp (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
-def pulse (p: subsequence.PatternBuilder) -> None:
+def pulse (p):
 
 	"""Quiet backing pulse so timing stays clear while keys are released."""
 

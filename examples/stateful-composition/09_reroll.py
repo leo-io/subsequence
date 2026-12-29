@@ -24,7 +24,7 @@ composition.reroll("lead", seed=12345)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, bars=1)
-def lead (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def lead (p, chord):
 
 	"""Render chord-aware lead choices from the rerolled effective seed."""
 
@@ -34,7 +34,7 @@ def lead (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, bars=1)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Render bass choices from its untouched effective seed."""
 
@@ -45,7 +45,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=PAD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle C-minor chords beneath the rerolled lead."""
 

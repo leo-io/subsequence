@@ -23,7 +23,7 @@ composition.harmony(style="functional_major", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=SYNTH_CHANNEL, beats=4, voice_leading=True)
-def sysex_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def sysex_part (p, chord):
 
 	"""Schedule List[int] and bytes SysEx messages alongside voice-led chords."""
 
@@ -33,7 +33,7 @@ def sysex_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

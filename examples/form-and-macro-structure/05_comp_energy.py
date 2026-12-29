@@ -30,7 +30,7 @@ composition.section_chords("drop", ["i", "VI", "III", "VII"])
 
 
 @composition.pattern(channel=BED_CHANNEL, beats=4, min_energy=0.2, voice_leading=True)
-def bed (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bed (p, chord):
 
 	"""Always active (energy >= 0.2), swelling through the build ramp."""
 
@@ -39,7 +39,7 @@ def bed (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=PULSE_CHANNEL, beats=4, min_energy=0.5)
-def pulse (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pulse (p, chord):
 
 	"""Enters mid-ramp during build and drives the drop in the bass."""
 
@@ -48,7 +48,7 @@ def pulse (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4, min_energy=0.9)
-def lead (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def lead (p, chord):
 
 	"""Enters cleanly at the 0.9 drop threshold."""
 

@@ -28,7 +28,7 @@ composition.harmony(progression=PROGRESSION, cycle_beats=4)
 
 
 @composition.pattern(channel=1, beats=4, voice_leading=False)
-def root_position_pattern (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def root_position_pattern (p, chord):
 
 	"""First 8 bars: root-position chords without automatic voice leading."""
 
@@ -37,7 +37,7 @@ def root_position_pattern (p: subsequence.PatternBuilder, chord: subsequence.Cho
 
 
 @composition.pattern(channel=2, beats=4, voice_leading=True)
-def smooth_pattern (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def smooth_pattern (p, chord):
 
 	"""First 8 bars: same progression with voice_leading=True."""
 
@@ -57,7 +57,7 @@ composition.layer(_layer_smooth, channel=3, beats=4, voice_leading=True)
 
 
 @composition.pattern(channel=4, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Provide a clear low anchor under both voiced and unvoiced comparisons."""
 

@@ -29,7 +29,7 @@ PB_RAMP = subsequence.Motif.pitch_bend_ramp(start=-1.0, end=1.0, beat_start=0.0,
 
 
 @composition.pattern(channel=CH_CC, beats=4)
-def cc_expression (p: subsequence.PatternBuilder) -> None:
+def cc_expression (p):
 
 	"""Alternate discrete CC, linear ramp, and eased probabilistic ramp."""
 
@@ -38,7 +38,7 @@ def cc_expression (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CH_PITCH_BEND, beats=4)
-def pb_expression (p: subsequence.PatternBuilder) -> None:
+def pb_expression (p):
 
 	"""Alternate discrete pitch bend and s_curve pitch-bend ramp."""
 
@@ -47,7 +47,7 @@ def pb_expression (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

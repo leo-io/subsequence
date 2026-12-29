@@ -23,7 +23,7 @@ composition = subsequence.Composition(bpm=116, key="E", scale="minor", seed=42)
 
 
 @composition.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
-def kit_accents (p: subsequence.PatternBuilder) -> None:
+def kit_accents (p):
 
 	"""Play kick, snare and offbeat rim accents that coincide with odd hats."""
 
@@ -36,7 +36,7 @@ def kit_accents (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
-def hats (p: subsequence.PatternBuilder) -> None:
+def hats (p):
 
 	"""Play sixteenth-note closed hats sharing the same Groove.swing object."""
 

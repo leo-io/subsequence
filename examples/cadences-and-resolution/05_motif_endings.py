@@ -61,7 +61,7 @@ VARIANTS = [
 
 
 @composition.pattern(channel=PAD_CHANNEL, beats=2, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Play the matching two-beat harmonic cadence beneath each phrase."""
 
@@ -69,7 +69,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=2)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Support each harmonic arrival with its bass root."""
 
@@ -77,7 +77,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def lead (p: subsequence.PatternBuilder) -> None:
+def lead (p):
 
 	"""Place one closing motif per bar with fit=0.0, resting on bars 7-8."""
 

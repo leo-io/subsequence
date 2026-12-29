@@ -37,7 +37,7 @@ def _build_take (drums_seed: int, melody_seed: int) -> subsequence.Composition:
 	comp.harmony(progression=["Em7", "Cmaj7", "Am7", "B7"], cycle_beats=8)
 
 	@comp.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
-	def drums (p: subsequence.PatternBuilder) -> None:
+	def drums (p):
 
 		"""Locked drum groove reproducible across rerolls."""
 
@@ -45,7 +45,7 @@ def _build_take (drums_seed: int, melody_seed: int) -> subsequence.Composition:
 		p.euclidean("snare_1", 5, velocity=(74, 90), duration=0.14, seed=drums_seed)
 
 	@comp.pattern(channel=1, beats=4)
-	def melody (p: subsequence.PatternBuilder) -> None:
+	def melody (p):
 
 		"""Probabilistic melody line rerolled with melody_seed."""
 

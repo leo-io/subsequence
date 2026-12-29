@@ -33,7 +33,7 @@ composition.harmony(progression=ORIGINAL, cycle_beats=4)
 
 
 @composition.pattern(channel=CHORD_CHANNEL, bars=3, voice_leading=True)
-def chords (p: subsequence.PatternBuilder) -> None:
+def chords (p):
 
 	"""Play the mixed-rhythm 12-beat progression via Progression.events()."""
 
@@ -44,7 +44,7 @@ def chords (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, bars=3)
-def bass (p: subsequence.PatternBuilder) -> None:
+def bass (p):
 
 	"""Track each substituted span's root and duration accurately."""
 
@@ -55,7 +55,7 @@ def bass (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=ARP_CHANNEL, bars=3)
-def shimmer (p: subsequence.PatternBuilder) -> None:
+def shimmer (p):
 
 	"""Echo the substituted colours in a higher register."""
 

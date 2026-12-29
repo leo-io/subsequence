@@ -27,7 +27,7 @@ composition.tuning(equal=19, bend_range=2.0, reference_note=60, exclude_drums=Tr
 
 
 @composition.pattern(channel=DRUM_CHANNEL, beats=4, drum_note_map=DRUM_MAP)
-def drums (p: subsequence.PatternBuilder) -> None:
+def drums (p):
 
 	"""Standard GM drum groove kept untuned by exclude_drums=True."""
 
@@ -37,7 +37,7 @@ def drums (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def global_19tet_lead (p: subsequence.PatternBuilder) -> None:
+def global_19tet_lead (p):
 
 	"""Monophonic lead retuned automatically by global 19-TET."""
 
@@ -45,7 +45,7 @@ def global_19tet_lead (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=1, beats=4)
-def local_ji_poly_chords (p: subsequence.PatternBuilder) -> None:
+def local_ji_poly_chords (p):
 
 	"""Polyphonic JI chord override rotating voices across channels [1, 2, 3]."""
 

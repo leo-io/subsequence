@@ -37,7 +37,7 @@ composition.harmony(progression=full_progression, cycle_beats=4)
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Voice each frozen harmonic window smoothly."""
 
@@ -45,7 +45,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Hold the bass root beneath each captured chord."""
 
@@ -53,7 +53,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=ARP_CHANNEL, beats=4)
-def chime (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def chime (p, chord):
 
 	"""Highlight each chord's upper tones during the second half."""
 

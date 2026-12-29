@@ -43,7 +43,7 @@ composition.phrase_part(channel=LOWER_CHANNEL, part="theme", root=48, beats=8, v
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle E-minor harmony across all sections."""
 

@@ -51,7 +51,7 @@ def _active_elaboration (p: subsequence.PatternBuilder) -> subsequence.Progressi
 
 
 @composition.pattern(channel=CHORD_CHANNEL, bars=4, voice_leading=True)
-def chords (p: subsequence.PatternBuilder) -> None:
+def chords (p):
 
 	"""Place every approach and target chord at its exact elaborated timing."""
 
@@ -60,7 +60,7 @@ def chords (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, bars=4)
-def bass (p: subsequence.PatternBuilder) -> None:
+def bass (p):
 
 	"""Walk the root of each elaborated secondary dominant and target."""
 

@@ -21,7 +21,7 @@ composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
 @composition.pattern(channel=PULSE_CHANNEL, bars=1)
-def metric_pulse (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def metric_pulse (p, chord):
 
 	"""Accent the downbeat and pulse quarter notes across p.bar_beats."""
 
@@ -37,7 +37,7 @@ def metric_pulse (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> No
 
 
 @composition.pattern(channel=CHORD_CHANNEL, bars=1)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

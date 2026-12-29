@@ -21,7 +21,7 @@ composition = subsequence.Composition(bpm=120, key="E", scale="minor", seed=42)
 
 
 @composition.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
-def kick (p: subsequence.PatternBuilder) -> None:
+def kick (p):
 
 	"""Steady four-on-the-floor kick reference."""
 
@@ -29,7 +29,7 @@ def kick (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=10, beats=0.75, reschedule_lookahead=0.75, drum_note_map=gm_drums.GM_DRUM_MAP)
-def three_step_hats (p: subsequence.PatternBuilder) -> None:
+def three_step_hats (p):
 
 	"""One hat hit every three sixteenth notes (0.75 beats)."""
 

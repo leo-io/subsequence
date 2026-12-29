@@ -42,7 +42,7 @@ LEAD_STATE = subsequence.MelodicState(key="C", mode="ionian", low=67, high=84, c
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def extended_chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def extended_chords (p, chord):
 
 	"""Voice each section's extended progression smoothly."""
 
@@ -51,7 +51,7 @@ def extended_chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) ->
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Root and fifth motion beneath the evolving extensions."""
 
@@ -62,7 +62,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=MELODY_CHANNEL, beats=4)
-def melody (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def melody (p, chord):
 
 	"""Sing a sparse chord-aware line that highlights the added tensions."""
 

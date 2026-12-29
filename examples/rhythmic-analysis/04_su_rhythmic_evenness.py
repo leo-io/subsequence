@@ -25,7 +25,7 @@ composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
 @composition.pattern(channel=1, beats=4)
-def even_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def even_part (p, chord):
 
 	"""Play maximally even [0, 4, 8, 12] scaled by its evenness score."""
 
@@ -36,7 +36,7 @@ def even_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=2, beats=4)
-def clustered_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def clustered_part (p, chord):
 
 	"""Play clustered [0, 1, 2, 3] for side-by-side comparison."""
 
@@ -47,7 +47,7 @@ def clustered_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> 
 
 
 @composition.pattern(channel=3, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

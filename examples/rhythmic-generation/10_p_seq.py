@@ -27,7 +27,7 @@ composition.form([
 
 
 @composition.pattern(channel=2, beats=4)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustained voice-led chords under the mini-notation line."""
 
@@ -37,7 +37,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=3, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Grounded bass line tracking each chord root."""
 
@@ -47,7 +47,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=1, beats=4)
-def seq_melody (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def seq_melody (p, chord):
 
 	"""Exercise subdivisions, rests, sustain, and probabilistic mini-notation."""
 

@@ -32,7 +32,7 @@ composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
 @composition.pattern(channel=CH_CRESCENDO, beats=4)
-def crescendo_ramps (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def crescendo_ramps (p, chord):
 
 	"""Sweep all 7 easing curves upward (36 -> 116) across chord tones."""
 
@@ -42,7 +42,7 @@ def crescendo_ramps (p: subsequence.PatternBuilder, chord: subsequence.Chord) ->
 
 
 @composition.pattern(channel=CH_DIMINUENDO, beats=4)
-def diminuendo_ramps (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def diminuendo_ramps (p, chord):
 
 	"""Counter-swell all 7 easing curves downward (116 -> 36) an octave up."""
 
@@ -52,7 +52,7 @@ def diminuendo_ramps (p: subsequence.PatternBuilder, chord: subsequence.Chord) -
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

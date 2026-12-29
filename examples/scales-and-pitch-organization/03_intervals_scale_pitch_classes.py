@@ -37,7 +37,7 @@ composition.harmony(cycle_beats=4)
 
 
 @composition.pattern(channel=UPPER_CHANNEL, beats=4)
-def pitch_class_line (p: subsequence.PatternBuilder) -> None:
+def pitch_class_line (p):
 
 	"""Walk each section's scale_pitch_classes() ascending and descending."""
 
@@ -51,7 +51,7 @@ def pitch_class_line (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def tonic_pedal (p: subsequence.PatternBuilder) -> None:
+def tonic_pedal (p):
 
 	"""Hold the section's integer tonic pitch class in octave 3."""
 
@@ -61,7 +61,7 @@ def tonic_pedal (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Soft voice-led chords framing the pitch-class colour shift."""
 

@@ -43,7 +43,7 @@ PINNED_BASS = subsequence.Motif.generate(rhythm=[0.0, 1.0, 2.0, 2.5, 3.0], scale
 
 
 @composition.pattern(channel=CADENCE_CHANNEL, beats=4)
-def cadence_lead (p: subsequence.PatternBuilder) -> None:
+def cadence_lead (p):
 
 	"""Compare fit=0.0 (exact pins) against default fit=None (chord snap)."""
 
@@ -52,7 +52,7 @@ def cadence_lead (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=HOOK_CHANNEL, beats=4)
-def constrained_hook (p: subsequence.PatternBuilder) -> None:
+def constrained_hook (p):
 
 	"""Resolve the pentatonic hook with fit=0.0 to preserve end_on pins."""
 
@@ -61,7 +61,7 @@ def constrained_hook (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def midi_pinned_bass (p: subsequence.PatternBuilder) -> None:
+def midi_pinned_bass (p):
 
 	"""Place the explicit-MIDI-pool pinned bass line."""
 

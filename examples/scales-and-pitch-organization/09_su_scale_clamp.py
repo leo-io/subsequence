@@ -35,7 +35,7 @@ composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def mapped_dynamics (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def mapped_dynamics (p, chord):
 
 	"""Drive velocity with rising vs falling su.scale_clamp() curves."""
 
@@ -50,7 +50,7 @@ def mapped_dynamics (p: subsequence.PatternBuilder, chord: subsequence.Chord) ->
 
 
 @composition.pattern(channel=COUNTER_CHANNEL, beats=4)
-def flipped_contour (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def flipped_contour (p, chord):
 
 	"""Use su.flip() + su.clamp() to invert a companion inner contour."""
 
@@ -63,7 +63,7 @@ def flipped_contour (p: subsequence.PatternBuilder, chord: subsequence.Chord) ->
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

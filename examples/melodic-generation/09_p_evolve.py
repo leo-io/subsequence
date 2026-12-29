@@ -31,7 +31,7 @@ CHROMATIC_POOL = list(range(60, 76))
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def gradual_lead (p: subsequence.PatternBuilder) -> None:
+def gradual_lead (p):
 
 	"""Slowly mutate an 8-step hook into upper pool pitches."""
 
@@ -39,7 +39,7 @@ def gradual_lead (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def ramping_drift_bass (p: subsequence.PatternBuilder) -> None:
+def ramping_drift_bass (p):
 
 	"""Lock the bass cell for 4 bars, then gradually ramp drift up to 1.0."""
 
@@ -48,7 +48,7 @@ def ramping_drift_bass (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=ARP_CHANNEL, beats=4)
-def chromatic_snapped_arp (p: subsequence.PatternBuilder) -> None:
+def chromatic_snapped_arp (p):
 
 	"""Freeze the current pitch order at bar nine while dynamics keep moving."""
 

@@ -21,7 +21,7 @@ composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=PEDAL_CHANNEL, beats=4)
-def pedal (p: subsequence.PatternBuilder) -> None:
+def pedal (p):
 
 	"""Hold A2 for four bars, then an E3 fifth drone entering off the beat."""
 
@@ -35,7 +35,7 @@ def pedal (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=ARP_CHANNEL, beats=4)
-def halo (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def halo (p, chord):
 
 	"""Weave soft chord tones above the sustained pedal drone."""
 

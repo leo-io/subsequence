@@ -36,7 +36,7 @@ composition.harmony(style="functional_major", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def call_response_part (p: subsequence.PatternBuilder) -> None:
+def call_response_part (p):
 
 	"""Switch from the 4-bar call_response recipe to the 8-bar expansion."""
 
@@ -45,7 +45,7 @@ def call_response_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=LABEL_CHANNEL, beats=4)
-def label_plan_part (p: subsequence.PatternBuilder) -> None:
+def label_plan_part (p):
 
 	"""Layer the explicit ['a', 'a', 'b', 'a'] phrase in a lower register."""
 
@@ -53,7 +53,7 @@ def label_plan_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=WALTZ_CHANNEL, beats=4)
-def waltz_part (p: subsequence.PatternBuilder) -> None:
+def waltz_part (p):
 
 	"""Float the 3-beat-per-bar waltz development in an upper register."""
 
@@ -61,7 +61,7 @@ def waltz_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

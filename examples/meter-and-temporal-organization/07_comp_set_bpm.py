@@ -18,7 +18,7 @@ composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
 @composition.pattern(channel=1, bars=1)
-def tempo_pulse (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def tempo_pulse (p, chord):
 
 	"""Trigger instant jump, ease_in_out accelerando, and s_curve ritardando."""
 
@@ -37,7 +37,7 @@ def tempo_pulse (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> Non
 
 
 @composition.pattern(channel=2, bars=1)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

@@ -30,7 +30,7 @@ composition.form([subsequence.Section(name, bars=4) for name in GRIDS], loop=Tru
 
 
 @composition.pattern(channel=1, beats=4)
-def perlin_voices (p: subsequence.PatternBuilder) -> None:
+def perlin_voices (p):
 
 	"""Map each 2D Perlin row to a pitched chord voice's velocity curve."""
 

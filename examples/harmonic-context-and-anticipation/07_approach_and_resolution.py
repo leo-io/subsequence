@@ -44,7 +44,7 @@ composition.harmony(progression=[1, 6, 4, 5], cycle_beats=4)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def dissonance_treatments (p: subsequence.PatternBuilder) -> None:
+def dissonance_treatments (p):
 
 	"""Render anticipation, suspension, and chromatic Approach across sections."""
 
@@ -70,7 +70,7 @@ def dissonance_treatments (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def chord_bed (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def chord_bed (p, chord):
 
 	"""Voice each active chord softly beneath the resolution line."""
 
@@ -78,7 +78,7 @@ def chord_bed (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

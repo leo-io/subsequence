@@ -26,7 +26,7 @@ composition.form([
 
 
 @composition.pattern(channel=2, beats=4)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustained voice-led Dorian chords supporting the retrograde lead."""
 
@@ -36,7 +36,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=3, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Grounded bass root marking each bar's harmonic change."""
 
@@ -44,7 +44,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=1, beats=4)
-def reverse_lead (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def reverse_lead (p, chord):
 
 	"""Alternate prime, retrograde, and double-reverse chord-tone phrase."""
 

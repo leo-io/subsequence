@@ -27,7 +27,7 @@ composition.form([
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=16, voice_leading=True)
-def progression_chords (p: subsequence.PatternBuilder) -> None:
+def progression_chords (p):
 
 	"""Switch between explicit cyclic rhythm and style-generated between() rhythm."""
 
@@ -47,7 +47,7 @@ def progression_chords (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=16)
-def progression_bass (p: subsequence.PatternBuilder) -> None:
+def progression_bass (p):
 
 	"""Anchor each pattern-local progression with bass roots."""
 

@@ -30,7 +30,7 @@ composition.harmony(progression=PROGRESSION, cycle_beats=4)
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain warm voice-led chords through the 8-bar harmonic loop."""
 
@@ -38,7 +38,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each chord root with chord.bass_note()."""
 
@@ -46,7 +46,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=ECHO_CHANNEL, beats=4)
-def distance_echo (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def distance_echo (p, chord):
 
 	"""Compare pitch classes for eight bars, then absolute pitches for eight."""
 

@@ -55,7 +55,7 @@ composition.section_chords("hijaz_custom", subsequence.progression(["D", "Eb", "
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def chords (p, chord):
 
 	"""Sustain each section's modal chord progression smoothly."""
 
@@ -63,7 +63,7 @@ def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=MELODY_CHANNEL, beats=4)
-def mode_melody (p: subsequence.PatternBuilder) -> None:
+def mode_melody (p):
 
 	"""Resolve the identical degree motif inside each active mode."""
 
@@ -71,7 +71,7 @@ def mode_melody (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=DRONE_CHANNEL, beats=4)
-def drone (p: subsequence.PatternBuilder) -> None:
+def drone (p):
 
 	"""Anchor all five modal colours over a gentle low D drone."""
 

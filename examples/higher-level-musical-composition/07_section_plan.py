@@ -50,7 +50,7 @@ def _intensity (p: subsequence.PatternBuilder) -> float:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def arc_harmony (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def arc_harmony (p, chord):
 
 	"""Render each section's harmonic arc with intensity-scaled warmth."""
 
@@ -59,7 +59,7 @@ def arc_harmony (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> Non
 
 
 @composition.pattern(channel=MELODY_CHANNEL, beats=4)
-def arc_melody (p: subsequence.PatternBuilder) -> None:
+def arc_melody (p):
 
 	"""Play each section's thematic motif or phrase with fit=0.0."""
 
@@ -78,7 +78,7 @@ def arc_melody (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar of the narrative arc with chord.bass_note()."""
 

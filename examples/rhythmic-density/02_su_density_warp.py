@@ -23,7 +23,7 @@ composition.harmony(style="dorian_minor", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=10, beats=4)
-def scalar_warp_part (p: subsequence.PatternBuilder) -> None:
+def scalar_warp_part (p):
 
 	"""Warp scalar 0.5 across amount=0.25, 0.5, 0.75, and 1.0."""
 
@@ -34,7 +34,7 @@ def scalar_warp_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=1, beats=4)
-def list_warp_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def list_warp_part (p, chord):
 
 	"""Warp the rising profile across chord tones."""
 
@@ -46,7 +46,7 @@ def list_warp_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> 
 
 
 @composition.pattern(channel=2, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

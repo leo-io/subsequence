@@ -35,7 +35,7 @@ composition.form([
 
 
 @composition.pattern(channel=1, beats=4)
-def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def chords (p, chord):
 
 	"""Voice-led chords framing each ghost-note bias profile."""
 
@@ -45,7 +45,7 @@ def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=2, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Solid root bass locking to the backbeat anchors."""
 
@@ -55,7 +55,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=10, beats=4)
-def bias_drums (p: subsequence.PatternBuilder) -> None:
+def bias_drums (p):
 
 	"""Drive p.ghost_fill with prebuilt tables from build_ghost_bias."""
 

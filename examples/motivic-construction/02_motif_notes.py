@@ -39,7 +39,7 @@ PAD_MOTIF = subsequence.Motif.notes(notes=[48, 55], beats=[0.0, 2.0], velocities
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def absolute_lead (p: subsequence.PatternBuilder) -> None:
+def absolute_lead (p):
 
 	"""Show root invariance for Motif.notes(), contrasting with fit=1.0."""
 
@@ -55,7 +55,7 @@ def absolute_lead (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=REFERENCE_CHANNEL, beats=4)
-def reference_pad (p: subsequence.PatternBuilder) -> None:
+def reference_pad (p):
 
 	"""Hold an absolute C3-G3 reference dyad underneath."""
 
@@ -63,7 +63,7 @@ def reference_pad (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Provide a gentle moving bass beneath the absolute motif."""
 

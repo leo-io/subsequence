@@ -33,7 +33,7 @@ composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
 @composition.pattern(channel=TRANSPOSED_CHANNEL, beats=4)
-def transposed_line (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def transposed_line (p, chord):
 
 	"""Contrast open vs within=(48, 72) filtered transposition on chord tones."""
 
@@ -52,7 +52,7 @@ def transposed_line (p: subsequence.PatternBuilder, chord: subsequence.Chord) ->
 
 
 @composition.pattern(channel=FRAME_CHANNEL, beats=4)
-def range_markers (p: subsequence.PatternBuilder) -> None:
+def range_markers (p):
 
 	"""Whisper boundary markers at MIDI 48 and 72 to frame the within window."""
 
@@ -61,7 +61,7 @@ def range_markers (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Ground each bar with chord.bass_note()."""
 

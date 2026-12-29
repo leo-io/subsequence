@@ -34,7 +34,7 @@ composition.harmony(style="suspended", cycle_beats=4)
 
 
 @composition.pattern(channel=FOLD_CHANNEL, beats=4)
-def folded_line (p: subsequence.PatternBuilder) -> None:
+def folded_line (p):
 
 	"""Alternate wrapped and reflected contours with dynamic phrasing."""
 
@@ -47,7 +47,7 @@ def folded_line (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=FRAME_CHANNEL, beats=4)
-def octave_frame (p: subsequence.PatternBuilder) -> None:
+def octave_frame (p):
 
 	"""Frame the [0, 12] folding span with quiet C4 and C5 tones."""
 
@@ -56,7 +56,7 @@ def octave_frame (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Ground the folded melody with a slow harmonic bass."""
 

@@ -54,7 +54,7 @@ composition.section_chords("generated", GENERATED_PROG)
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def chords (p, chord):
 
 	"""Voice each section's constructed Progression with natural dynamics."""
 
@@ -62,7 +62,7 @@ def chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each chord change with chord.bass_note()."""
 
@@ -73,7 +73,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=ARP_CHANNEL, beats=4)
-def halo (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def halo (p, chord):
 
 	"""Add gentle upper movement from bar 5 onwards."""
 

@@ -39,7 +39,7 @@ composition.on_section(handle_section)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, bars=1)
-def pulse (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pulse (p, chord):
 
 	"""Step upward across chord tones based on the reset section counter."""
 
@@ -51,7 +51,7 @@ def pulse (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle G-major chords beneath the section-reset lead."""
 

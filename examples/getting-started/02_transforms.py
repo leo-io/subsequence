@@ -26,7 +26,7 @@ composition = subsequence.Composition(bpm=118, key="E", scale="minor", seed=42)
 
 
 @composition.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
-def rotated_snare (p: subsequence.PatternBuilder) -> None:
+def rotated_snare (p):
 
 	"""Compare a five-pulse Euclidean snare before and after a two-step rotation."""
 
@@ -42,7 +42,7 @@ def rotated_snare (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
-def pulse (p: subsequence.PatternBuilder) -> None:
+def pulse (p):
 
 	"""Provide a steady kick reference so the rotation shift is audible."""
 

@@ -34,7 +34,7 @@ composition.form([
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=16, voice_leading=True)
-def variable_chords (p: subsequence.PatternBuilder) -> None:
+def variable_chords (p):
 
 	"""Compare stepped vs continuous between() durations via p.progression()."""
 
@@ -47,7 +47,7 @@ def variable_chords (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=16)
-def variable_bass (p: subsequence.PatternBuilder) -> None:
+def variable_bass (p):
 
 	"""Follow the same between() harmonic rhythm with anchored bass roots."""
 
@@ -57,7 +57,7 @@ def variable_bass (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=ARP_CHANNEL, beats=16)
-def variable_halo (p: subsequence.PatternBuilder) -> None:
+def variable_halo (p):
 
 	"""Trace upper arpeggios inside longer harmonic spans."""
 

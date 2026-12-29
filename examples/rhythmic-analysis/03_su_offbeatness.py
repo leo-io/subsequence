@@ -24,7 +24,7 @@ composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=1, beats=4)
-def offbeat_contrast (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def offbeat_contrast (p, chord):
 
 	"""Step through 0, 1, and 4 coprime onsets on active chord tones."""
 
@@ -42,7 +42,7 @@ def offbeat_contrast (p: subsequence.PatternBuilder, chord: subsequence.Chord) -
 
 
 @composition.pattern(channel=2, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
@@ -50,7 +50,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=10, beats=4)
-def pulse_guide (p: subsequence.PatternBuilder) -> None:
+def pulse_guide (p):
 
 	"""Soft quarter-note click marking the even grid."""
 

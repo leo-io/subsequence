@@ -36,7 +36,7 @@ composition.on_section(release)
 
 
 @composition.pattern(channel=LOCKED_CHANNEL, bars=1)
-def locked_part (p: subsequence.PatternBuilder) -> None:
+def locked_part (p):
 
 	"""Draw from the same pool before and after unlocking."""
 
@@ -46,7 +46,7 @@ def locked_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=FREE_CHANNEL, bars=1)
-def free_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def free_part (p, chord):
 
 	"""Evolve freely across bars using the unlocked pattern RNG."""
 
@@ -57,7 +57,7 @@ def free_part (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=PAD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle F-minor chords beneath locked and free voices."""
 

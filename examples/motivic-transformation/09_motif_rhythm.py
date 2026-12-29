@@ -36,7 +36,7 @@ REPITCHED = SKELETON.pitched(subsequence.Degree(1))
 
 
 @composition.pattern(channel=MELODY_CHANNEL, beats=4)
-def melodic_part (p: subsequence.PatternBuilder) -> None:
+def melodic_part (p):
 
 	"""Play the original melody with its embedded CC74 sweep."""
 
@@ -44,7 +44,7 @@ def melodic_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=SKELETON_CHANNEL, beats=4)
-def skeleton_part (p: subsequence.PatternBuilder) -> None:
+def skeleton_part (p):
 
 	"""Contrast a fixed degree with a fresh melody on the same attacks."""
 
@@ -58,7 +58,7 @@ def skeleton_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle D-minor harmony tying both lines together."""
 

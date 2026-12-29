@@ -40,7 +40,7 @@ composition.harmony(style="suspended", cycle_beats=4)
 
 
 @composition.pattern(channel=PITCH_CHANNEL, beats=4)
-def sieve_pitches (p: subsequence.PatternBuilder) -> None:
+def sieve_pitches (p):
 
 	"""Cycle through union, intersection, complement, and reversed sieves."""
 
@@ -60,7 +60,7 @@ def sieve_pitches (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=RHYTHM_CHANNEL, beats=4)
-def sieve_pulse (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def sieve_pulse (p, chord):
 
 	"""Articulate the union sieve modulo 16 on the active chord's bass note."""
 
@@ -70,7 +70,7 @@ def sieve_pulse (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> Non
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle suspended harmony beneath the sieve patterns."""
 

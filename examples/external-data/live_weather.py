@@ -67,7 +67,7 @@ composition.schedule(fetch_weather, cycle_beats=16)
 
 
 @composition.pattern(channel=1, beats=4)
-def weather_lead (p: subsequence.PatternBuilder) -> None:
+def weather_lead (p):
 
 	"""Map eased temperature to lead pitch and eased wind speed to CC 74."""
 
@@ -84,7 +84,7 @@ def weather_lead (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=2, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Provide a steady harmonic anchor while weather updates run in the background."""
 

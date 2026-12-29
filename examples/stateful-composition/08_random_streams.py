@@ -22,7 +22,7 @@ composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, bars=1)
-def lead (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def lead (p, chord):
 
 	"""Draw chord-aware upper notes from the named lead stream."""
 
@@ -32,7 +32,7 @@ def lead (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, bars=1)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Draw bass rhythms independently from the named bass stream."""
 
@@ -43,7 +43,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=PAD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle D-minor harmony tying both seeded streams together."""
 

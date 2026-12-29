@@ -35,7 +35,7 @@ GENERATED = subsequence.Motif.generate(
 
 
 @composition.pattern(channel=EUCLID_CHANNEL, beats=4)
-def euclid_part (p: subsequence.PatternBuilder) -> None:
+def euclid_part (p):
 
 	"""Cycle E(3,8), E(5,16), stacked (&), and doubled-length E(3,8)."""
 
@@ -44,7 +44,7 @@ def euclid_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=GEN_CHANNEL, beats=4)
-def generated_part (p: subsequence.PatternBuilder) -> None:
+def generated_part (p):
 
 	"""Play the Dorian melody built from E(5,16).onsets()."""
 
@@ -52,7 +52,7 @@ def generated_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each Euclidean cycle with chord.bass_note()."""
 

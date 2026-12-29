@@ -33,7 +33,7 @@ SON_8 = subsequence.Motif.preset(
 
 
 @composition.pattern(channel=CLAVE_CHANNEL, beats=4)
-def son_part (p: subsequence.PatternBuilder) -> None:
+def son_part (p):
 
 	"""Alternate 4-beat and 8-beat son clave timelines."""
 
@@ -47,7 +47,7 @@ def son_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BOSSA_CHANNEL, beats=4)
-def bossa_part (p: subsequence.PatternBuilder) -> None:
+def bossa_part (p):
 
 	"""Layer the bossa nova clave preset underneath."""
 
@@ -55,7 +55,7 @@ def bossa_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain warm chords framing the clave interlock."""
 
@@ -63,7 +63,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Ground the groove with chord.bass_note()."""
 

@@ -25,7 +25,7 @@ composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, bars=1)
-def adaptive_lead (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def adaptive_lead (p, chord):
 
 	"""Switch register by section name and scale density from p.energy."""
 
@@ -40,7 +40,7 @@ def adaptive_lead (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> N
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Scale chord warmth directly from p.energy."""
 

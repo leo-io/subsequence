@@ -58,7 +58,7 @@ MELODIC_GRAPH = _build_graph(SCALE_PITCHES)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def constrained_graph_melody (p: subsequence.PatternBuilder) -> None:
+def constrained_graph_melody (p):
 
 	"""Walk a 16-note constrained path tailored to the current form section."""
 
@@ -110,7 +110,7 @@ def constrained_graph_melody (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle minor harmony beneath the constrained melody."""
 
@@ -118,7 +118,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

@@ -34,7 +34,7 @@ def _vel (weight: float) -> int:
 
 
 @composition.pattern(channel=SIMPLE_CHANNEL, beats=4)
-def simple_4_4_pattern (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def simple_4_4_pattern (p, chord):
 
 	"""Play 16 subdivisions of (4, 4) accented on chord.bass_note()/tones()."""
 
@@ -44,7 +44,7 @@ def simple_4_4_pattern (p: subsequence.PatternBuilder, chord: subsequence.Chord)
 
 
 @composition.pattern(channel=COMPOUND_CHANNEL, beats=4)
-def compound_6_8_pattern (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def compound_6_8_pattern (p, chord):
 
 	"""Play 12 subdivisions of (6, 8) to contrast triple grouping."""
 
@@ -54,7 +54,7 @@ def compound_6_8_pattern (p: subsequence.PatternBuilder, chord: subsequence.Chor
 
 
 @composition.pattern(channel=IRREGULAR_CHANNEL, beats=4)
-def irregular_7_8_pattern (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def irregular_7_8_pattern (p, chord):
 
 	"""Play (7, 8) on alternate bars to highlight 2+2+3 accents."""
 

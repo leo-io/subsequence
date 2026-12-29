@@ -38,7 +38,7 @@ def _build_piece (mode: str, timeline: typing.List[str]) -> subsequence.Composit
 	)
 
 	@comp.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
-	def drums (p: subsequence.PatternBuilder) -> None:
+	def drums (p):
 
 		"""Log the active section on every bar and play a clear groove."""
 

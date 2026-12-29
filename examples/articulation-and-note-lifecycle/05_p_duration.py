@@ -24,7 +24,7 @@ composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
 @composition.pattern(channel=CHANNEL, beats=4)
-def phrase (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def phrase (p, chord):
 
 	"""Place mixed-duration chord tones and optionally apply p.duration()."""
 
@@ -37,7 +37,7 @@ def phrase (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

@@ -37,7 +37,7 @@ composition.harmony(style="dorian_minor", cycle_beats=4, key_pull=0.25)
 
 
 @composition.pattern(channel=ORIGINAL_CHANNEL, beats=4)
-def original_part (p: subsequence.PatternBuilder) -> None:
+def original_part (p):
 
 	"""Play the original developed phrase as reference."""
 
@@ -45,7 +45,7 @@ def original_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=REROLLED_CHANNEL, beats=4)
-def rerolled_part (p: subsequence.PatternBuilder) -> None:
+def rerolled_part (p):
 
 	"""Layer the bar-2 reroll, then the bars-[2, 3] reroll an octave above."""
 
@@ -54,7 +54,7 @@ def rerolled_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle D-dorian chords framing the rerolled variants."""
 

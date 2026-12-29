@@ -25,7 +25,7 @@ composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=1, beats=4)
-def syncopated_chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def syncopated_chords (p, chord):
 
 	"""Compare on-beat vs sixteenth-displaced chord hits scaled by syncopation."""
 
@@ -36,7 +36,7 @@ def syncopated_chords (p: subsequence.PatternBuilder, chord: subsequence.Chord) 
 
 
 @composition.pattern(channel=2, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor the straight pulse with chord.bass_note()."""
 
@@ -45,7 +45,7 @@ def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=10, beats=4)
-def pulse_reference (p: subsequence.PatternBuilder) -> None:
+def pulse_reference (p):
 
 	"""Soft quarter-note click so displacement is clearly heard."""
 

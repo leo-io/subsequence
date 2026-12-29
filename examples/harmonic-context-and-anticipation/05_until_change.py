@@ -23,7 +23,7 @@ composition.harmony(progression=subsequence.progression([1, 4, 6, 5], beats=2))
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def capped_bass (p: subsequence.PatternBuilder) -> None:
+def capped_bass (p):
 
 	"""Cap sustained bass notes with p.harmony.until_change."""
 
@@ -39,7 +39,7 @@ def capped_bass (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def capped_pad (p: subsequence.PatternBuilder) -> None:
+def capped_pad (p):
 
 	"""Cap sustained voicings cleanly at the next harmonic boundary."""
 
@@ -53,7 +53,7 @@ def capped_pad (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=ARP_CHANNEL, beats=4)
-def boundary_arp (p: subsequence.PatternBuilder) -> None:
+def boundary_arp (p):
 
 	"""Fill the second half of the bar with a short chord-tone arpeggio."""
 

@@ -45,7 +45,7 @@ STUDY_STATE = subsequence.MelodicState(key="A", mode="aeolian", low=57, high=81)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
-def scored_melody (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def scored_melody (p, chord):
 
 	"""Activate different combinations of MelodicState scoring dials per section."""
 
@@ -79,7 +79,7 @@ def scored_melody (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> N
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle A-minor harmony beneath the scored line."""
 
@@ -87,7 +87,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

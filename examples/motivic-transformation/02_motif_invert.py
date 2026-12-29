@@ -40,7 +40,7 @@ MIDI_CYCLE = [MIDI_SOURCE, MIDI_SOURCE.invert(), MIDI_SOURCE, MIDI_SOURCE.invert
 
 
 @composition.pattern(channel=DEGREE_CHANNEL, beats=4)
-def degree_line (p: subsequence.PatternBuilder) -> None:
+def degree_line (p):
 
 	"""Cycle source, default-pivot inversion, source, and Degree(3) inversion."""
 
@@ -48,7 +48,7 @@ def degree_line (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=MIDI_CHANNEL, beats=4)
-def midi_line (p: subsequence.PatternBuilder) -> None:
+def midi_line (p):
 
 	"""Cycle source, default-pivot inversion, source, and MIDI 64 inversion."""
 
@@ -56,7 +56,7 @@ def midi_line (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=PAD_CHANNEL, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain gentle D-dorian harmony beneath both inverted lines."""
 

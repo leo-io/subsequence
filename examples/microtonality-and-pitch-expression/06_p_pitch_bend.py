@@ -18,7 +18,7 @@ composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
 @composition.pattern(channel=1, beats=4)
-def pitch_bend_automation (p: subsequence.PatternBuilder) -> None:
+def pitch_bend_automation (p):
 
 	"""Compare discrete pitch-wheel steps against s_curve ramps."""
 
@@ -39,7 +39,7 @@ def pitch_bend_automation (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=2, beats=4, voice_leading=True)
-def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def pad (p, chord):
 
 	"""Sustain quiet unbent harmony framing the bent pedal tone."""
 
@@ -47,7 +47,7 @@ def pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
 
 
 @composition.pattern(channel=3, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

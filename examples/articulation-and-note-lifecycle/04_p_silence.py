@@ -21,7 +21,7 @@ composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=CHANNEL, beats=4)
-def cutoff (p: subsequence.PatternBuilder) -> None:
+def cutoff (p):
 
 	"""Start overlapping A2/E3 tones, cut with p.silence(), then re-attack."""
 
@@ -41,7 +41,7 @@ def cutoff (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=PAD_CHANNEL, beats=4, voice_leading=True)
-def background_pad (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def background_pad (p, chord):
 
 	"""Continue softly on a separate channel unaffected by channel 1 silence."""
 

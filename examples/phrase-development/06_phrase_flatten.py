@@ -30,7 +30,7 @@ composition.harmony(style="functional_major", cycle_beats=4, key_pull=0.25)
 
 
 @composition.pattern(channel=FLAT_CHANNEL, beats=4)
-def flat_part (p: subsequence.PatternBuilder) -> None:
+def flat_part (p):
 
 	"""Play the flattened 8-beat motif."""
 
@@ -38,7 +38,7 @@ def flat_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=STACK_CHANNEL, beats=4)
-def stack_part (p: subsequence.PatternBuilder) -> None:
+def stack_part (p):
 
 	"""Play the stacked 12-beat vertical merge above the 8-beat phrase."""
 
@@ -46,7 +46,7 @@ def stack_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 

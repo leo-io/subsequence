@@ -34,7 +34,7 @@ composition.harmony(style="functional_major", cycle_beats=4, key_pull=0.25)
 
 
 @composition.pattern(channel=ORIGINAL_CHANNEL, beats=4)
-def original_part (p: subsequence.PatternBuilder) -> None:
+def original_part (p):
 
 	"""Play the original 16-beat phrase."""
 
@@ -42,7 +42,7 @@ def original_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=REPLACED_CHANNEL, beats=4)
-def replaced_part (p: subsequence.PatternBuilder) -> None:
+def replaced_part (p):
 
 	"""Alternate equal-length and 6-beat expanded segment replacements."""
 
@@ -51,7 +51,7 @@ def replaced_part (p: subsequence.PatternBuilder) -> None:
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
-def bass (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
