@@ -1,0 +1,16 @@
+# Shared note, channel and CC definitions for guide example 19.
+# Used by examples/midi-and-external-modulation/08_shared_definitions.py.
+
+notes:
+  thud_kick: 36
+  field_snare: 38
+  metal_tick: 42
+  open_wash: 46
+
+cc:
+  tone_cutoff: 74
+  resonance: 71
+
+channels:
+  kit: 10
+  pad: 1

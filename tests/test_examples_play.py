@@ -110,6 +110,9 @@ def _play (name: str, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, b
 	def link_nowhere (self: subsequence.Composition, *args: typing.Any, **kwargs: typing.Any) -> None:
 		played["linked"] += 1
 
+	def live_nowhere (self: subsequence.Composition, *args: typing.Any, **kwargs: typing.Any) -> None:
+		played["live"] = played.get("live", 0) + 1
+
 	def fetch (url: str, **kwargs: typing.Any) -> _Telemetry:
 		latitude, visibility = _ORBIT[played["fetches"] % len(_ORBIT)]
 		played["fetches"] += 1
@@ -140,6 +143,7 @@ def _play (name: str, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, b
 	monkeypatch.setattr(subsequence.Composition, "play", render_instead_of_playing)
 	monkeypatch.setattr(subsequence.composition, "run_until_stopped", render_instead_of_running)
 	monkeypatch.setattr(subsequence.Composition, "link", link_nowhere)
+	monkeypatch.setattr(subsequence.Composition, "live", live_nowhere)
 	monkeypatch.setattr(subsequence.form_state.FormState, "advance", advance)
 	monkeypatch.setitem(sys.modules, "requests", requests)
 	monkeypatch.setattr(logging, "basicConfig", lambda **kwargs: None)
