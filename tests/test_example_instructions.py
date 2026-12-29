@@ -1,6 +1,6 @@
 """An example played the way its own instructions say still makes music (#3483).
 
-examples/subharmonicon.py's PHYSICAL CONTROLLER MAPPING block says to map a fader to
+examples/analogue-sequencers/subharmonicon.py's PHYSICAL CONTROLLER MAPPING block says to map a fader to
 VELOCITY_SWELL with cc_map() and comment out the LFO.  The voices read the swell with
 p.signal(), a conductor signal, while cc_map() writes p.data, so following the instructions
 sent every note at velocity 0: none of the 87 notes in eight bars could be heard.  The voices
@@ -18,7 +18,7 @@ import mido
 import pytest
 
 
-EXAMPLE = pathlib.Path(__file__).resolve().parent.parent / "examples" / "subharmonicon.py"
+EXAMPLE = pathlib.Path(__file__).resolve().parent.parent / "examples" / "analogue-sequencers" / "subharmonicon.py"
 
 LFO = 'composition.conductor.lfo("VELOCITY_SWELL", shape="sine", cycle_beats=16,\n\tmin_val=55, max_val=105)'
 

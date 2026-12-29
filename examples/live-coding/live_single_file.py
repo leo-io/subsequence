@@ -1,6 +1,6 @@
 """Single-file live coding - one file watches itself.
 
-Run this file with ``python examples/live_single_file.py``.  Edit and
+Run this file with ``python examples/live-coding/live_single_file.py``.  Edit and
 save it in your editor - patterns reload on the next bar without
 stopping the clock, exactly like the two-file watch workflow.
 
@@ -30,9 +30,9 @@ Rule of thumb
   patterns, scales, constants, and form structure if you want to tweak
   it without restarting.
 
-The two-file workflow (``examples/live_init.py`` + ``examples/live_patterns.py``)
+The two-file workflow (``examples/live-coding/live_init.py`` + ``examples/live-coding/live_patterns.py``)
 is still supported and recommended if you prefer the misuse-impossible
-separation - ``examples/live_init.py`` describes it.
+separation - ``examples/live-coding/live_init.py`` describes it.
 """
 
 import subsequence

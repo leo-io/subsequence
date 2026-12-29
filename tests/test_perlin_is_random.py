@@ -6,7 +6,7 @@ bottom bits of the input.  `perlin_2d` picks its gradient with `h & 3`, so the
 whole field was decided by `seed % 4`: four fields in total, and the same noise
 back again every four seeds.  `perlin_1d` came out an alternation rather than a
 wander.  And a continuous gradient meant neither reached its documented ends —
-the real spans were [0.23, 0.82] and [0.22, 0.77] — so `examples/emergence.py`'s
+the real spans were [0.23, 0.82] and [0.22, 0.77] — so `examples/form-and-macro-structure/emergence.py`'s
 lightning, at `chaos_spark > 0.92`, never once fired.
 
 Decision 6 of #2991: fix it in place, with a real integer hash and a true 0–1.

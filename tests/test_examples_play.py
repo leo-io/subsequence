@@ -4,7 +4,7 @@ Nothing ran ``examples/``, so an example could go on advertising an API that had
 Pattern API was broken for two days while ``demo_advanced.py`` showed it off (#2959), and
 ``frozen.py`` passed ``harmony()`` the retired ``gravity=`` for three days, until this test.
 
-Each runs as ``__main__``, as ``python examples/<name>.py`` runs it, with the one call that never
+Each runs as ``__main__``, as ``python examples/<folder>/<name>.py`` runs it, with the one call that never
 returns replaced: ``play()`` renders four bars, and the Direct Pattern API's ``run_until_stopped()``
 runs its sequencer in render mode.  A second pass plays 128 bars on a fixed seed, through every
 section of each form, and fails on a silent bar (#3506).  A pattern that raises is logged rather than raised, and iss.py
@@ -40,7 +40,8 @@ _LOADED_BY = {"live_patterns.py": "live_init.py"}
 
 def _names () -> typing.List[str]:
 
-	names = sorted(path.name for path in EXAMPLES.glob("*.py") if path.name not in _LOADED_BY)
+	# Numbered lessons render to disk. Only the unnumbered scripts exercise playback.
+	names = sorted(path.relative_to(EXAMPLES).as_posix() for path in EXAMPLES.rglob("[a-z]*.py") if path.name not in _LOADED_BY)
 
 	assert len(names) >= 12, f"only {len(names)} examples found"
 
@@ -83,7 +84,7 @@ def _play (name: str, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, b
 		raise OSError("the examples' smoke test does not reach the network")
 
 	def render_instead_of_playing (self: subsequence.Composition) -> None:
-		filename = str(tmp_path / f"{name}.mid")
+		filename = str(tmp_path / f"{pathlib.Path(name).name}.mid")
 		self.render(bars=bars, filename=filename)
 		played["files"].append(filename)
 
@@ -96,7 +97,7 @@ def _play (name: str, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, b
 			await running(sequencer)
 			return
 
-		filename = str(tmp_path / f"{name}.mid")
+		filename = str(tmp_path / f"{pathlib.Path(name).name}.mid")
 		sequencer.recording = True
 		sequencer.record_filename = filename
 		sequencer.render_mode = True
@@ -233,7 +234,7 @@ def test_iss_is_answered_from_every_point_of_the_orbit (tmp_path: pathlib.Path, 
 	If it stopped fetching, the orbit would be exercising nothing, and the test above could not say so.
 	"""
 
-	assert _play("iss.py", tmp_path, monkeypatch, bars=THROUGH, seed=1)["fetches"] == 1 + THROUGH // 16 >= len(_ORBIT)
+	assert _play("external-data/iss.py", tmp_path, monkeypatch, bars=THROUGH, seed=1)["fetches"] == 1 + THROUGH // 16 >= len(_ORBIT)
 
 
 def test_the_example_that_links_asks_to_and_joins_nothing (tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -243,15 +244,15 @@ def test_the_example_that_links_asks_to_and_joins_nothing (tmp_path: pathlib.Pat
 	If it stopped calling link(), the replacement would be hiding nothing, and should go.
 	"""
 
-	assert _play("link_sync.py", tmp_path, monkeypatch)["linked"] == 1
+	assert _play("synchronisation/link_sync.py", tmp_path, monkeypatch)["linked"] == 1
 
 
 def test_the_live_file_is_played_through_the_example_that_loads_it (tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 	"""live_patterns.py is not run alone: live_init.py loads it, and its patterns are what live_init.py plays."""
 
-	assert "live_patterns.py" in (EXAMPLES / "live_init.py").read_text(encoding="utf-8")
+	assert "live_patterns.py" in (EXAMPLES / "live-coding" / "live_init.py").read_text(encoding="utf-8")
 
-	played = _play("live_init.py", tmp_path, monkeypatch)
+	played = _play("live-coding/live_init.py", tmp_path, monkeypatch)
 
 	assert played["notes"]

@@ -77,7 +77,7 @@ composition = subsequence.Composition(output_device="*U6MIDI Pro *:0")
 
 If a pattern matches nothing, Subsequence tells you and lists what it did find. If it matches several, it asks - unless there's no terminal to ask (a scheduled job, a service, an SSH session without a TTY), in which case it says so rather than waiting for an answer that can't come.
 
-New to Subsequence? The guide's **[Install and connect ↗](https://subsystem.co/subsequence/guide/install-and-connect/)** chapter walks through installation, creating a virtual MIDI port on macOS, Windows or Linux, and your first sound, step by step. (Working from a clone instead? `pip install -e .` and hear it with `python examples/demo.py`.)
+New to Subsequence? The guide's **[Install and connect ↗](https://subsystem.co/subsequence/guide/install-and-connect/)** chapter walks through installation, creating a virtual MIDI port on macOS, Windows or Linux, and your first sound, step by step. (Working from a clone instead? `pip install -e .` and hear it with `python examples/getting-started/demo.py`.)
 
 ## Documentation
 
@@ -125,20 +125,20 @@ The `examples/` directory holds self-documenting compositions. Because Subsequen
 
 | Example | What it shows |
 |---|---|
-| `demo.py` / `demo_advanced.py` | Drums, bass, and an arpeggio over evolving E-aeolian harmony - the Composition API vs the Direct Pattern API, side by side. Start here. |
-| `labyrinth.py` / `subharmonicon.py` | Fully documented recreations of two Moog semi-modular sequencers, every panel control exposed as a named variable. Exercise most of the API. |
-| `analogue_sequencers.py` | The sequencers plugin: a Moog 960 through a 962 for a 24-step bass, and an ARP 1601 lead whose reset on bus 3 makes a twelve-step line drift across the bar. |
-| `arpeggiator.py` | Form sections, four patterns, cycle-dependent variation, Phrygian harmony, and section-aware muting. |
-| `bresenham_poly.py` | Dense generative drums on a weighted-graph form (pulse → emerge → peak → dissolve); ghost fills, cellular automata, interlocking hats. |
-| `emergence.py` | A six-section drum piece that breathes, builds, and breaks - Perlin fields, rare "fracture" eruptions, the full rhythm toolkit. |
-| `frozen.py` | `freeze()` + `section_chords()` - a frozen verse and chorus alongside a live-generated bridge. |
-| `iss.py` | Live International Space Station telemetry mapped to tempo, harmony, and arpeggio direction via `EasedValue`. |
-| `link_sync.py` | Ableton Link synchronisation - join a LAN tempo/phase session, or start one for other apps to lock onto. |
-| `live_init.py` + `live_patterns.py` | The file-watching live-coding workflow - edit and save to hear changes on the next bar. |
-| `live_single_file.py` | The compact single-file variant that watches itself. |
-| `load_patterns.py` | Registering patterns from a Python string (network or one-shot loads). |
+| [`demo.py`](examples/getting-started/demo.py) / [`demo_advanced.py`](examples/getting-started/demo_advanced.py) | Drums, bass, and an arpeggio over evolving E-aeolian harmony - the Composition API vs the Direct Pattern API, side by side. Start here. |
+| [`labyrinth.py`](examples/analogue-sequencers/labyrinth.py) / [`subharmonicon.py`](examples/analogue-sequencers/subharmonicon.py) | Fully documented recreations of two Moog semi-modular sequencers, every panel control exposed as a named variable. Exercise most of the API. |
+| [`analogue_sequencers.py`](examples/analogue-sequencers/analogue_sequencers.py) | The sequencers plugin: a Moog 960 through a 962 for a 24-step bass, and an ARP 1601 lead whose reset on bus 3 makes a twelve-step line drift across the bar. |
+| [`arpeggiator.py`](examples/chord-construction-and-voicing/arpeggiator.py) | Form sections, four patterns, cycle-dependent variation, Phrygian harmony, and section-aware muting. |
+| [`bresenham_poly.py`](examples/rhythmic-generation/bresenham_poly.py) | Dense generative drums on a weighted-graph form (pulse → emerge → peak → dissolve); ghost fills, cellular automata, interlocking hats. |
+| [`emergence.py`](examples/form-and-macro-structure/emergence.py) | A six-section drum piece that breathes, builds, and breaks - Perlin fields, rare "fracture" eruptions, the full rhythm toolkit. |
+| [`frozen.py`](examples/functional-harmony/frozen.py) | `freeze()` + `section_chords()` - a frozen verse and chorus alongside a live-generated bridge. |
+| [`iss.py`](examples/external-data/iss.py) | Live International Space Station telemetry mapped to tempo, harmony, and arpeggio direction via `EasedValue`. |
+| [`link_sync.py`](examples/synchronisation/link_sync.py) | Ableton Link synchronisation - join a LAN tempo/phase session, or start one for other apps to lock onto. |
+| [`live_init.py`](examples/live-coding/live_init.py) + [`live_patterns.py`](examples/live-coding/live_patterns.py) | The file-watching live-coding workflow - edit and save to hear changes on the next bar. |
+| [`live_single_file.py`](examples/live-coding/live_single_file.py) | The compact single-file variant that watches itself. |
+| [`load_patterns.py`](examples/live-coding/load_patterns.py) | Registering patterns from a Python string (network or one-shot loads). |
 
-Run any with `python examples/<name>.py`.
+Run any with `python examples/<folder>/<name>.py`.
 
 ## Roadmap
 

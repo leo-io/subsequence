@@ -214,7 +214,7 @@ def test_a_first_load_that_raises_leaves_nothing_of_its_own_pending (patch_midi:
 
 def _run_as_a_script (composition: subsequence.Composition, live_file: pathlib.Path) -> None:
 
-	"""What `python session.py` does to a file laid out as examples/live_single_file.py is."""
+	"""What `python session.py` does to a file laid out as examples/live-coding/live_single_file.py is."""
 
 	namespace = {"__name__": "__main__", "__file__": str(live_file), "composition": composition}
 	exec(compile(live_file.read_text(), str(live_file), "exec"), namespace)

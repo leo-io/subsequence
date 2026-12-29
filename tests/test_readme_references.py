@@ -44,7 +44,7 @@ def test_every_readme_section_named_in_code_exists () -> None:
 
 	"""A reference that names no section, or one the README lacks, fails with its context."""
 
-	files = sorted(ROOT.glob("subsequence/**/*.py")) + sorted(ROOT.glob("examples/*.py"))
+	files = sorted(ROOT.glob("subsequence/**/*.py")) + sorted(ROOT.glob("examples/**/*.py"))
 	references = [(path.relative_to(ROOT), window, name) for path in files for window, name in _references(path.read_text())]
 
 	assert len(files) > 50 and references

@@ -1,7 +1,7 @@
 """Live-coding entry point - runs once and watches the live pattern file.
 
-Workflow: run ``python examples/live_init.py``, then open
-``examples/live_patterns.py`` in your editor and edit + save - patterns
+Workflow: run ``python examples/live-coding/live_init.py``, then open
+``examples/live-coding/live_patterns.py`` in your editor and edit + save - patterns
 hot-swap on the next bar without stopping the clock.
 
 The split is intentional: anything that should run once at startup

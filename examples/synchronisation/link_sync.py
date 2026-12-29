@@ -17,7 +17,7 @@ Requirements:
     pip install subsequence[link]
 
 Usage:
-    python examples/link_sync.py
+    python examples/synchronisation/link_sync.py
 """
 
 import subsequence

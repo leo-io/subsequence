@@ -13,7 +13,7 @@ Copy any file from [`../examples/`](../examples/) as a starting point, then
 edit and run as much as you like:
 
 ```bash
-cp examples/demo.py sandbox/my_idea.py
+cp examples/getting-started/demo.py sandbox/my_idea.py
 # edit sandbox/my_idea.py freely
 python sandbox/my_idea.py
 ```

@@ -21,7 +21,7 @@ EM_DASH = chr(0x2014)
 
 def _names () -> typing.List[str]:
 
-	names = sorted(path.name for path in EXAMPLES.glob("*.py"))
+	names = sorted(path.relative_to(EXAMPLES).as_posix() for path in EXAMPLES.rglob("*.py"))
 
 	assert len(names) >= 12, f"only {len(names)} examples found"
 

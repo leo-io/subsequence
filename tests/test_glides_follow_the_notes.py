@@ -208,7 +208,7 @@ def test_a_triggered_one_shot_slides_too (patch_midi: None, monkeypatch: pytest.
 
 class _HandBuilt (subsequence.pattern.Pattern):
 
-	"""A pattern built the way examples/demo_advanced.py builds one: a PatternBuilder of its own, rebuilt each cycle."""
+	"""A pattern built the way examples/getting-started/demo_advanced.py builds one: a PatternBuilder of its own, rebuilt each cycle."""
 
 	def __init__ (self, build: typing.Callable[[subsequence.pattern_builder.PatternBuilder], None]) -> None:
 
