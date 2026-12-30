@@ -30,6 +30,7 @@ import warnings
 
 import subsequence.cadences
 import subsequence.chords
+import subsequence.chord_graphs
 import subsequence.harmonic_rhythm
 import subsequence.harmonic_state
 import subsequence.intervals
@@ -259,6 +260,8 @@ class RomanChord:
 	borrowed: bool = False
 	source_text: str = ""
 	major_relative: bool = False
+	borrow_source: typing.Optional[str] = None
+	scale_graph: typing.Optional[subsequence.chord_graphs.ScaleGraph] = None
 
 	def __post_init__ (self) -> None:
 
@@ -287,7 +290,7 @@ class RomanChord:
 			available = ", ".join(sorted(subsequence.intervals.SCALE_MODE_MAP.keys()))
 			raise ValueError(f"Unknown scale: {scale!r}. Available: {available}")
 
-		mode = _parallel_mode(scale) if self.borrowed else scale
+		mode = self.borrow_source or (_parallel_mode(scale) if self.borrowed else scale)
 
 		if self.of is not None:
 			# Secondary function: resolve the target degree's root, then read
@@ -296,7 +299,11 @@ class RomanChord:
 			target_chord = target.resolve(key_pc, scale)
 			return dataclasses.replace(self, of=None).resolve(target_chord.root_pc, "ionian")
 
-		pcs = subsequence.intervals.scale_pitch_classes(key_pc, mode)
+		degrees = self.scale_graph._degrees if self.scale_graph is not None and mode == self.scale_graph.scale else None
+		if degrees is not None:
+			pcs = [(key_pc + chord.root_pc) % 12 for chord in degrees]
+		else:
+			pcs = subsequence.intervals.scale_pitch_classes(key_pc, mode)
 
 		if self.accidental != 0 or (self.major_relative and not self.borrowed):
 			# Accidental-prefixed degrees read against the major scale — the
@@ -330,7 +337,7 @@ class RomanChord:
 				self.degree in (6, 7)
 				and self.quality in _RAISED_IN_MINOR
 				and not self.borrowed
-				and _is_natural_minor(mode)
+				and pcs == subsequence.intervals.scale_pitch_classes(key_pc, "aeolian")
 			):
 				root_pc = (root_pc + 1) % 12
 
@@ -342,6 +349,12 @@ class RomanChord:
 		# built a chord from neither key: `vi` borrowed came out `G#m` in C,
 		# where the parallel minor's sixth is `G#` major (#3008).
 		_, qualities = subsequence.intervals.SCALE_MODE_MAP[mode]
+
+		if degrees is not None:
+			return subsequence.chords.Chord(root_pc, degrees[self.degree - 1].quality)
+
+		if self.borrow_source is not None or self.scale_graph is not None:
+			return subsequence.chords.Chord(root_pc, subsequence.intervals._degree_quality(mode, self.degree))
 
 		if qualities is None:
 			raise ValueError(
@@ -386,7 +399,7 @@ class RomanChord:
 			return dataclasses.replace(self, of=None)._extension_key(target.root_pc, "ionian")
 
 		chord = self.resolve(key_pc, scale)
-		mode = _parallel_mode(scale) if self.borrowed else scale
+		mode = self.borrow_source or (_parallel_mode(scale) if self.borrowed else scale)
 		pcs = [pc % 12 for pc in subsequence.intervals.scale_pitch_classes(key_pc, mode)]
 		natural_minor = _is_natural_minor(mode)
 
@@ -395,7 +408,7 @@ class RomanChord:
 
 		index = pcs.index(chord.root_pc)
 
-		if self.quality is None or natural_minor:
+		if self.borrow_source is not None or self.quality is None or natural_minor:
 			return pcs, index, chord.root_pc
 
 		_, qualities = subsequence.intervals.SCALE_MODE_MAP[mode]
@@ -427,7 +440,7 @@ class RomanChord:
 		``add9``).
 		"""
 
-		if self.quality is not None and self.quality not in _TRIAD_QUALITIES:
+		if self.borrow_source is None and self.quality is not None and self.quality not in _TRIAD_QUALITIES:
 			return None
 
 		key = self._extension_key(key_pc, scale)
@@ -436,26 +449,33 @@ class RomanChord:
 			return None
 
 		pcs, index, root_pc = key
-		intervals: typing.List[int] = []
+		if self.borrow_source is not None and len(pcs) != 7:
+			raise ValueError(f"Numeric extensions require seven degrees in {self.borrow_source!r}")
+		return _stack_extensions(pcs, index, root_pc, extensions)
 
-		for extension in extensions:
 
-			if not isinstance(extension, int):
-				continue	# sus/add forms are scale-independent — the colour path handles them
+def _stack_extensions (pcs: typing.Sequence[int], index: int, root_pc: int, extensions: typing.Tuple[typing.Any, ...], *, has_seventh: bool = False) -> typing.Tuple[int, ...]:
 
-			# 7 → six scale steps above the root; 9 → eight; 11 → ten; 13 → twelve.
-			top = {7: 6, 9: 8, 11: 10, 13: 12}.get(extension)
+	intervals: typing.List[int] = []
 
-			if top is None:
-				continue
+	for extension in extensions:
 
-			# Stack every odd scale step from the seventh up to the extension.
-			for steps in range(6, top + 1, 2):
-				pc = pcs[(index + steps) % len(pcs)]
-				octave = 0 if steps == 6 else 12	# 9ths/11ths/13ths live above the octave
-				intervals.append(((pc - root_pc) % 12) + octave)
+		if not isinstance(extension, int):
+			continue	# sus/add forms are scale-independent — the colour path handles them
 
-		return tuple(sorted(set(intervals)))
+		# 7 → six scale steps above the root; 9 → eight; 11 → ten; 13 → twelve.
+		top = {7: 6, 9: 8, 11: 10, 13: 12}.get(extension)
+
+		if top is None:
+			continue
+
+		# Stack every odd scale step from the seventh up to the extension.
+		for steps in range(8 if has_seventh else 6, top + 1, 2):
+			pc = pcs[(index + steps) % len(pcs)]
+			octave = 0 if steps == 6 else 12	# 9ths/11ths/13ths live above the octave
+			intervals.append(((pc - root_pc) % 12) + octave)
+
+	return tuple(sorted(set(intervals)))
 
 
 # Major-relative spelling of every pitch-class offset from the tonic — the
@@ -500,7 +520,7 @@ _ROMAN_QUALITY_TEXT: typing.Dict[str, typing.Tuple[bool, str]] = {
 }
 
 
-def resolve_constraint (spec: typing.Any, key_pc: int, scale: str, what: str) -> subsequence.chords.Chord:
+def resolve_constraint (spec: typing.Any, key_pc: int, scale: str, what: str, *, scale_graph: typing.Optional[subsequence.chord_graphs.ScaleGraph] = None) -> subsequence.chords.Chord:
 
 	"""Parse one hybrid-constraint spec (pin/end/avoid) into a concrete chord.
 
@@ -515,9 +535,30 @@ def resolve_constraint (spec: typing.Any, key_pc: int, scale: str, what: str) ->
 	if isinstance(parsed, PitchSet):
 		raise ValueError(f"{what}: generation needs rooted chords - a PitchSet cannot constrain the walk")
 	if isinstance(parsed, RomanChord):
-		return parsed.resolve(key_pc, scale)
+		return dataclasses.replace(parsed, scale_graph = scale_graph).resolve(key_pc, scale)
 
 	return typing.cast(subsequence.chords.Chord, parsed)
+
+
+def _check_scale_cadence (style: typing.Any, name: str, key_pc: int, scale: str) -> None:
+
+	"""Require the conventional degree positions and the exact formula chords."""
+
+	if not isinstance(style, subsequence.chord_graphs.ScaleGraph):
+		return
+
+	chords = style._chords("C")
+	if len(chords) != 7:
+		raise ValueError(f"Cadence {name!r} requires seven degrees, got {style.scale!r}")
+
+	for element in subsequence.cadences.cadence_formula(name).formula:
+		chord = resolve_constraint(element, key_pc, scale, "cadence", scale_graph = style)
+		expected = {"V": (7,), 4: (5,), 6: (8, 9)}.get(element)
+		offset = (chord.root_pc - key_pc) % 12
+		if expected is not None and offset not in expected:
+			raise ValueError(f"Cadence {name!r} has an incompatible degree {element} in {style.scale!r}")
+		if subsequence.chords.Chord(offset, chord.quality) not in chords:
+			raise ValueError(f"Cadence {name!r} requires {chord.name()} outside scale {style.scale!r}")
 
 
 def cadence_pins (
@@ -609,6 +650,14 @@ _TRIAD_SHAPES: typing.Dict[typing.Tuple[int, int], str] = {
 _SPREAD_STYLES: typing.FrozenSet[str] = frozenset({"close", "open", "wide"})
 
 
+def _scale_context (mode: str, offset: int, degrees: typing.Optional[typing.Tuple[subsequence.chords.Chord, ...]] = None) -> typing.Tuple[str, typing.Tuple[int, ...], int]:
+
+	"""Capture the scale at generation or binding, before it can be re-registered."""
+
+	pcs = tuple(chord.root_pc for chord in degrees) if degrees is not None else tuple(subsequence.intervals.scale_pitch_classes(0, mode))
+	return mode, pcs, pcs.index(offset)
+
+
 @dataclasses.dataclass(frozen=True)
 class ChordSpan:
 
@@ -632,6 +681,8 @@ class ChordSpan:
 		extension_intervals: Pre-computed semitone offsets for the
 			extensions, set by :meth:`Progression.resolve` for diatonic
 			degrees.  ``None`` means "derive from the chord's own colour".
+		graph_context: Scale name, immutable pitch classes relative to the tonic
+			and degree index for generated, frozen and explicitly borrowed chords.
 	"""
 
 	chord: typing.Any
@@ -641,6 +692,7 @@ class ChordSpan:
 	inversion: int = 0
 	spread: typing.Optional[str] = None
 	extension_intervals: typing.Optional[typing.Tuple[int, ...]] = None
+	graph_context: typing.Optional[typing.Tuple[str, typing.Tuple[int, ...], int]] = None
 
 	def __post_init__ (self) -> None:
 
@@ -659,6 +711,18 @@ class ChordSpan:
 
 		if self.spread is not None and self.spread not in _SPREAD_STYLES:
 			raise ValueError(f"unknown spread {self.spread!r} - expected one of: " + ", ".join(sorted(_SPREAD_STYLES)))
+
+		if self.graph_context and any(isinstance(e, int) for e in self.extensions):
+			if isinstance(self.chord, RomanChord) and self.chord.borrowed:
+				return
+			mode, pcs, index = self.graph_context
+			if len(pcs) != 7:
+				raise ValueError(f"Numeric extensions require seven degrees in {mode!r}")
+			base = subsequence.chords.CHORD_INTERVALS.get(self.chord.quality, [])
+			# Nine semitones spell a diminished seventh only over a diminished triad.
+			has_seventh = 10 in base or 11 in base or (9 in base and 3 in base and 6 in base)
+			tones = _stack_extensions(pcs, index, pcs[index], self.extensions, has_seventh = has_seventh)
+			object.__setattr__(self, "extension_intervals", tones)
 
 	@property
 	def is_concrete (self) -> bool:
@@ -687,12 +751,22 @@ class ChordSpan:
 		chord = self.chord
 		extension_intervals = self.extension_intervals
 
+		extensions = self.extensions
+		context = self.graph_context
 		if isinstance(chord, RomanChord):
-			if any(isinstance(e, int) for e in self.extensions):
-				diatonic = chord.diatonic_extension_intervals(key_pc, scale, self.extensions)
+			if chord.borrowed:
+				context = None
+			if chord.borrow_source is not None and chord.quality in ("major_7th", "minor_7th", "dominant_7th", "diminished_7th", "half_diminished_7th"):
+				if 7 not in extensions:
+					extensions += (7,)
+			resolved = chord.resolve(key_pc, scale)
+			if chord.borrow_source is not None:
+				context = _scale_context(chord.borrow_source, (resolved.root_pc - key_pc) % 12)
+			if context is None and any(isinstance(e, int) for e in extensions):
+				diatonic = chord.diatonic_extension_intervals(key_pc, scale, extensions)
 				if diatonic is not None:
 					extension_intervals = diatonic
-			chord = chord.resolve(key_pc, scale)
+			chord = resolved
 
 		bass: typing.Optional[typing.Union[int, str]] = self.bass
 
@@ -705,6 +779,8 @@ class ChordSpan:
 		return dataclasses.replace(
 			self,
 			chord = chord,
+			extensions = extensions,
+			graph_context = context,
 			bass = bass,
 			extension_intervals = extension_intervals,
 		)
@@ -1667,7 +1743,7 @@ class Progression:
 		**With** ``key=`` the result is concrete.
 
 		Parameters:
-			style: A chord-graph style name (or ``ChordGraph`` instance).
+			style: A style name or graph, including ``ScaleGraph("dorian")`` for scale-derived harmony.
 			bars: How many chords to generate.
 			beats: Span length per chord - a scalar, or a list cycled.
 			key: Key for a concrete result; omit for a key-relative value.
@@ -1727,7 +1803,11 @@ class Progression:
 			else:
 				rng = random.Random(seed)
 
-		resolved_scale = scale if scale is not None else _STYLE_SCALES.get(style if isinstance(style, str) else "", "ionian")
+		scale_graph = style if isinstance(style, subsequence.chord_graphs.ScaleGraph) else None
+		inferred_scale = _STYLE_SCALES.get(style if isinstance(style, str) else "", "ionian")
+		if isinstance(style, subsequence.chord_graphs.ScaleGraph):
+			inferred_scale = style.scale
+		resolved_scale = scale if scale is not None else inferred_scale
 		relative = key is None
 		reference = key if key is not None else "C"
 
@@ -1742,12 +1822,15 @@ class Progression:
 			rng = rng,
 		)
 
+		if cadence is not None:
+			_check_scale_cadence(style, cadence, state.key_root_pc, resolved_scale)
+
 		resolved_pins = {
-			position: resolve_constraint(spec, state.key_root_pc, resolved_scale, f"pins[{position}]")
+			position: resolve_constraint(spec, state.key_root_pc, resolved_scale, f"pins[{position}]", scale_graph = scale_graph)
 			for position, spec in (pins or {}).items()
 		}
-		resolved_end = resolve_constraint(end, state.key_root_pc, resolved_scale, "end") if end is not None else None
-		resolved_avoid = [resolve_constraint(spec, state.key_root_pc, resolved_scale, "avoid") for spec in (avoid or [])]
+		resolved_end = resolve_constraint(end, state.key_root_pc, resolved_scale, "end", scale_graph = scale_graph) if end is not None else None
+		resolved_avoid = [resolve_constraint(spec, state.key_root_pc, resolved_scale, "avoid", scale_graph = scale_graph) for spec in (avoid or [])]
 
 		if 1 in resolved_pins:
 			if resolved_pins[1] not in state.graph.nodes():
@@ -1774,14 +1857,12 @@ class Progression:
 
 		lengths = _span_lengths(beats, bars)
 
-		if relative:
-			return cls(spans = tuple(
-				ChordSpan(chord = _roman_from_chord(chord, state.key_root_pc), beats = lengths[index])
-				for index, chord in enumerate(walked)
-			))
-
 		return cls(spans = tuple(
-			ChordSpan(chord = chord, beats = lengths[index])
+			ChordSpan(
+				chord = _roman_from_chord(chord, state.key_root_pc) if relative else chord,
+				beats = lengths[index],
+				graph_context = _scale_context(style.scale, (chord.root_pc - state.key_root_pc) % 12) if isinstance(style, subsequence.chord_graphs.ScaleGraph) else None,
+			)
 			for index, chord in enumerate(walked)
 		))
 
@@ -1905,7 +1986,7 @@ class Progression:
 
 		return dataclasses.replace(self, spans=spans)
 
-	def borrow (self, slot: typing.Union[int, typing.List[int]]) -> "Progression":
+	def borrow (self, slot: typing.Union[int, typing.List[int]], source: typing.Optional[str] = None) -> "Progression":
 
 		"""Borrow the chord(s) at the given 1-based slot(s) from the parallel scale.
 
@@ -1917,6 +1998,20 @@ class Progression:
 		``vi`` in C comes back as ``G#`` - the parallel minor's sixth - and not
 		as a ``G#m`` belonging to neither key.
 
+		Pass a scale name as ``source`` to set or replace the source for each
+		slot, including written sevenths and numeric extensions. Numeric
+		extensions require a seven-degree source. Repeating the same source
+		keeps it selected. Omitting the source toggles borrowing off or
+		selects the automatic parallel mode for an unborrowed slot.
+
+		Example::
+
+			import subsequence
+
+			phrase = subsequence.progression([1, 4, 5])
+			colour = phrase.borrow(2, source="dorian")
+			print(colour.resolve("D").describe())
+
 		Concrete chords raise - there is nothing relative to borrow.
 
 		Two kinds of numeral have no parallel to borrow from, and are left
@@ -1925,6 +2020,9 @@ class Progression:
 		the same thing in either mode, and a **secondary** one (``V/V``),
 		which resolves against its own target's key.
 		"""
+
+		if source is not None:
+			subsequence.intervals.scale_pitch_classes(0, source)
 
 		slots = {_check_slot(s, len(self.spans)) for s in ([slot] if isinstance(slot, int) else slot)}
 
@@ -1951,7 +2049,8 @@ class Progression:
 				)
 				continue
 
-			spans[index] = dataclasses.replace(spans[index], chord = dataclasses.replace(chord, borrowed = not chord.borrowed))
+			borrowed = dataclasses.replace(chord, borrowed = source is not None or not chord.borrowed, borrow_source = source)
+			spans[index] = dataclasses.replace(spans[index], chord = borrowed)
 
 		return dataclasses.replace(self, spans=tuple(spans))
 

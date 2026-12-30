@@ -27,6 +27,7 @@ Everything exported as `subsequence.X`:
 | `PitchSet` | class | A nameless sonority - a frozen set of absolute MIDI pitches. |
 | `PlacedNote` | class | One note read back off a pattern being built - see ``PatternBuilder.placed()``. |
 | `Progression` | class | A frozen sequence of `ChordSpan` - the governing harmony value. |
+| `ScaleGraph` | class | Build a chord graph from a named or registered scale. |
 | `Section` | class | One section of a form - the payload home. |
 | `Tuning` | class | A microtonal tuning system expressed as cent offsets from the unison. |
 | `bank_select` | function | Convert a 14-bit MIDI bank number to (MSB, LSB) for use with ``p.program_change()``. |
@@ -388,7 +389,7 @@ A frozen sequence of `ChordSpan` - the governing harmony value.
 | Method | Description |
 |---|---|
 | `__init__(spans, trailing_history) -> None` |  |
-| `borrow(slot) -> Progression` | Borrow the chord(s) at the given 1-based slot(s) from the parallel scale. |
+| `borrow(slot, source) -> Progression` | Borrow the chord(s) at the given 1-based slot(s) from the parallel scale. |
 | `cadence(name) -> Progression` | Substitute a cadence formula into the tail - the close, named. |
 | `chords *(property)*` | The bare chords, one per span (concrete progressions only). |
 | `describe(key, scale) -> str` | A readable, one-chord-per-line summary. |
@@ -408,13 +409,24 @@ A frozen sequence of `ChordSpan` - the governing harmony value.
 | `with_rhythm(beats) -> Progression` | Reshape the harmonic rhythm - a scalar for all spans, or a list cycled per span. |
 
 
+## `ScaleGraph`
+
+Build a chord graph from a named or registered scale.
+
+| Method | Description |
+|---|---|
+| `__init__(scale) -> None` | Select the scale whose degrees supply the graph. |
+| `build(key_name) -> Tuple[subsequence.weighted_graph.WeightedGraph[subsequence.chords.Chord], subsequence.chords.Chord]` | Connect each degree to every other degree and start on the tonic. |
+| `gravity_sets(key_name) -> Tuple[Set[subsequence.chords.Chord], Set[subsequence.chords.Chord]]` | Apply optional functional pull only to the tonic. |
+
+
 ## `ChordSpan`
 
 One chord with a duration and its decoration - the unit of harmonic time.
 
 | Method | Description |
 |---|---|
-| `__init__(chord, beats, extensions, bass, inversion, spread, extension_intervals) -> None` |  |
+| `__init__(chord, beats, extensions, bass, inversion, spread, extension_intervals, graph_context) -> None` |  |
 | `decorated_intervals() -> List[int]` | Semitone offsets of the decorated voicing (before inversion/spread/bass). |
 | `is_concrete *(property)*` | True when the chord (and any pedal bass) needs no key context to sound. |
 | `is_decorated *(property)*` | True when the span carries any decoration beyond the bare chord. |
