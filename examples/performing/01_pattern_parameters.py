@@ -18,14 +18,6 @@ import subsequence.constants.instruments.gm_drums as gm_drums
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 composition = subsequence.Composition(bpm=120, key="E", scale="minor", seed=42)
-composition.form(
-	sections=[
-		subsequence.Section("intro", bars=4),
-		subsequence.Section("build", bars=8),
-		subsequence.Section("drop", bars=8),
-		subsequence.Section("outro", bars=4),
-	],
-)
 
 
 @composition.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
@@ -60,4 +52,3 @@ composition.schedule(cue_tweak, cycle_beats=4)
 if __name__ == "__main__":
 
 	composition.render(bars=8, filename=OUTPUT_MIDI, split_channels=False)
-	print(f"Rendered 8 bars (snare 5 -> 7 pulses at bar 5) to {OUTPUT_MIDI}")

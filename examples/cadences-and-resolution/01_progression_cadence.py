@@ -1,18 +1,21 @@
 """Didactic example 01 - Progression.cadence tail substitution.
 
 Demonstrates ``Progression.cadence(name)`` substituting the final two spans of
-a progression while preserving their durations:
+a progression while preserving their durations.  In A minor (with a harmonic-
+minor major dominant ``E`` containing ``G#``):
 
-- ``"strong"`` (authentic / perfect): V-I
-- ``"soft"`` (plagal): IV-I
-- ``"open"`` (half): IV-V
-- ``"fakeout"`` (deceptive / interrupted): V-vi
+- ``"strong"`` (authentic / perfect): ``V-i`` (``E -> Am``)
+- ``"soft"`` (plagal): ``iv-i`` (``Dm -> Am``)
+- ``"open"`` (half): ``iv-V`` (``Dm -> E``)
+- ``"fakeout"`` (deceptive / interrupted): ``V-VI`` (``E -> F``)
 
 Four 4-bar sections in A minor share the same ``Am F`` opening and contrast
 each cadence tail with smooth voice leading, bass motion, and a sparse upper
 resolution line.
 
-Renders 16 bars to ``01_progression_cadence.mid``.
+Run: ``uv run python examples/cadences-and-resolution/01_progression_cadence.py``
+Inputs: none.
+Expected output: renders 16 bars to ``01_progression_cadence.mid``.
 """
 
 import pathlib

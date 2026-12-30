@@ -1,10 +1,10 @@
-"""Didactic example 02 - p.velocity_shape (van der Corput distribution).
+"""Use p.velocity_shape() to turn section energy into dynamic contrast.
 
-Demonstrates ``PatternBuilder.velocity_shape(low, high)`` distributing
-velocities deterministically via the base-2 van der Corput low-discrepancy
-sequence across two contrasting ranges over C-major harmony and bass.
+The same sixteenth-note line grows louder and gains a wider velocity range
+as energy rises. The van der Corput sequence distributes accents across
+the placed notes. Change the section energies to reshape the build.
 
-Renders 16 bars to ``02_p_velocity_shape.mid``.
+Run: ``uv run python examples/dynamics-and-expression/02_p_velocity_shape.py``
 """
 
 import pathlib
@@ -13,34 +13,28 @@ import subsequence
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
-CH_WIDE = 1
-CH_SOFT = 2
 BASS_CHANNEL = 3
 
-STEPS = list(range(16))
-
 composition = subsequence.Composition(bpm=114, key="C", scale="major", seed=42)
+composition.form([
+	subsequence.Section("intro", bars=4, energy=0.0),
+	subsequence.Section("build", bars=4, energy=0.5),
+	subsequence.Section("peak", bars=4, energy=1.0),
+	subsequence.Section("release", bars=4, energy=0.25),
+], loop=True)
 composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
-@composition.pattern(channel=CH_WIDE, beats=4)
-def shaped_default_range (p, chord):
+@composition.pattern(channel=1, beats=4)
+def shaped_line (p, chord):
 
-	"""Place 16 chord-tone hits and shape velocities across [64, 120]."""
+	"""Raise the accent ceiling faster than the quietest notes."""
 
-	tones = chord.tones(root=60, count=4) * 4
-	p.sequence(steps=STEPS, pitches=tones, durations=0.18, velocities=100)
-	p.velocity_shape(64, 120)
-
-
-@composition.pattern(channel=CH_SOFT, beats=4)
-def shaped_soft_range (p, chord):
-
-	"""Layer a softer van der Corput curve across [34, 88]."""
-
-	tones = chord.tones(root=72, count=4) * 4
-	p.sequence(steps=STEPS, pitches=tones, durations=0.18, velocities=100)
-	p.velocity_shape(34, 88)
+	low = round(42 + 22 * p.energy)
+	high = round(70 + 50 * p.energy)
+	tones = chord.tones(root=60, count=4)
+	p.sequence(steps=list(range(16)), pitches=tones * 4, grid=16, durations=0.18)
+	p.velocity_shape(low, high)
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)

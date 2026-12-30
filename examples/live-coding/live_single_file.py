@@ -1,6 +1,6 @@
 """Single-file live coding - one file watches itself.
 
-Run this file with ``python examples/live-coding/live_single_file.py``.  Edit and
+Run this file with ``uv run python examples/live-coding/live_single_file.py``.  Edit and
 save it in your editor - patterns reload on the next bar without
 stopping the clock, exactly like the two-file watch workflow.
 

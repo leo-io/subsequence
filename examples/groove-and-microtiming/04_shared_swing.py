@@ -49,4 +49,3 @@ def hats (p):
 if __name__ == "__main__":
 
 	composition.render(bars=8, filename=OUTPUT_MIDI, split_channels=False)
-	print(f"Rendered 8 bars (4 straight, 4 swung at 57%) to {OUTPUT_MIDI}")

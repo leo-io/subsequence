@@ -63,6 +63,7 @@ def tom_fill (p: subsequence.PatternBuilder) -> None:
 	)
 
 
+composition.hotkeys()
 composition.hotkey("m", lambda: composition.mute("hats"), label="mute hats")
 composition.hotkey("u", lambda: composition.unmute("hats"), label="unmute hats")
 composition.hotkey("f", lambda: composition.trigger(tom_fill, channel=10, beats=4, quantize=4, drum_note_map=gm_drums.GM_DRUM_MAP), label="queue tom fill")

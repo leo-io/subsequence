@@ -37,4 +37,3 @@ def pad (p, chord):
 if __name__ == "__main__":
 
 	composition.render(bars=8, filename=OUTPUT_MIDI, split_channels=False)
-	print(f"Rendered 8-bar continuous CC 74 ramp (20 -> 127) to {OUTPUT_MIDI}")

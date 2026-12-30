@@ -1,10 +1,12 @@
-"""Didactic example 03 - comp.form_freeze non-destructive graph capture.
+"""Didactic example 03 - composition.form_freeze non-destructive graph capture.
 
 Demonstrates ``Composition.form_freeze(sections=4)`` capturing a deterministic
 section sequence from a weighted graph form without advancing the live graph
-RNG state.
+RNG state. Use the captured section lengths to set the render duration.
 
-Renders 16 bars to ``03_comp_form_freeze.mid``.
+Run: ``uv run python examples/form-and-macro-structure/03_comp_form_freeze.py``
+Inputs: none.
+Expected output: displays the frozen plan and renders 16 bars to ``03_comp_form_freeze.mid``.
 """
 
 import pathlib
@@ -24,15 +26,6 @@ GRAPH = {
 	"bridge": (4, [("chorus", 1)]),
 }
 
-composition = subsequence.Composition(bpm=118, key="A", scale="minor", seed=99)
-composition.form(GRAPH, start="intro")
-
-FROZEN_FORM = composition.form_freeze(sections=4)
-composition.section_chords("intro", ["i", "VI"])
-composition.section_chords("verse", ["i", "iv", "VII", "III"])
-composition.section_chords("chorus", ["VI", "VII", "i", "i"])
-composition.section_chords("bridge", ["iv", "V", "iv", "V"])
-
 MOTIF = subsequence.Motif(
 	[
 		subsequence.MotifEvent(0.0, subsequence.Degree(1), velocity=84, duration=0.8),
@@ -43,13 +36,22 @@ MOTIF = subsequence.Motif(
 	length=4.0,
 )
 
+composition = subsequence.Composition(bpm=118, key="A", scale="minor", seed=99)
+composition.form(GRAPH, start="intro")
+
+FROZEN_FORM = composition.form_freeze(sections=4)
+
+composition.section_chords("intro", ["i", "VI"])
+composition.section_chords("verse", ["i", "iv", "VII", "III"])
+composition.section_chords("chorus", ["VI", "VII", "i", "i"])
+composition.section_chords("bridge", ["iv", "V", "iv", "V"])
+
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
 def lead (p):
 
-	"""Walk the live untouched graph matching FROZEN_FORM."""
+	"""Play the four-note motif over the current section."""
 
-	_ = FROZEN_FORM
 	p.motif(MOTIF, root=60, velocity=(70, 88), fit=0.0)
 
 
@@ -71,4 +73,5 @@ def bass (p, chord):
 
 if __name__ == "__main__":
 
-	composition.render(bars=16, filename=OUTPUT_MIDI, split_channels=False)
+	print(FROZEN_FORM.describe())
+	composition.render(bars=FROZEN_FORM.bars, filename=OUTPUT_MIDI, split_channels=False)

@@ -12,8 +12,6 @@ Expected output: plays an E minor groove and writes the captured take to
 
 import pathlib
 
-import mido
-
 import subsequence
 import subsequence.constants.instruments.gm_drums as gm_drums
 
@@ -50,9 +48,3 @@ def bass (p, chord):
 if __name__ == "__main__":
 
 	composition.play()
-	midi_path = pathlib.Path(RECORD_PATH)
-	if midi_path.exists():
-		midi = mido.MidiFile(str(midi_path))
-		notes = sum(1 for t in midi.tracks for m in t if m.type == "note_on" and m.velocity > 0)
-		tempos = sum(1 for t in midi.tracks for m in t if m.type == "set_tempo")
-		print(f"Captured {notes} notes and {tempos} tempo events to {RECORD_PATH}")

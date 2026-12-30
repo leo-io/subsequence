@@ -11,7 +11,6 @@ driving bass bars and clean unbent anchors on busy drum bars.
 """
 
 import pathlib
-import typing
 
 import subsequence
 import subsequence.constants.instruments.gm_drums as gm_drums
@@ -19,7 +18,6 @@ from subsequence import sequence_utils as su
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 GRID = 16
-SYNCOPATION_LOG: typing.List[float] = []
 SWING_GROOVE = subsequence.Groove.swing(percent=57)
 
 STRAIGHT_STEPS = [0, 4, 8, 12]
@@ -42,7 +40,6 @@ def drums (p):
 	grid_steps = sorted({round(note.position / pulses_per_step) % GRID for note in p.placed()})
 	score = su.syncopation(grid_steps, GRID)
 	p.data["drum_syncopation"] = score
-	SYNCOPATION_LOG.append(score)
 
 	p.groove(SWING_GROOVE)
 
@@ -67,4 +64,3 @@ def bass (p, chord):
 if __name__ == "__main__":
 
 	composition.render(bars=8, filename=OUTPUT_MIDI, split_channels=False)
-	print(f"Syncopation scores by bar: {[round(s, 3) for s in SYNCOPATION_LOG[:8]]}")

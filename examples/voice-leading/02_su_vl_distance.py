@@ -5,11 +5,14 @@ pitch_classes=True)`` measuring voice-leading travel between consecutive
 chords in both pitch-class space (mod 12, circular shortest path) and literal
 MIDI semitone space (``pitch_classes=False``).
 
-A live voice-led pad steps through a rich progression while a second channel
-uses ``su.vl_distance()`` to shape the dynamics and brightness of an upper
-echo - smaller distances ring softly, wider leaps bloom louder.
+Each bar captures the **actual placed pad pitches** via ``p.placed()`` after
+``voice_leading=True`` voices the chord, passes those exact consecutive pitch
+vectors to ``su.vl_distance()``, and uses the resulting distance to shape an
+upper echo layer - smaller distances ring softly, wider leaps bloom louder.
 
-Renders 16 bars to ``02_su_vl_distance.mid``.
+Run: ``uv run python examples/voice-leading/02_su_vl_distance.py``
+Inputs: none.
+Expected output: renders 16 bars to ``02_su_vl_distance.mid``.
 """
 
 import pathlib
@@ -32,9 +35,16 @@ composition.harmony(progression=PROGRESSION, cycle_beats=4)
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
 def pad (p, chord):
 
-	"""Sustain warm voice-led chords through the 8-bar harmonic loop."""
+	"""Voice-lead chords, capture placed MIDI pitches, and compute distance."""
 
 	p.chord(chord, root=60, count=4, velocity=(64, 80), legato=0.9)
+	current = sorted(note.pitch for note in p.placed())
+	previous = p.memory.get("last_pad")
+	p.memory["last_pad"] = current
+
+	use_pc = p.cycle < 8
+	distance = su.vl_distance(previous, current, pitch_classes=use_pc) if previous is not None else 0
+	p.data["last_vl_distance"] = distance
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
@@ -48,13 +58,9 @@ def bass (p, chord):
 @composition.pattern(channel=ECHO_CHANNEL, beats=4)
 def distance_echo (p, chord):
 
-	"""Compare pitch classes for eight bars, then absolute pitches for eight."""
+	"""Shape echo dynamics and contour from the actual pad voice-leading distance."""
 
-	current = chord.tones(root=60, count=4)
-	previous = p.memory.get("last")
-	p.memory["last"] = current
-
-	distance = su.vl_distance(previous, current, pitch_classes=p.cycle < 8) if previous else 2
+	distance = int(p.data.get("last_vl_distance", 0))
 	base_vel = min(100, 56 + distance * 4)
 	direction = "low_to_high_and_back" if distance >= 3 else "low_to_high"
 	p.arpeggio(chord, root=72, count=3, beat=1.0, span=2.5, spacing=0.5, velocity=(base_vel - 8, base_vel), direction=direction)

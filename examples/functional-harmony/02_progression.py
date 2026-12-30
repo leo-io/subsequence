@@ -4,14 +4,17 @@ Compares direct ``Progression(spans)`` construction with the ``progression()``
 factory across concrete chord symbols, integer scale degrees, Roman numerals,
 and seeded graph generation.
 
-The four 4-bar sections bind each construction style via ``section_chords``
-so all four paths are heard in sequence with smooth voice leading, bass, and
-upper arpeggiation.
+The first four 4-bar sections all resolve identically to ``C, Am, F, G`` with
+four beats per chord in C major.  The fifth 4-bar section is clearly separated
+as seeded generation via ``progression(style="functional_major", ...)``.
 
-Renders 16 bars to ``02_progression.mid``.
+Run: ``uv run python examples/functional-harmony/02_progression.py``
+Inputs: none.
+Expected output: renders 20 bars to ``02_progression.mid``.
 """
 
 import pathlib
+import typing
 
 import subsequence
 
@@ -39,18 +42,22 @@ GENERATED_PROG = subsequence.progression(
 	seed=42,
 )
 
+SECTION_CONSTRUCTIONS: typing.Tuple[typing.Tuple[str, subsequence.Progression], ...] = (
+	("direct", DIRECT_PROG),
+	("symbols", SYMBOL_PROG),
+	("degrees", DEGREE_PROG),
+	("roman", ROMAN_PROG),
+	("generated", GENERATED_PROG),
+)
+
 composition = subsequence.Composition(bpm=108, key="C", scale="ionian", seed=42)
 composition.form([
-	subsequence.Section("direct", bars=4),
-	subsequence.Section("roman", bars=4),
-	subsequence.Section("degrees", bars=4),
-	subsequence.Section("generated", bars=4),
+	subsequence.Section(name, bars=4)
+	for name, _ in SECTION_CONSTRUCTIONS
 ], loop=True)
 composition.harmony(cycle_beats=4)
-composition.section_chords("direct", DIRECT_PROG)
-composition.section_chords("roman", ROMAN_PROG)
-composition.section_chords("degrees", DEGREE_PROG.extend(7))
-composition.section_chords("generated", GENERATED_PROG)
+for name, prog in SECTION_CONSTRUCTIONS:
+	composition.section_chords(name, prog)
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
@@ -83,4 +90,4 @@ def halo (p, chord):
 
 if __name__ == "__main__":
 
-	composition.render(bars=16, filename=OUTPUT_MIDI, split_channels=False)
+	composition.render(bars=20, filename=OUTPUT_MIDI, split_channels=False)

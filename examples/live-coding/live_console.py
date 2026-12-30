@@ -22,14 +22,6 @@ import subsequence
 import subsequence.constants.instruments.gm_drums as gm_drums
 
 composition = subsequence.Composition(bpm=120, key="E", scale="minor")
-composition.form(
-	sections=[
-		subsequence.Section("intro", bars=4),
-		subsequence.Section("build", bars=8),
-		subsequence.Section("drop", bars=8),
-		subsequence.Section("outro", bars=4),
-	],
-)
 
 
 @composition.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)

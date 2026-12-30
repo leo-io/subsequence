@@ -34,7 +34,6 @@ def perlin_voices (p):
 
 	"""Map each 2D Perlin row to a pitched chord voice's velocity curve."""
 
-	assert p.section is not None
 	dx, dy, steps, voices = GRIDS[p.section.name]
 	start = p.section.bar * steps * dx
 	grid = su.perlin_2d_grid(start, 0.0, dx, dy, steps, voices, seed=SEED)

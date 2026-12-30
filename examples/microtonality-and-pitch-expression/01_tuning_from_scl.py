@@ -1,14 +1,14 @@
-"""Didactic example 01 - Tuning factories and cent-offset representations.
+"""Play one scale-degree phrase through Scala and ratio tunings.
 
-Demonstrates constructing ``subsequence.Tuning`` objects via ``from_scl()``,
-``from_scl_string()``, ``from_cents()``, ``from_ratios()``, and ``equal()``.
-Two 8-bar sections compare 19-TET (octave period) against 13-step
-Bohlen-Pierce (tritave period) with dynamic phrasing over a soft pedal.
+The first two sections use the same just major scale loaded from a Scala
+file and built from ratios. Change 5/4 in the Scala text to 81/64 to hear
+a sharper third in the first section only. The last two sections reuse
+the degree offsets in 19 equal octave divisions and 13 tritave divisions.
+Set the receiving synth to a pitch bend range of +/-2 semitones.
 
-Renders 16 bars to ``01_tuning_from_scl.mid``.
+Run: ``uv run python examples/microtonality-and-pitch-expression/01_tuning_from_scl.py``
 """
 
-import math
 import pathlib
 import tempfile
 
@@ -17,7 +17,6 @@ import subsequence
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 JI_RATIOS = [9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8, 2 / 1]
-JI_CENTS = [1200.0 * math.log2(r) for r in JI_RATIOS]
 JI_SCL_TEXT = """! ji_major.scl
 !
 5-limit Just Intonation major
@@ -35,39 +34,36 @@ JI_SCL_TEXT = """! ji_major.scl
 with tempfile.TemporaryDirectory() as tmpdir:
 	scl_path = pathlib.Path(tmpdir) / "ji_major.scl"
 	scl_path.write_text(JI_SCL_TEXT, encoding="utf-8")
-	_ji_from_scl = subsequence.Tuning.from_scl(scl_path)
+	scala_major = subsequence.Tuning.from_scl(scl_path)
 
-_ji_from_str = subsequence.Tuning.from_scl_string(JI_SCL_TEXT)
-_ji_from_cents = subsequence.Tuning.from_cents(JI_CENTS, description="5-limit JI major")
-_ji_from_ratios = subsequence.Tuning.from_ratios(JI_RATIOS, description="5-limit JI major")
-
-TET_19 = subsequence.Tuning.equal(19, period=1200.0)
-BP_13 = subsequence.Tuning.equal(13, period=1901.955)
-MELODY_DEGREES = [60, 62, 64, 65, 67, 69, 71, 72]
+TUNINGS = {
+	"scala": scala_major,
+	"ratios": subsequence.Tuning.from_ratios(JI_RATIOS, description="5-limit JI major"),
+	"tet_19": subsequence.Tuning.equal(19, period=1200.0),
+	"bohlen_pierce": subsequence.Tuning.equal(13, period=1901.955),
+}
+REFERENCE = 60
+DEGREES = [0, 2, 4, 7, 6, 4, 2, 0]
 
 composition = subsequence.Composition(bpm=108, key="C", scale="major", seed=42)
-composition.form([
-	subsequence.Section("tet_19", bars=8),
-	subsequence.Section("bohlen_pierce", bars=8),
-], loop=True)
+composition.form([subsequence.Section(name, bars=4) for name in TUNINGS], loop=True)
 
 
 @composition.pattern(channel=1, beats=4)
-def equal_temperament_comparison (p):
+def tuned_line (p):
 
-	"""Compare 19-TET against Bohlen-Pierce tritave tuning."""
+	"""Each step above the reference advances one degree in the selected tuning."""
 
-	line = MELODY_DEGREES if p.cycle % 2 == 0 else list(reversed(MELODY_DEGREES))
-	p.sequence(steps=[0, 2, 4, 6, 8, 10, 12, 14], pitches=line, velocity=(72, 92), durations=0.45)
-
-	tuning = BP_13 if (p.section is not None and p.section.name == "bohlen_pierce") else TET_19
-	p.apply_tuning(tuning, bend_range=2.0, reference_note=60)
+	offsets = DEGREES if p.cycle % 2 == 0 else list(reversed(DEGREES))
+	pitches = [REFERENCE + degree for degree in offsets]
+	p.sequence(steps=list(range(0, 16, 2)), pitches=pitches, grid=16, velocities=(72, 92), durations=0.45)
+	p.apply_tuning(TUNINGS[p.section.name], bend_range=2.0, reference_note=REFERENCE)
 
 
 @composition.pattern(channel=2, beats=4)
 def tonic_pedal (p):
 
-	"""Hold a quiet C3 reference drone beneath both microtonal systems."""
+	"""Hold a quiet C3 reference drone beneath all four tunings."""
 
 	p.note(48, beat=0.0, duration=3.6, velocity=(58, 70))
 

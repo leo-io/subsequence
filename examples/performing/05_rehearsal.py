@@ -7,18 +7,15 @@ lands bar 8), jump to ``drop`` (bar 10) and queue ``outro`` (bar 12).
 
 Run: ``uv run python examples/performing/05_rehearsal.py``
 Inputs: none.
-Expected output: renders 24 bars to ``05_rehearsal.mid`` and prints the
-section timeline.
+Expected output: renders 24 bars to ``05_rehearsal.mid``.
 """
 
 import pathlib
-import typing
 
 import subsequence
 import subsequence.constants.instruments.gm_drums as gm_drums
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
-SECTION_TIMELINE: typing.List[str] = []
 
 composition = subsequence.Composition(bpm=120, key="E", scale="minor", seed=42)
 composition.form(
@@ -36,7 +33,6 @@ def kick (p):
 
 	"""Steady kick foundation across the entire rehearsal."""
 
-	SECTION_TIMELINE.append(p.section.name if p.section else "none")
 	p.hit_steps("kick_1", [0, 4, 8, 12], velocity=(96, 108), duration=0.2)
 
 
@@ -95,4 +91,3 @@ composition.schedule(cue_sheet, cycle_beats=1)
 if __name__ == "__main__":
 
 	composition.render(bars=24, filename=OUTPUT_MIDI, split_channels=False)
-	print(f"Rehearsal sections: {SECTION_TIMELINE[:24]}")

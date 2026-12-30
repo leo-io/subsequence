@@ -2,18 +2,15 @@
 
 Renders a seeded baseline take (``seed=42``) and a second take where the
 drum pattern keeps its own fixed seed (``drums_seed=42``) while the melody
-takes a new seed (``melody_seed=99``). Comparing the two MIDI files by
-channel confirms that drums are identical while the melody changes.
+takes a new seed (``melody_seed=99``).
 
 Run: ``uv run python examples/capturing-a-take/01_selective_reroll.py``
 Inputs: none.
-Expected output: renders the baseline take to ``01_selective_reroll.mid`` and
-prints a per-channel comparison against the rerolled take.
+Expected output: writes ``01_selective_reroll.mid`` and
+``01_selective_reroll_take2.mid`` with the same drums and different melodies.
 """
 
 import pathlib
-
-import mido
 
 import subsequence
 import subsequence.constants.instruments.gm_drums as gm_drums
@@ -34,7 +31,6 @@ def _build_take (drums_seed: int, melody_seed: int) -> subsequence.Composition:
 	"""Build a composition with independent fixed seeds for drums and melody."""
 
 	comp = subsequence.Composition(bpm=120, key="E", scale="minor", seed=drums_seed)
-	comp.harmony(progression=["Em7", "Cmaj7", "Am7", "B7"], cycle_beats=8)
 
 	@comp.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
 	def drums (p):
@@ -69,23 +65,5 @@ reroll_composition = _build_take(drums_seed=42, melody_seed=99)
 if __name__ == "__main__":
 
 	composition.render(bars=8, filename=OUTPUT_MIDI, split_channels=False)
-	midi_path = pathlib.Path(OUTPUT_MIDI)
-	if midi_path.exists():
-		reroll_path = midi_path.with_name("01_selective_reroll_take2.mid")
-		reroll_composition.render(bars=8, filename=str(reroll_path), split_channels=False)
-
-		def _events_by_channel (path: pathlib.Path, channel: int) -> list:
-
-			midi = mido.MidiFile(str(path))
-			out = []
-			for track in midi.tracks:
-				tick = 0
-				for msg in track:
-					tick += msg.time
-					if msg.type == "note_on" and msg.velocity > 0 and (msg.channel + 1) == channel:
-						out.append((tick, msg.note, msg.velocity))
-			return out
-
-		drums_same = _events_by_channel(midi_path, 10) == _events_by_channel(reroll_path, 10)
-		melody_changed = _events_by_channel(midi_path, 1) != _events_by_channel(reroll_path, 1)
-		print(f"Drums identical: {drums_same} | Melody changed: {melody_changed}")
+	reroll_path = pathlib.Path(OUTPUT_MIDI).with_name("01_selective_reroll_take2.mid")
+	reroll_composition.render(bars=8, filename=str(reroll_path), split_channels=False)

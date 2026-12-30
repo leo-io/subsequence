@@ -1,10 +1,10 @@
-"""Didactic example 01 - Velocity tuples and uniform per-event ranges.
+"""Velocity tuples for a recurring eighth-note phrase.
 
-Compares constant integer velocity against narrow ``(78, 90)`` and broad
-``(36, 122)`` uniform random tuples on identical chord-aware arpeggios,
-framed by warm C-major harmony and bass.
+The same line moves from fixed velocity through narrow and wide ranges
+to a 3+3+2 accent pattern. Each tuple gives inclusive MIDI velocity bounds.
+Change ACCENTS to move the stresses without changing the notes.
 
-Renders 16 bars to ``01_velocity_tuples.mid``.
+Run: ``uv run python examples/dynamics-and-expression/01_velocity_tuples.py``
 """
 
 import pathlib
@@ -13,39 +13,28 @@ import subsequence
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
-CH_CONSTANT = 1
-CH_NARROW = 2
-CH_BROAD = 3
 BASS_CHANNEL = 4
-
-STEPS = [0, 2, 4, 6, 8, 10, 12, 14]
+ACCENTS = {0, 3, 6}  # Zero-based eighth-note indices.
+SPREAD = {"fixed": 0, "subtle": 5, "wide": 24, "grouped": 8}
 
 composition = subsequence.Composition(bpm=112, key="C", scale="major", seed=42)
+composition.form([subsequence.Section(name, bars=4) for name in SPREAD], loop=True)
 composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
 
 
-@composition.pattern(channel=CH_CONSTANT, beats=4)
-def constant_velocity (p, chord):
+@composition.pattern(channel=1, beats=4)
+def arpeggio (p, chord):
 
-	"""Place chord-tone hits at a fixed velocity of 78."""
+	"""Widen the random range around each note's accent level."""
 
-	p.sequence(steps=STEPS, pitches=chord.tones(root=60, count=4) * 2, durations=0.35, velocities=78)
-
-
-@composition.pattern(channel=CH_NARROW, beats=4)
-def narrow_tuple_velocity (p, chord):
-
-	"""Add subtle dynamic breathing with the narrow tuple (74, 88)."""
-
-	p.sequence(steps=STEPS, pitches=chord.tones(root=72, count=4) * 2, durations=0.35, velocities=(74, 88))
-
-
-@composition.pattern(channel=CH_BROAD, beats=4)
-def broad_tuple_velocity (p, chord):
-
-	"""Highlight wide dynamic contrast using (40, 114)."""
-
-	p.sequence(steps=STEPS, pitches=chord.tones(root=48, count=4) * 2, durations=0.35, velocities=(40, 114))
+	section = p.section.name
+	width = SPREAD[section]
+	for index, pitch in enumerate(chord.tones(root=60, count=4) * 2):
+		centre = 80
+		if section == "grouped":
+			centre = 100 if index in ACCENTS else 68
+		velocity = (centre - width, centre + width) if width else centre
+		p.note(pitch, beat=index * 0.5, duration=0.35, velocity=velocity)
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)

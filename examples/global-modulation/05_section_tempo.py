@@ -6,14 +6,11 @@ relax back to 120 BPM during the four-bar ``outro``.
 
 Run: ``uv run python examples/global-modulation/05_section_tempo.py``
 Inputs: none.
-Expected output: renders 24 bars to ``05_section_tempo.mid`` and prints the
-rendered MIDI tempo map.
+Expected output: renders 24 bars to ``05_section_tempo.mid``.
 """
 
 import pathlib
 import typing
-
-import mido
 
 import subsequence
 import subsequence.constants.instruments.gm_drums as gm_drums
@@ -69,13 +66,3 @@ def chords (p, chord):
 if __name__ == "__main__":
 
 	composition.render(bars=24, filename=OUTPUT_MIDI, split_channels=False)
-	midi_path = pathlib.Path(OUTPUT_MIDI)
-	if midi_path.exists():
-		midi = mido.MidiFile(str(midi_path))
-		tempos = [
-			round(mido.tempo2bpm(msg.tempo), 2)
-			for track in midi.tracks
-			for msg in track
-			if msg.type == "set_tempo"
-		]
-		print(f"Tempo map ({len(tempos)} changes): {tempos[:8]} ... {tempos[-4:]}")

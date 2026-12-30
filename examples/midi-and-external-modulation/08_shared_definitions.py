@@ -40,4 +40,3 @@ def field_kit (p):
 if __name__ == "__main__":
 
 	composition.render(bars=4, filename=OUTPUT_MIDI, split_channels=False)
-	print(f"Rendered 4 bars from {ASSET_PATH.name} to {OUTPUT_MIDI}")

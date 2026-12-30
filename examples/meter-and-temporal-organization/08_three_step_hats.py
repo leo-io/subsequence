@@ -39,4 +39,3 @@ def three_step_hats (p):
 if __name__ == "__main__":
 
 	composition.render(bars=4, filename=OUTPUT_MIDI, split_channels=False)
-	print(f"Rendered 4 bars (16 evenly spaced hat hits across bars 1-3, realigned on bar 4) to {OUTPUT_MIDI}")
