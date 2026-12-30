@@ -177,7 +177,7 @@ Community and Feedback:
 - **Discussions:** Chat and ask questions at https://github.com/simonholliday/subsequence/discussions
 - **Issues:** Report bugs and request features at https://github.com/simonholliday/subsequence/issues
 
-Package-level exports: ``Composition``, ``PatternBuilder``, ``Chord``, ``Groove``, ``MelodicState``, ``Tuning``, ``Motif``, ``Phrase``, ``motif``, ``sentence``, ``period``, ``Degree``, ``ChordTone``, ``Approach``, ``MotifEvent``, ``ControlEvent``, ``Progression``, ``ChordSpan``, ``PitchSet``, ``progression``, ``Cadence``, ``Section``, ``Form``, ``roles``, ``sieve``, ``residual_class``, ``between``, ``parse_chord``, ``register_chord_quality``, ``register_scale``, ``scale_notes``, ``bank_select``, ``Definitions``, ``load_definitions``, ``PlacedNote``, ``generators``, ``describe_generator``, ``transforms``, ``describe_transform``.
+Package-level exports: ``Composition``, ``PatternBuilder``, ``Chord``, ``Groove``, ``MelodicState``, ``Tuning``, ``Motif``, ``Phrase``, ``motif``, ``sentence``, ``period``, ``Degree``, ``ChordTone``, ``Approach``, ``MotifEvent``, ``ControlEvent``, ``Progression``, ``ScaleGraph``, ``ChordSpan``, ``PitchSet``, ``progression``, ``Cadence``, ``Section``, ``Form``, ``roles``, ``sieve``, ``residual_class``, ``between``, ``parse_chord``, ``register_chord_quality``, ``register_scale``, ``scale_notes``, ``bank_select``, ``Definitions``, ``load_definitions``, ``PlacedNote``, ``generators``, ``describe_generator``, ``transforms``, ``describe_transform``.
 """
 
 import subsequence.cadences
@@ -221,6 +221,7 @@ ChordTone = subsequence.motifs.ChordTone
 Approach = subsequence.motifs.Approach
 MotifEvent = subsequence.motifs.MotifEvent
 ControlEvent = subsequence.motifs.ControlEvent
+ScaleGraph = subsequence.chord_graphs.ScaleGraph
 Progression = subsequence.progressions.Progression
 ChordSpan = subsequence.progressions.ChordSpan
 PitchSet = subsequence.progressions.PitchSet
@@ -279,6 +280,7 @@ __all__ = [
 	"MotifEvent",
 	"ControlEvent",
 	"Progression",
+	"ScaleGraph",
 	"ChordSpan",
 	"PitchSet",
 	"progression",

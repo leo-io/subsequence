@@ -2481,7 +2481,7 @@ class Composition:
 		falls back to live stepping at the next chord boundary.
 
 		Parameters:
-			style: The harmonic style to use, by name or as a ``ChordGraph``.
+			style: A style name or graph such as ``ScaleGraph("dorian")``.
 				Built-in: ``"functional_major"`` (alias ``"diatonic_major"``),
 				the standard major key; ``"hooktheory_major"`` (alias
 				``"pop_major"``), the same chords weighted by how often pop and
@@ -2571,6 +2571,10 @@ class Composition:
 
 			if self.key is None:
 				raise ValueError("Cannot configure harmony without a key - set key in the Composition constructor")
+
+			if isinstance(style, subsequence.chord_graphs.ScaleGraph):
+				for name in set(self._cadence_requests.values()) | set(self._section_cadences.values()):
+					subsequence.progressions._check_scale_cadence(style, name, subsequence.chords.key_name_to_pc(self.key), self.scale or style.scale)
 
 			preserved_history: typing.List[subsequence.chords.Chord] = []
 			preserved_current: typing.Optional[subsequence.chords.Chord] = None
@@ -2799,8 +2803,9 @@ class Composition:
 			hs = self._harmonic_state
 			key_pc = subsequence.chords.key_name_to_pc(self.key) if self.key is not None else (hs.key_root_pc if hs is not None else 0)
 			spec = subsequence.cadences.cadence_formula(name)
+			self._check_scale_cadence(name)
 			return [
-				subsequence.progressions.resolve_constraint(element, key_pc, self._constraint_scale(), f"cadence {name!r}")
+				subsequence.progressions.resolve_constraint(element, key_pc, self._constraint_scale(), f"cadence {name!r}", infer_stack = isinstance(self._last_harmony_style, subsequence.chord_graphs.ScaleGraph))
 				for element in spec.formula
 			]
 
@@ -2886,6 +2891,9 @@ class Composition:
 		if self.scale is not None:
 			return self.scale
 
+		if isinstance(self._last_harmony_style, subsequence.chord_graphs.ScaleGraph):
+			return self._last_harmony_style.scale
+
 		return subsequence.progressions._STYLE_SCALES.get(self._harmony_style or "", "ionian")
 
 	def freeze (
@@ -2951,18 +2959,20 @@ class Composition:
 			raise ValueError("bars must be at least 1")
 
 		if cadence is not None:
+			self._check_scale_cadence(cadence)
 			pins = subsequence.progressions.cadence_pins(cadence, bars, pins, end)
 			end = None
 
+		infer_stack = isinstance(self._last_harmony_style, subsequence.chord_graphs.ScaleGraph)
 		scale = self._constraint_scale()
 		key_pc = subsequence.chords.key_name_to_pc(self.key) if self.key is not None else hs.key_root_pc
 
 		resolved_pins = {
-			position: subsequence.progressions.resolve_constraint(spec, key_pc, scale, f"pins[{position}]")
+			position: subsequence.progressions.resolve_constraint(spec, key_pc, scale, f"pins[{position}]", infer_stack = infer_stack)
 			for position, spec in (pins or {}).items()
 		}
-		resolved_end = subsequence.progressions.resolve_constraint(end, key_pc, scale, "end") if end is not None else None
-		resolved_avoid = [subsequence.progressions.resolve_constraint(spec, key_pc, scale, "avoid") for spec in (avoid or [])]
+		resolved_end = subsequence.progressions.resolve_constraint(end, key_pc, scale, "end", infer_stack = infer_stack) if end is not None else None
+		resolved_avoid = [subsequence.progressions.resolve_constraint(spec, key_pc, scale, "avoid", infer_stack = infer_stack) for spec in (avoid or [])]
 
 		if 1 in resolved_pins and resolved_pins[1] != hs.current_chord:
 			raise ValueError(
@@ -3151,7 +3161,7 @@ class Composition:
 				# down with it (#2998).  A pin that stops resolving later,
 				# because a section re-keyed under it, is warned and skipped.
 				try:
-					span.resolve(subsequence.chords.key_name_to_pc(probe_key), probe_scale or "ionian")
+					self._resolve_pin_span(span, probe_key, probe_scale)
 				except (ValueError, IndexError, KeyError) as error:
 					raise ValueError(
 						f"pin_chord({bar}, {chord!r}) does not name a chord in "
@@ -3161,6 +3171,17 @@ class Composition:
 			self._pinned_chords[bar] = span
 
 		self._harmony_horizon.invalidate_future()
+
+	def _resolve_pin_span (self, span: subsequence.progressions.ChordSpan, key: str, scale: typing.Optional[str]) -> subsequence.progressions.ChordSpan:
+
+		"""Allow inferred degree pins only for a scale graph."""
+
+		if isinstance(self._last_harmony_style, subsequence.chord_graphs.ScaleGraph):
+			scale = scale or self._last_harmony_style.scale
+			if isinstance(span.chord, subsequence.progressions.RomanChord):
+				span = dataclasses.replace(span, chord = dataclasses.replace(span.chord, infer_stack = True))
+
+		return span.resolve(subsequence.chords.key_name_to_pc(key), scale or "ionian")
 
 	def _resolve_pin (self, bar: int) -> typing.Optional[typing.Any]:
 
@@ -3201,7 +3222,7 @@ class Composition:
 			return None
 
 		try:
-			return _span_chord(span.resolve(subsequence.chords.key_name_to_pc(key), scale or "ionian"))
+			return _span_chord(self._resolve_pin_span(span, key, scale))
 		except (ValueError, IndexError, KeyError) as error:
 			# A pin that resolved when it was written can stop resolving when a
 			# section re-keys under it.  Warn and fall through — letting this
@@ -3212,6 +3233,14 @@ class Composition:
 				bar, key, scale or "ionian", error,
 			)
 			return None
+
+	def _check_scale_cadence (self, name: str) -> None:
+
+		"""Check formula membership before scheduling a scale graph cadence."""
+
+		if isinstance(self._last_harmony_style, subsequence.chord_graphs.ScaleGraph):
+			key_pc = subsequence.chords.key_name_to_pc(self.key or "C")
+			subsequence.progressions._check_scale_cadence(self._last_harmony_style, name, key_pc, self._constraint_scale())
 
 	def request_cadence (self, cadence: str = "strong", bar: typing.Optional[int] = None) -> None:
 
@@ -3248,6 +3277,7 @@ class Composition:
 		if bar is None or not isinstance(bar, int) or isinstance(bar, bool) or bar < 1:
 			raise ValueError(f"request_cadence needs bar= - the 1-based bar the cadence arrives at (got {bar!r})")
 
+		self._check_scale_cadence(spec.name)
 		self._cadence_requests[bar] = spec.name
 		self._harmony_horizon.invalidate_future()
 
@@ -3274,6 +3304,7 @@ class Composition:
 			return
 
 		spec = subsequence.cadences.cadence_formula(cadence)
+		self._check_scale_cadence(spec.name)
 		self._section_cadences[section_name] = spec.name
 
 	def section_motifs (self, section_name: str, value: typing.Any, part: typing.Optional[str] = None) -> None:
