@@ -26,8 +26,8 @@ composition.form([
 	subsequence.Section("verse", 4, energy=0.55),
 	subsequence.Section("chorus", 8, energy=0.9),
 ], at_end="loop")
-composition.section_chords("verse", ["i", "VI", "III", "VII"])
-composition.section_chords("chorus", ["i", "iv", "V", "i"])
+composition.section_chords("verse", subsequence.Progression.generate(style="aeolian_minor", bars=4, cadence="open", seed=44))
+composition.section_chords("chorus", subsequence.Progression.generate(style="aeolian_minor", bars=4, cadence="strong", seed=45))
 
 CHORUS_FILL = subsequence.Motif(
 	[
@@ -46,20 +46,26 @@ ANY_FILL = subsequence.Motif(
 	length=2.0,
 )
 
-composition.transition(before="chorus", fill=CHORUS_FILL, channel=DRUM_CHANNEL, beat=2.0, drum_note_map=DRUM_MAP)
-composition.transition(before="*", fill=ANY_FILL, channel=DRUM_CHANNEL, beat=2.0, drum_note_map=DRUM_MAP)
-composition.transition(before="chorus", mute=["pad"], beats=3.0)
+composition.transition(
+	before="chorus",
+	fill=CHORUS_FILL,
+	channel=DRUM_CHANNEL,
+	beat=2.0,
+	mute=["pad"],
+	beats=3.0,
+)
+composition.transition(before="*", fill=ANY_FILL, channel=DRUM_CHANNEL, beat=2.0)
 
 
 @composition.pattern(channel=DRUM_CHANNEL, beats=4, drum_note_map=DRUM_MAP)
 def drums (p):
 
-	"""Steady kick-snare groove with subtle velocity movement."""
+	"""Steady kick-snare groove with energy-scaled dynamics."""
 
-	p.note("kick", beat=0.0, velocity=(94, 104), duration=0.2)
-	p.note("snare", beat=1.0, velocity=(78, 88), duration=0.2)
-	p.note("kick", beat=2.0, velocity=(92, 102), duration=0.2)
-	p.note("snare", beat=3.0, velocity=(82, 92), duration=0.2)
+	kick_vel = round(80 + 28 * p.energy)
+	snare_vel = round(68 + 24 * p.energy)
+	p.hit_steps("kick", [0, 8], velocity=(kick_vel - 6, kick_vel + 4), duration=0.2, grid=16)
+	p.hit_steps("snare", [4, 12], velocity=(snare_vel - 5, snare_vel + 6), duration=0.2, grid=16)
 
 
 @composition.pattern(channel=PAD_CHANNEL, beats=4, voice_leading=True)
@@ -67,7 +73,8 @@ def pad (p, chord):
 
 	"""Voice-led pad muted automatically on the bar before chorus."""
 
-	p.strum(chord, root=48, count=4, spacing=0.04, direction="low_to_high", velocity=(58, 72), legato=0.9)
+	vel = round(44 + 30 * p.energy)
+	p.strum(chord, root=48, count=4, spacing=0.04, direction="low_to_high", velocity=(vel - 6, vel + 6), legato=0.9)
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)

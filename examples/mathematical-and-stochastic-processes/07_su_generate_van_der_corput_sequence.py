@@ -18,7 +18,7 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 LEAD_CHANNEL = 1
 PAD_CHANNEL = 2
 BASS_CHANNEL = 3
-PITCHES = [60, 62, 63, 65, 67, 70, 72]
+PITCHES = subsequence.scale_notes("C", "minor", low=60, high=72)
 
 SEQS: typing.Dict[str, typing.List[float]] = {
 	"base2_n8": su.generate_van_der_corput_sequence(n=8, base=2),
@@ -49,7 +49,7 @@ def pad (p, chord):
 
 	"""Sustain gentle C-minor harmony behind the van der Corput line."""
 
-	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
+	p.broken_chord(chord, root=48, order=[0, 1, 2], spacing=1.0, velocity=(46, 58), duration=1.2)
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
@@ -57,7 +57,7 @@ def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
+	p.bresenham(chord.bass_note(48, octave_offset=-1), pulses=3, velocity=(80, 92), duration=0.45)
 
 
 if __name__ == "__main__":

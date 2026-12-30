@@ -23,7 +23,7 @@ WEIGHTS_6_8 = su.build_metric_weights((6, 8), grid=12)
 WEIGHTS_7_8 = su.build_metric_weights((7, 8), grid=14)
 
 composition = subsequence.Composition(bpm=112, key="C", scale="ionian", seed=42)
-composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
+composition.harmony(style="functional_major", cycle_beats=4, key_pull=0.3)
 
 
 def _vel (weight: float) -> int:

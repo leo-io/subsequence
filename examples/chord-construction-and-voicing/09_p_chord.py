@@ -17,6 +17,7 @@ Renders 16 bars to ``09_p_chord.mid``.
 import pathlib
 
 import subsequence
+from subsequence import sequence_utils as su
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
@@ -27,10 +28,10 @@ PROG = subsequence.progression(["Cmaj7", "Am7", "Fmaj7", "G7"], beats=4)
 
 composition = subsequence.Composition(bpm=92, key="C", scale="ionian", seed=9)
 composition.form([
-	subsequence.Section("short_hits", bars=4),
-	subsequence.Section("sustained", bars=4),
-	subsequence.Section("legato_pulse", bars=4),
-	subsequence.Section("detached_open", bars=4),
+	subsequence.Section("short_hits", bars=4, energy=0.45),
+	subsequence.Section("sustained", bars=4, energy=0.6),
+	subsequence.Section("legato_pulse", bars=4, energy=0.8),
+	subsequence.Section("detached_open", bars=4, energy=0.55),
 ], loop=True)
 composition.harmony(progression=PROG, cycle_beats=4)
 
@@ -41,10 +42,10 @@ def block_chords (p, chord):
 	"""Showcase p.chord() root, inversion, count, velocity and gate policies."""
 
 	name = p.section.name if p.section is not None else "short_hits"
-	inv = p.cycle % 3
+	inv = su.weighted_choice([(0, 3.0), (1, 2.0), (2, 1.0)], p.rng)
 
 	if name == "short_hits":
-		root = 55 if p.cycle % 2 == 0 else 60
+		root = 60 if p.energy >= 0.5 else 55
 		p.chord(chord, root=root, inversion=inv, velocity=(72, 92), duration=0.55, beat=0.0)
 		p.chord(chord, root=root, inversion=inv, velocity=(64, 82), duration=0.55, beat=2.0)
 	elif name == "sustained":

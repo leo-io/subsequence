@@ -34,9 +34,7 @@ def bass (p, chord):
 
 	root = chord.bass_note(48, octave_offset=-1)
 	fifth = root + 7
-	for step in range(8):
-		pitch = root if step % 2 == 0 else fifth
-		p.note(pitch, beat=step * 0.5, duration=0.4, velocity=(84, 98))
+	p.sequence(steps=range(0, 16, 2), pitches=[root, fifth], grid=16, velocities=(84, 98), durations=0.4)
 
 
 def cues (bar_index: int) -> None:

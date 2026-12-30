@@ -37,8 +37,7 @@ def sine_voice (p, chord):
 
 	vel = _vel(p.signal("sine"))
 	tones = chord.tones(root=62, count=3)
-	p.note(tones[0], beat=0.0, duration=0.8, velocity=vel)
-	p.note(tones[-1], beat=2.0, duration=0.8, velocity=vel)
+	p.sequence([0, 8], [tones[0], tones[-1]], velocities=vel, durations=0.8, grid=16)
 
 
 @composition.pattern(channel=2, beats=4)
@@ -70,8 +69,7 @@ def square_voice (p, chord):
 
 	vel = _vel(p.signal("square"))
 	low = chord.bass_note(48, octave_offset=-1)
-	p.note(low, beat=0.5, duration=0.5, velocity=vel)
-	p.note(low, beat=2.5, duration=0.5, velocity=vel)
+	p.hit_steps(low, [2, 10], velocity=vel, duration=0.5, grid=16)
 
 
 if __name__ == "__main__":

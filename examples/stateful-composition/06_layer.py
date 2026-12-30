@@ -18,7 +18,7 @@ LAYER_BEATS_CHANNEL = 1
 LAYER_STEPS_CHANNEL = 2
 
 composition = subsequence.Composition(bpm=116, key="C", scale="major", seed=42)
-composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
+composition.harmony(style="functional_major", cycle_beats=4)
 
 
 def chord_foundation (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:

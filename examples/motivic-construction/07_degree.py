@@ -60,7 +60,7 @@ def pad (p, chord):
 
 	"""Soft voice-led chords behind the late-resolved Degree motif."""
 
-	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
+	p.broken_chord(chord, root=48, order=[0, 1, 2], spacing=1.0, velocity=(46, 58), duration=1.2)
 
 
 if __name__ == "__main__":

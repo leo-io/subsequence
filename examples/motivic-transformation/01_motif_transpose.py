@@ -21,19 +21,23 @@ PAD_CHANNEL = 3
 composition = subsequence.Composition(bpm=116, key="C", scale="major", seed=42)
 composition.harmony(style="functional_major", cycle_beats=4, key_pull=0.25)
 
-DEGREE_SOURCE = subsequence.Motif.degrees(
-	[1, 3, 4, 5, 6, 5, 3, 2],
-	beats=[0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5],
+DEGREE_SOURCE = subsequence.Motif.generate(
+	rhythm=[0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5],
+	length=4.0,
+	scale="major",
+	contour="arch",
 	velocities=[94, 76, 82, 90, 86, 74, 78, 72],
 	durations=[0.4, 0.35, 0.4, 0.45, 0.4, 0.35, 0.4, 0.4],
-	length=4.0,
+	seed=42,
 )
-MIDI_SOURCE = subsequence.Motif.notes(
-	[48, 52, 55, 57, 55, 52],
-	beats=[0.0, 0.5, 1.0, 2.0, 2.5, 3.0],
+MIDI_SOURCE = subsequence.Motif.generate(
+	rhythm=[0.0, 0.5, 1.0, 2.0, 2.5, 3.0],
+	length=4.0,
+	scale=subsequence.scale_notes("C", "major", low=48, high=60),
+	contour="arch",
 	velocities=[92, 72, 84, 90, 76, 80],
 	durations=[0.4, 0.4, 0.8, 0.4, 0.4, 0.8],
-	length=4.0,
+	seed=43,
 )
 
 DEGREE_CYCLE = [DEGREE_SOURCE, DEGREE_SOURCE.transpose(steps=2), DEGREE_SOURCE, DEGREE_SOURCE.transpose(steps=-3)]
@@ -61,7 +65,7 @@ def pad (p, chord):
 
 	"""Sustain gentle harmony framing both transposition modes."""
 
-	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
+	p.strum(chord, root=48, count=4, spacing=0.06, direction="high_to_low", velocity=(44, 56), legato=0.88)
 
 
 if __name__ == "__main__":

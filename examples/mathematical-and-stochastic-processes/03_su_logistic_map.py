@@ -20,7 +20,7 @@ LEAD_CHANNEL = 1
 PAD_CHANNEL = 2
 BASS_CHANNEL = 3
 STEPS = 16
-PITCHES = [60, 62, 63, 65, 67, 70, 72, 74]
+PITCHES = subsequence.scale_notes("C", "minor", low=60, high=74)
 
 REGIMES: typing.Dict[str, typing.List[float]] = {
 	"fixed_point": su.logistic_map(r=2.8, steps=STEPS, x0=0.5),
@@ -49,7 +49,7 @@ def pad (p, chord):
 
 	"""Sustain gentle C-minor harmony behind the logistic-map velocities."""
 
-	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
+	p.strum(chord, root=48, count=4, spacing=0.06, direction="high_to_low", velocity=(44, 56), legato=0.88)
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
@@ -57,7 +57,7 @@ def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
+	p.euclidean(chord.bass_note(48, octave_offset=-1), pulses=3, velocity=(80, 92), duration=0.45)
 
 
 if __name__ == "__main__":

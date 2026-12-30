@@ -15,7 +15,7 @@ su = subsequence.sequence_utils
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
-RISING_LIST = [0.1, 0.3, 0.5, 0.7, 0.9] * 3 + [0.5]
+RISING_LIST = su.pink_noise(16, seed=42)
 AMOUNTS = [0.25, 0.5, 0.75, 1.0]
 
 composition = subsequence.Composition(bpm=116, key="D", scale="dorian", seed=42)
@@ -50,7 +50,7 @@ def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
+	p.repeat(chord.bass_note(48, octave_offset=-1), spacing=2.0, velocity=(80, 92), duration=1.2)
 
 
 if __name__ == "__main__":

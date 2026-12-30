@@ -21,29 +21,21 @@ MOTIF_CHANNEL = 1
 DRONE_CHANNEL = 2
 CHORD_CHANNEL = 3
 
-MOTIF = subsequence.Motif(
-	events=[
-		subsequence.MotifEvent(beat=b, pitch=subsequence.Degree(d), duration=dur, velocity=vel)
-		for b, d, dur, vel in zip(
-			[0.0, 0.75, 1.5, 2.25, 3.0],
-			[1, 3, 5, 6, 7],
-			[0.6, 0.6, 0.6, 0.6, 0.75],
-			[94, 82, 88, 84, 80],
-		)
-	],
+MOTIF = subsequence.Motif.degrees(
+	[1, 3, 5, 6, 7],
+	beats=[0.0, 0.75, 1.5, 2.25, 3.0],
+	durations=[0.6, 0.6, 0.6, 0.6, 0.75],
+	velocities=[94, 82, 88, 84, 80],
 	length=4.0,
 )
-DRONE_MOTIF = subsequence.Motif(
-	events=[subsequence.MotifEvent(beat=0.0, pitch=subsequence.Degree(1), duration=3.7, velocity=74)],
-	length=4.0,
-)
+DRONE_MOTIF = subsequence.Motif.degrees([1], beats=[0.0], durations=[3.7], velocities=[74], length=4.0)
 
 composition = subsequence.Composition(bpm=112, key="C", scale="ionian", seed=11)
 composition.form([
-	subsequence.Section("inherit_form", bars=4, energy=0.5),
-	subsequence.Section("override_key", bars=4, energy=0.55, key="F"),
-	subsequence.Section("override_scale", bars=4, energy=0.6, scale="mixolydian"),
-	subsequence.Section("override_both", bars=4, energy=0.65, key="A", scale="harmonic_minor"),
+	subsequence.Section("inherit_form", bars=4),
+	subsequence.Section("override_key", bars=4, key="F"),
+	subsequence.Section("override_scale", bars=4, scale="mixolydian"),
+	subsequence.Section("override_both", bars=4, key="A", scale="harmonic_minor"),
 ], key="D", scale="dorian", loop=True)
 composition.harmony(cycle_beats=4)
 

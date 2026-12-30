@@ -39,7 +39,7 @@ CONTOURS: Tuple[Tuple[str, Sequence[int]], ...] = (
 
 composition = subsequence.Composition(bpm=108, key="C", scale="major", seed=42)
 composition.form([subsequence.Section(name, bars=4) for name, _ in CONTOURS], loop=True)
-composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
+composition.harmony(style="diatonic_major", cycle_beats=4, key_pull=0.4)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)

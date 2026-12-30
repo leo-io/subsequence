@@ -130,7 +130,7 @@ The `examples/` directory holds self-documenting compositions. Because Subsequen
 | [`analogue_sequencers.py`](examples/analogue-sequencers/analogue_sequencers.py) | The sequencers plugin: a Moog 960 through a 962 for a 24-step bass, and an ARP 1601 lead whose reset on bus 3 makes a twelve-step line drift across the bar. |
 | [`arpeggiator.py`](examples/chord-construction-and-voicing/arpeggiator.py) | Form sections, four patterns, cycle-dependent variation, Phrygian harmony, and section-aware muting. |
 | [`bresenham_poly.py`](examples/rhythmic-generation/bresenham_poly.py) | Dense generative drums on a weighted-graph form (pulse → emerge → peak → dissolve); ghost fills, cellular automata, interlocking hats. |
-| [`emergence.py`](examples/form-and-macro-structure/emergence.py) | A six-section drum piece that breathes, builds, and breaks - Perlin fields, rare "fracture" eruptions, the full rhythm toolkit. |
+| [`emergence.py`](songs/emergence.py) | A six-section drum piece that breathes, builds, and breaks - Perlin fields, rare "fracture" eruptions, the full rhythm toolkit. |
 | [`frozen.py`](examples/functional-harmony/frozen.py) | `freeze()` + `section_chords()` - a frozen verse and chorus alongside a live-generated bridge. |
 | [`iss.py`](examples/external-data/iss.py) | Live International Space Station telemetry mapped to tempo, harmony, and arpeggio direction via `EasedValue`. |
 | [`link_sync.py`](examples/synchronisation/link_sync.py) | Ableton Link synchronisation - join a LAN tempo/phase session, or start one for other apps to lock onto. |

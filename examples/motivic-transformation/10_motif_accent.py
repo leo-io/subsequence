@@ -49,7 +49,7 @@ def pad (p, chord):
 
 	"""Sustain gentle harmony framing the dynamic contrasts."""
 
-	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
+	p.broken_chord(chord, root=48, order=[0, 1, 2], spacing=1.0, velocity=(46, 58), duration=1.2)
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
@@ -57,7 +57,7 @@ def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(78, 90))
+	p.sequence([0, 6, 10], chord.bass_note(48, octave_offset=-1), velocities=(78, 90), durations=0.55, grid=16)
 
 
 if __name__ == "__main__":

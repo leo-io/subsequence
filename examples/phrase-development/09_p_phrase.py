@@ -17,12 +17,15 @@ PATTERN_CHANNEL = 1
 SECTION_CHANNEL = 2
 OFFSET_CHANNEL = 3
 
-LONG_PHRASE = subsequence.Phrase([
-	subsequence.motif([1, 2, 3, 5], length=4.0),
-	subsequence.motif([6, 5, 3, 2], length=4.0),
-	subsequence.motif([4, 3, 2, 1], length=4.0),
-	subsequence.motif([5, 4, 2, 1], length=4.0),
-])
+BASE_MOTIF = subsequence.Motif.generate(
+	rhythm=[0.0, 1.0, 2.0, 3.0],
+	length=4.0,
+	scale="major",
+	contour="arch",
+	pins={1: 1},
+	seed=42,
+)
+LONG_PHRASE = subsequence.Phrase.develop(BASE_MOTIF, bars=4, plan=["a", "b", "c", "d"], seed=42)
 
 composition = subsequence.Composition(bpm=112, key="C", scale="major", seed=42)
 composition.harmony(style="functional_major", cycle_beats=4, key_pull=0.3)

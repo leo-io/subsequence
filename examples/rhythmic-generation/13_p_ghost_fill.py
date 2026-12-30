@@ -20,7 +20,7 @@ GRID = 16
 SEED = 42
 
 composition = subsequence.Composition(bpm=112, key="C", scale="minor", seed=SEED)
-composition.harmony(progression=["Cm7", "Bb7", "Abmaj7", "Bb7"], cycle_beats=4)
+composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 composition.form([
 	subsequence.Section("dry", bars=4, energy=0.45),
 	subsequence.Section("uniform", bars=4, energy=0.65),
@@ -29,14 +29,13 @@ composition.form([
 ], loop=True)
 
 
-@composition.pattern(channel=1, beats=4)
+@composition.pattern(channel=1, beats=4, voice_leading=True)
 def chords (p, chord):
 
 	"""Warm voice-led chords accentuating the pocket groove."""
 
-	energy = p.section.energy if p.section else 0.6
-	low = int(52 + energy * 14)
-	p.chord(chord, root=60, beat=0.0, duration=3.6, velocity=(low, low + 14), inversion=p.cycle % 2)
+	low = int(52 + p.energy * 14)
+	p.broken_chord(chord, root=60, order=[0, 1, 2] if p.energy < 0.65 else [0, 2, 1, 3], spacing=1.0 if p.energy < 0.65 else 0.5, velocity=(low, low + 14), duration=0.85)
 
 
 @composition.pattern(channel=2, beats=4)
@@ -65,7 +64,7 @@ def ghost_drums (p):
 		p.ghost_fill(SNARE, density=0.35, velocity=34, bias="uniform", no_overlap=True, grid=GRID, duration=0.08)
 
 	elif name == "offbeat":
-		per_step = [28, 36, 44, 32] * 4
+		per_step = p.build_velocity_ramp(28, 44, shape="ease_in_out", grid=GRID)
 		p.ghost_fill(SNARE, density=0.35, velocity=34, velocities=per_step, bias="offbeat", no_overlap=True, grid=GRID, duration=0.08)
 
 	else:

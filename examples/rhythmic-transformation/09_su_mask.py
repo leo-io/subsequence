@@ -19,11 +19,11 @@ DRUM_CHANNEL = 10
 DRUM_MAP = {"kick": 36, "closed_hat": 42}
 BASE_VELOCITIES = [96, 80, 88, 76] * 4
 AGAINST_MASK = [1, 0, 0, 1]
-EXPLICIT_STEPS = [0, 3, 4, 7, 8, 11, 12, 15]
+EXPLICIT_STEPS = su.sequence_to_indices(su.tile(AGAINST_MASK, 16))
 SEED = 42
 
 composition = subsequence.Composition(bpm=118, key="C", scale="minor", seed=SEED)
-composition.harmony(progression=["Cm7", "Abmaj7", "Ebmaj7", "Bb7"], cycle_beats=4)
+composition.harmony(progression=subsequence.Progression.generate(style="aeolian_minor", bars=4, cadence="strong", seed=SEED), cycle_beats=4)
 composition.form([
 	subsequence.Section("unmasked", bars=4, energy=0.55),
 	subsequence.Section("by_mask", bars=4, energy=0.70),
@@ -32,14 +32,13 @@ composition.form([
 ], loop=True)
 
 
-@composition.pattern(channel=1, beats=4)
+@composition.pattern(channel=1, beats=4, voice_leading=True)
 def chords (p, chord):
 
 	"""Voice-led chords framing the masked hi-hat groove."""
 
-	energy = p.section.energy if p.section else 0.6
-	low = int(52 + energy * 14)
-	p.chord(chord, root=60, beat=0.0, duration=3.6, velocity=(low, low + 14), inversion=p.cycle % 2)
+	low = int(52 + p.energy * 14)
+	p.chord(chord, root=60, count=3 if p.energy < 0.6 else 4, velocity=(low, low + 14), legato=round(0.72 + 0.23 * p.energy, 2))
 
 
 @composition.pattern(channel=2, beats=4)

@@ -17,7 +17,7 @@ PHRASE_STEPS = [0, 4, 8, 12]
 PHRASE_PITCHES = [60, 62, 64, 65]
 
 composition = subsequence.Composition(bpm=100, key="C", scale="major", seed=42)
-composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
+composition.harmony(progression=["Imaj7", "vi7", "IVmaj7", "V7"], cycle_beats=4)
 
 
 @composition.pattern(channel=1, beats=4)
@@ -51,7 +51,7 @@ def pad (p, chord):
 
 	"""Sustain quiet unbent harmony framing the pitch-bend gestures."""
 
-	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
+	p.chord(chord, root=48, count=4, velocity=(46, 58), legato=0.92)
 
 
 @composition.pattern(channel=3, beats=4)
@@ -59,7 +59,7 @@ def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(78, 90))
+	p.sequence([0, 6, 10], chord.bass_note(48, octave_offset=-1), velocities=(78, 90), durations=0.55, grid=16)
 
 
 if __name__ == "__main__":

@@ -14,7 +14,7 @@ import subsequence
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 composition = subsequence.Composition(bpm=120, time_signature=(4, 4), key="C", scale="major", seed=42)
-composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
+composition.harmony(style="functional_major", cycle_beats=4)
 
 
 @composition.pattern(channel=1, beats=4)
@@ -40,8 +40,7 @@ def ref_steps (p, chord):
 	"""Quarter-note chord pulse declared with steps=16, step_duration=0.25."""
 
 	tones = chord.tones(root=60, count=4)
-	for step in range(0, 16, 4):
-		p.note(tones[(step // 4) % len(tones)], beat=step * p.step_beats, duration=0.22, velocity=(62, 76))
+	p.sequence(steps=range(0, 16, 4), pitches=tones, grid=16, velocities=(62, 76), durations=0.22)
 
 
 @composition.pattern(channel=4, steps=5, step_duration=0.25)

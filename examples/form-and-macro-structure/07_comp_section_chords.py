@@ -39,7 +39,7 @@ def chords (p, chord):
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
 def bass (p, chord):
 
-	"""Play chord.bass_note() on beats 1 and 3."""
+	"""Play the bass note on beat 1 and the chord root on beat 3."""
 
 	low = chord.bass_note(48, octave_offset=-1)
 	p.note(low, beat=0.0, velocity=(84, 96), duration=1.5)

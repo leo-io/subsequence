@@ -21,12 +21,14 @@ composition = subsequence.Composition(bpm=118, key="G", scale="minor", seed=42)
 composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.25)
 
 SOURCE = (
-	subsequence.Motif.degrees(
-		[1, 2, 3, 5, 7],
-		beats=[0.0, 0.5, 1.25, 2.5, 3.0],
+	subsequence.Motif.generate(
+		rhythm=[0.0, 0.5, 1.25, 2.5, 3.0],
+		length=4.0,
+		scale="minor",
+		contour="ascending",
 		velocities=[94, 74, 86, 90, 80],
 		durations=[0.3, 0.6, 1.0, 0.35, 0.75],
-		length=4.0,
+		seed=42,
 	)
 	& subsequence.Motif.cc_ramp(control=74, start=24, end=116, beat_start=0.0, beat_end=4.0, shape="ease_in", length=4.0)
 )
@@ -54,7 +56,7 @@ def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
+	p.euclidean(chord.bass_note(48, octave_offset=-1), pulses=3, velocity=(80, 92), duration=0.45)
 
 
 if __name__ == "__main__":

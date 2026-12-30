@@ -29,7 +29,7 @@ composition.form([
 	subsequence.Section("down_open", bars=4),
 	subsequence.Section("down_bounded", bars=4),
 ], loop=True)
-composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
+composition.harmony(progression=["Imaj7", "vi7", "IVmaj7", "V7"], cycle_beats=4)
 
 
 @composition.pattern(channel=TRANSPOSED_CHANNEL, beats=4)

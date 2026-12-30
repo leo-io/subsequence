@@ -22,25 +22,20 @@ MOTIF_CHANNEL = 1
 PEDAL_CHANNEL = 2
 HARMONY_CHANNEL = 3
 
-SHARED_MOTIF = subsequence.Motif(
-	events=[
-		subsequence.MotifEvent(beat=b, pitch=subsequence.Degree(d), duration=dur, velocity=vel)
-		for b, d, dur, vel in zip(
-			[0.0, 0.75, 1.5, 2.25, 3.0],
-			[1, 2, 3, 6, 7],
-			[0.6, 0.6, 0.6, 0.6, 0.75],
-			[94, 80, 86, 88, 82],
-		)
-	],
+SHARED_MOTIF = subsequence.Motif.degrees(
+	[1, 2, 3, 6, 7],
+	beats=[0.0, 0.75, 1.5, 2.25, 3.0],
+	durations=[0.6, 0.6, 0.6, 0.6, 0.75],
+	velocities=[94, 80, 86, 88, 82],
 	length=4.0,
 )
 
 composition = subsequence.Composition(bpm=114, key="C", scale="ionian", seed=7)
 composition.form([
-	subsequence.Section("c_ionian", bars=4, energy=0.5, key="C", scale="ionian"),
-	subsequence.Section("c_dorian", bars=4, energy=0.5, key="C", scale="dorian"),
-	subsequence.Section("c_phrygian", bars=4, energy=0.5, key="C", scale="phrygian"),
-	subsequence.Section("f_ionian", bars=4, energy=0.5, key="F", scale="ionian"),
+	subsequence.Section("c_ionian", bars=4, key="C", scale="ionian"),
+	subsequence.Section("c_dorian", bars=4, key="C", scale="dorian"),
+	subsequence.Section("c_phrygian", bars=4, key="C", scale="phrygian"),
+	subsequence.Section("f_ionian", bars=4, key="F", scale="ionian"),
 ], loop=True)
 composition.harmony(cycle_beats=4)
 

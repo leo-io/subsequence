@@ -55,7 +55,7 @@ def tom_fill (p: subsequence.PatternBuilder) -> None:
 	"""Descending one-bar tom fill queued by 'f'."""
 
 	p.sequence(
-		steps=[0, 2, 4, 6, 8, 10, 12, 14],
+		steps=range(0, 16, 2),
 		pitches=["high_tom", "high_tom", "high_mid_tom", "high_mid_tom", "low_mid_tom", "low_mid_tom", "low_tom", "low_tom"],
 		grid=16,
 		velocities=(82, 104),

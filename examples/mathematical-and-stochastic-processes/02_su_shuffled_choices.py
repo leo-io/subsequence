@@ -18,7 +18,7 @@ LEAD_CHANNEL = 1
 PAD_CHANNEL = 2
 BASS_CHANNEL = 3
 SEED = 17
-PITCH_POOL = [60, 63, 65, 67, 70]
+PITCH_POOL = subsequence.scale_notes("C", "minor_pentatonic", low=60, high=70)
 
 composition = subsequence.Composition(bpm=112, key="C", scale="minor_pentatonic", seed=SEED)
 composition.form([
@@ -53,7 +53,7 @@ def pad (p, chord):
 
 	"""Sustain gentle C-minor harmony beneath the urn-selected melody."""
 
-	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
+	p.broken_chord(chord, root=48, order=[0, 1, 2], spacing=1.0, velocity=(46, 58), duration=1.2)
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
@@ -61,7 +61,7 @@ def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
+	p.broken_chord(chord, root=36, order=[0, 2, 1, 2], spacing=1.0, duration=0.65, velocity=(78, 90))
 
 
 if __name__ == "__main__":

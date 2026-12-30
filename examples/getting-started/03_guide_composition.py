@@ -43,12 +43,16 @@ wind_eased = subsequence.easing.EasedValue(initial=su.scale_clamp(WEATHER_READIN
 weather_index = 0
 
 LEAD_SCALE = subsequence.scale_notes("E", "minor", low=64, high=88)
-CALL_MOTIF = subsequence.motif(
-	degrees=[1, 3, 5, 4],
-	beats=[0.0, 0.5, 1.0, 1.75],
+CALL_MOTIF = subsequence.Motif.generate(
+	rhythm=[0.0, 0.5, 1.0, 1.75],
+	length=4.0,
+	scale="minor",
+	contour="arch",
 	durations=[0.4, 0.4, 0.6, 0.5],
+	seed=19,
 )
 ANSWER_MOTIF = CALL_MOTIF.invert()
+CALL_AND_ANSWER = CALL_MOTIF + ANSWER_MOTIF
 melodic_state = subsequence.MelodicState(key="E", mode="minor", low=60, high=84)
 
 composition = subsequence.Composition(bpm=120, key="E", scale="minor", seed=42)
@@ -61,6 +65,7 @@ composition.form(
 		subsequence.Section("outro", bars=4),
 	],
 )
+composition.transition(before="drop", mute=["hats"])
 composition.conductor.line(name="pad_cutoff", start_val=24.0, end_val=124.0, duration_beats=48.0, start_beat=0.0, loop=False)
 
 
@@ -123,12 +128,9 @@ def drums (p):
 @composition.pattern(channel=10, beats=4, drum_note_map=gm_drums.GM_DRUM_MAP)
 def hats (p):
 
-	"""Rotating closed hats with a deliberate pre-drop mute on bar 12 (cycle 11)."""
+	"""Rotating closed hats muted for the bar before the drop via transition()."""
 
-	if p.cycle == 11:
-		return
-
-	p.hit_steps("hi_hat_closed", [0, 2, 4, 6, 8, 10, 12, 14], grid=GRID, velocity=(54, 72), duration=0.09)
+	p.repeat("hi_hat_closed", spacing=0.5, velocity=(54, 72), duration=0.09)
 	p.rotate(p.cycle % 4, grid=GRID)
 	p.groove(SWING_GROOVE)
 
@@ -180,8 +182,8 @@ def weather_lead (p):
 	pitch = LEAD_SCALE[index]
 	cutoff = round(32 + wind_norm * 90)
 
-	p.sequence(steps=[0, 4, 8, 12], pitches=[pitch], grid=GRID, velocities=(64, 82), durations=0.55)
-	p.cc(74, cutoff, beat=0.0)
+	p.repeat(pitch, spacing=1.0, velocity=(64, 82), duration=0.55)
+	p.cc(74, cutoff)
 
 
 @composition.pattern(channel=5, beats=4)
@@ -189,8 +191,7 @@ def motif_voice (p):
 
 	"""Call-and-response motif alternating statement and inversion."""
 
-	phrase = CALL_MOTIF if p.cycle % 2 == 0 else ANSWER_MOTIF
-	p.motif(phrase, beat=0.0, root=76, velocity=(70, 88))
+	p.phrase(CALL_AND_ANSWER, root=76, velocity=(70, 88))
 
 
 if __name__ == "__main__":

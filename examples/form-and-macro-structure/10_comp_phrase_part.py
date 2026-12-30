@@ -18,12 +18,10 @@ UPPER_CHANNEL = 1
 LOWER_CHANNEL = 2
 CHORD_CHANNEL = 3
 
-BAR1 = subsequence.Motif([
-	subsequence.MotifEvent(0.0, subsequence.Degree(1), velocity=80, duration=0.5),
-	subsequence.MotifEvent(1.0, subsequence.Degree(3), velocity=82, duration=0.5),
-	subsequence.MotifEvent(2.0, subsequence.Degree(5), velocity=86, duration=0.5),
-	subsequence.MotifEvent(3.0, subsequence.Degree(6), velocity=84, duration=0.5),
-], length=4.0)
+BAR1 = subsequence.Motif.generate(
+	rhythm=[0, 1, 2, 3], scale="minor", contour="ascending",
+	durations=0.5, seed=88,
+)
 THEME_PHRASE = BAR1 + BAR1.transpose(steps=2)
 
 composition = subsequence.Composition(bpm=120, key="E", scale="minor", seed=88)
@@ -32,22 +30,29 @@ composition.form([
 	subsequence.Section("break", 4, energy=0.3),
 	subsequence.Section("chorus", 4, energy=0.9),
 ], at_end="stop")
-composition.section_chords("verse", ["i", "VI", "III", "VII"])
-composition.section_chords("break", ["iv", "V"])
-composition.section_chords("chorus", ["i", "iv", "V", "i"])
+composition.section_chords("verse", subsequence.Progression.generate(style="aeolian_minor", bars=4, seed=88).with_rhythm([4.0]))
+composition.section_chords("break", subsequence.Progression.generate(style="aeolian_minor", bars=2, seed=89).with_rhythm([2.0]))
+composition.section_chords("chorus", subsequence.Progression.generate(style="aeolian_minor", bars=4, cadence="strong", seed=90).with_rhythm([3.0, 2.0, 1.0, 2.0]))
 composition.section_motifs("verse", THEME_PHRASE, part="theme")
 composition.section_motifs("chorus", THEME_PHRASE.reverse(), part="theme")
 
 composition.phrase_part(channel=UPPER_CHANNEL, part="theme", root=72, bars=1, velocity=(78, 94), fit=0.0)
-composition.phrase_part(channel=LOWER_CHANNEL, part="theme", root=48, beats=8, velocity=(66, 98), fit=1.0)
+composition.phrase_part(channel=LOWER_CHANNEL, part="theme", root=48, bars=2, velocity=(66, 98), fit=1.0)
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
 def pad (p, chord):
 
-	"""Sustain gentle E-minor harmony across all sections."""
+	"""Sustain gentle E-minor harmony shaped by p.energy across all sections."""
 
-	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
+	vel = round(38 + 26 * p.energy)
+	# All chord changes fall on whole beats. Legato follows the next attack.
+	previous = None
+	for beat in range(int(p.bar_beats)):
+		active = p.harmony.chord_at(beat) or chord
+		if active != previous:
+			p.chord(active, root=48, count=3, beat=beat, velocity=(vel - 6, vel + 6), legato=0.92)
+			previous = active
 
 
 if __name__ == "__main__":

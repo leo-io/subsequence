@@ -19,7 +19,7 @@ SNARE = 38
 SEED = 42
 
 composition = subsequence.Composition(bpm=120, key="C", scale="minor", seed=SEED)
-composition.harmony(progression=["Cm7", "Abmaj7", "Bb7", "Cm7"], cycle_beats=4)
+composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.2)
 composition.form([
 	subsequence.Section("single", bars=4, energy=0.45),
 	subsequence.Section("complement", bars=4, energy=0.65),
@@ -28,14 +28,13 @@ composition.form([
 ], loop=True)
 
 
-@composition.pattern(channel=1, beats=4)
+@composition.pattern(channel=1, beats=4, voice_leading=True)
 def chords (p, chord):
 
 	"""Voice-led chords providing harmonic lift above the binary groove."""
 
-	energy = p.section.energy if p.section else 0.6
-	low = int(52 + energy * 14)
-	p.chord(chord, root=60, beat=0.0, duration=3.6, velocity=(low, low + 14), inversion=p.cycle % 2)
+	low = int(52 + p.energy * 14)
+	p.broken_chord(chord, root=60, order=[0, 1, 2] if p.energy < 0.65 else [0, 2, 1, 3], spacing=1.0 if p.energy < 0.65 else 0.5, velocity=(low, low + 14), duration=0.85)
 
 
 @composition.pattern(channel=2, beats=4)

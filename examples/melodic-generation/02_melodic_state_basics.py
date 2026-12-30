@@ -28,7 +28,7 @@ INHERITED_MID = subsequence.MelodicState(key=None, mode=None, low=58, high=74, r
 LOCKED_BASS = subsequence.MelodicState(key="G", mode="minor_pentatonic", low=38, high=55, rest_probability=0.0)
 HIGH_BREATH = subsequence.MelodicState(key="G", mode="harmonic_minor", low=72, high=88, rest_probability=0.4)
 
-REST_CURVE = [0.0, 0.2, 0.4, 0.6]
+composition.conductor.line("rest_prob", start_val=0.0, end_val=0.6, duration_beats=64.0, start_beat=0.0)
 
 
 @composition.pattern(channel=INHERITED_CHANNEL, beats=4)
@@ -36,7 +36,7 @@ def mid_inherited_line (p):
 
 	"""Track section key/scale automatically while shaping rest_probability."""
 
-	INHERITED_MID.rest_probability = REST_CURVE[(p.cycle // 4) % len(REST_CURVE)]
+	INHERITED_MID.rest_probability = p.signal("rest_prob")
 	p.melody(state=INHERITED_MID, spacing=0.25, velocity=(68, 94), duration=0.2)
 
 

@@ -16,8 +16,8 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 SEED = 42
 
-composition = subsequence.Composition(bpm=116, key="C", scale="minor", seed=SEED)
-composition.harmony(progression=["Cm7", "Bb7", "Abmaj7", "G7"], cycle_beats=4)
+composition = subsequence.Composition(bpm=116, key="C", scale="phrygian", seed=SEED)
+composition.harmony(style="phrygian_minor", cycle_beats=4, key_pull=0.3)
 composition.form([
 	subsequence.Section("pitched", bars=4, energy=0.50),
 	subsequence.Section("trigger", bars=4, energy=0.65),
@@ -31,9 +31,8 @@ def pad (p, chord):
 
 	"""Sustained voice-led chords under the mini-notation line."""
 
-	energy = p.section.energy if p.section else 0.6
-	low = int(48 + energy * 12)
-	p.chord(chord, root=48, beat=0.0, duration=3.8, velocity=(low, low + 12), inversion=p.cycle % 2)
+	low = int(48 + p.energy * 12)
+	p.chord(chord, root=48, velocity=(low, low + 12), legato=0.9)
 
 
 @composition.pattern(channel=3, beats=4)

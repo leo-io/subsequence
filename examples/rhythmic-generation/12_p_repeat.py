@@ -17,8 +17,8 @@ HAT = 42
 KICK = 36
 SEED = 42
 
-composition = subsequence.Composition(bpm=120, key="C", scale="minor", seed=SEED)
-composition.harmony(progression=["Cm7", "Fm7", "Abmaj7", "G7"], cycle_beats=4)
+composition = subsequence.Composition(bpm=120, key="C", scale="dorian", seed=SEED)
+composition.harmony(style="dorian_minor", cycle_beats=4, key_pull=0.35)
 composition.form([
 	subsequence.Section("sixteenths", bars=4, energy=0.55),
 	subsequence.Section("eighths", bars=4, energy=0.68),
@@ -27,14 +27,13 @@ composition.form([
 ], loop=True)
 
 
-@composition.pattern(channel=1, beats=4)
+@composition.pattern(channel=1, beats=4, voice_leading=True)
 def pad (p, chord):
 
 	"""Voice-led chords floating over the regular pulse grid."""
 
-	energy = p.section.energy if p.section else 0.6
-	low = int(52 + energy * 14)
-	p.chord(chord, root=60, beat=0.0, duration=3.7, velocity=(low, low + 14), inversion=p.cycle % 2)
+	low = int(52 + p.energy * 14)
+	p.chord(chord, root=60, count=3 if p.energy < 0.6 else 4, velocity=(low, low + 14), legato=round(0.72 + 0.23 * p.energy, 2))
 
 
 @composition.pattern(channel=2, beats=4)

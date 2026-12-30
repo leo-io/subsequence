@@ -17,7 +17,7 @@ CHANNEL = 1
 PAD_CHANNEL = 2
 
 composition = subsequence.Composition(bpm=120, key="C", scale="ionian", seed=42)
-composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
+composition.harmony(progression=["Imaj7", "vi7", "IVmaj7", "V7"], cycle_beats=4)
 
 
 @composition.pattern(channel=CHANNEL, beats=4)
@@ -41,7 +41,7 @@ def pad (p, chord):
 
 	"""Sustain gentle C-major harmony beneath the raw note lifecycle."""
 
-	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
+	p.chord(chord, root=48, count=4, velocity=(46, 58), legato=0.92)
 
 
 if __name__ == "__main__":

@@ -20,19 +20,23 @@ PAD_CHANNEL = 3
 composition = subsequence.Composition(bpm=112, key="D", scale="dorian", seed=42)
 composition.harmony(style="dorian_minor", cycle_beats=4, key_pull=0.25)
 
-DEGREE_SOURCE = subsequence.Motif.degrees(
-	[1, 3, 5, 4, 2, 6, 5, 1],
-	beats=[0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5],
+DEGREE_SOURCE = subsequence.Motif.generate(
+	rhythm=[0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5],
+	length=4.0,
+	scale="dorian",
+	contour="valley",
 	velocities=[92, 76, 86, 74, 80, 90, 78, 88],
 	durations=0.42,
-	length=4.0,
+	seed=42,
 )
-MIDI_SOURCE = subsequence.Motif.notes(
-	[62, 65, 69, 67, 64, 70],
-	beats=[0.0, 0.5, 1.0, 2.0, 2.5, 3.0],
+MIDI_SOURCE = subsequence.Motif.generate(
+	rhythm=[0.0, 0.5, 1.0, 2.0, 2.5, 3.0],
+	length=4.0,
+	scale=subsequence.scale_notes("D", "dorian", low=62, high=74),
+	contour="arch",
 	velocities=[90, 74, 86, 80, 72, 88],
 	durations=[0.4, 0.4, 0.85, 0.4, 0.4, 0.85],
-	length=4.0,
+	seed=43,
 )
 
 DEGREE_CYCLE = [DEGREE_SOURCE, DEGREE_SOURCE.invert(), DEGREE_SOURCE, DEGREE_SOURCE.invert(pivot=subsequence.Degree(3))]
@@ -60,7 +64,7 @@ def pad (p, chord):
 
 	"""Sustain gentle D-dorian harmony beneath both inverted lines."""
 
-	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
+	p.chord(chord, root=48, count=4, velocity=(46, 58), legato=0.92)
 
 
 if __name__ == "__main__":

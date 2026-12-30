@@ -25,26 +25,21 @@ subsequence.register_scale(
 	qualities=["major", "major", "diminished", "minor", "diminished", "augmented", "minor"],
 )
 
-MELODY_MOTIF = subsequence.Motif(
-	events=[
-		subsequence.MotifEvent(beat=b, pitch=subsequence.Degree(d), duration=dur, velocity=vel)
-		for b, d, dur, vel in zip(
-			[0.0, 0.5, 1.0, 2.0, 2.5, 3.0],
-			[1, 2, 3, 5, 6, 7],
-			[0.4, 0.4, 0.75, 0.4, 0.4, 0.75],
-			[90, 76, 84, 92, 78, 82],
-		)
-	],
+MELODY_MOTIF = subsequence.Motif.degrees(
+	[1, 2, 3, 5, 6, 7],
+	beats=[0.0, 0.5, 1.0, 2.0, 2.5, 3.0],
+	durations=[0.4, 0.4, 0.75, 0.4, 0.4, 0.75],
+	velocities=[90, 76, 84, 92, 78, 82],
 	length=4.0,
 )
 
 composition = subsequence.Composition(bpm=110, key="D", scale="dorian", seed=19)
 composition.form([
-	subsequence.Section("dorian", bars=3, energy=0.45, key="D", scale="dorian"),
-	subsequence.Section("phrygian", bars=3, energy=0.5, key="D", scale="phrygian"),
-	subsequence.Section("harmonic_minor", bars=3, energy=0.6, key="D", scale="harmonic_minor"),
-	subsequence.Section("melodic_minor", bars=3, energy=0.65, key="D", scale="melodic_minor"),
-	subsequence.Section("hijaz_custom", bars=4, energy=0.7, key="D", scale=HIJAZ_NAME),
+	subsequence.Section("dorian", bars=3, key="D", scale="dorian"),
+	subsequence.Section("phrygian", bars=3, key="D", scale="phrygian"),
+	subsequence.Section("harmonic_minor", bars=3, key="D", scale="harmonic_minor"),
+	subsequence.Section("melodic_minor", bars=3, key="D", scale="melodic_minor"),
+	subsequence.Section("hijaz_custom", bars=4, key="D", scale=HIJAZ_NAME),
 ], loop=True)
 composition.harmony(cycle_beats=4)
 composition.section_chords("dorian", subsequence.progression(["Dm7", "G7", "Dm7"], beats=4))
@@ -75,7 +70,10 @@ def drone (p):
 
 	"""Anchor all five modal colours over a gentle low D drone."""
 
-	p.note(50, beat=0.0, duration=3.8, velocity=(58, 68))
+	if p.cycle == 0:
+		p.drone(50, velocity=(58, 68))
+	elif p.cycle == 15:
+		p.drone_off(50)
 
 
 if __name__ == "__main__":

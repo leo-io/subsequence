@@ -16,7 +16,7 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 SEED = 42
 
 composition = subsequence.Composition(bpm=112, key="D", scale="dorian", seed=SEED)
-composition.harmony(progression=["Dm7", "G7", "Cmaj7", "Dm7"], cycle_beats=4)
+composition.harmony(progression=subsequence.Progression.generate(style="dorian_minor", bars=4, seed=SEED), cycle_beats=4)
 composition.form([
 	subsequence.Section("prime", bars=4, energy=0.50),
 	subsequence.Section("retrograde", bars=4, energy=0.72),
@@ -30,9 +30,8 @@ def pad (p, chord):
 
 	"""Sustained voice-led Dorian chords supporting the retrograde lead."""
 
-	energy = p.section.energy if p.section else 0.6
-	low = int(48 + energy * 12)
-	p.chord(chord, root=48, beat=0.0, duration=3.8, velocity=(low, low + 12), inversion=p.cycle % 2)
+	low = int(48 + p.energy * 12)
+	p.chord(chord, root=48, velocity=(low, low + 12), legato=0.9)
 
 
 @composition.pattern(channel=3, beats=4)

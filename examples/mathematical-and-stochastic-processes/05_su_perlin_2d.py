@@ -14,7 +14,6 @@ import subsequence.sequence_utils as su
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
-VOICE_PITCHES = [48, 55, 60, 63, 67, 72]
 SEED = 21
 
 # Horizontal spacing, vertical spacing, steps per bar, number of voices.
@@ -26,18 +25,20 @@ GRIDS = {
 }
 
 composition = subsequence.Composition(bpm=116, key="C", scale="minor", seed=SEED)
+composition.harmony(progression=["i", "VI", "III", "VII"], cycle_beats=4)
 composition.form([subsequence.Section(name, bars=4) for name in GRIDS], loop=True)
 
 
 @composition.pattern(channel=1, beats=4)
-def perlin_voices (p):
+def perlin_voices (p, chord):
 
-	"""Map each 2D Perlin row to a pitched chord voice's velocity curve."""
+	"""Map each 2D Perlin row to a spread chord voice's velocity curve."""
 
 	dx, dy, steps, voices = GRIDS[p.section.name]
 	start = p.section.bar * steps * dx
 	grid = su.perlin_2d_grid(start, 0.0, dx, dy, steps, voices, seed=SEED)
-	for pitch, row in zip(VOICE_PITCHES, grid):
+	voice_pitches = chord.tones(root=48, count=3) + chord.tones(root=60, count=3)
+	for pitch, row in zip(voice_pitches, grid):
 		p.sequence(range(steps), pitch, grid=steps, velocities=[round(42 + v * 70) for v in row], durations=0.72 * p.bar_beats / steps)
 
 

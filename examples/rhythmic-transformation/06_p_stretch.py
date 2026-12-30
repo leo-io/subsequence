@@ -18,7 +18,7 @@ ONSETS = [0.0, 1.0, 2.0, 3.0, 3.5]
 SEED = 42
 
 composition = subsequence.Composition(bpm=116, key="C", scale="major", seed=SEED)
-composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
+composition.harmony(progression=subsequence.Progression.generate(style="functional_major", bars=4, cadence="strong", seed=SEED), cycle_beats=4)
 composition.form([
 	subsequence.Section("prime", bars=4, energy=0.55),
 	subsequence.Section("diminution", bars=4, energy=0.80),
@@ -32,9 +32,8 @@ def pad (p, chord):
 
 	"""Voice-led chords providing steady harmonic time beneath the stretch."""
 
-	energy = p.section.energy if p.section else 0.6
-	low = int(48 + energy * 12)
-	p.chord(chord, root=48, beat=0.0, duration=3.8, velocity=(low, low + 12), inversion=p.cycle % 2)
+	low = int(48 + p.energy * 12)
+	p.chord(chord, root=48, velocity=(low, low + 12), legato=0.9)
 
 
 @composition.pattern(channel=3, beats=4)

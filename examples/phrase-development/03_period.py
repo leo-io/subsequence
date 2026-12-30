@@ -30,7 +30,15 @@ LEAD_CHANNEL = 1
 CHORD_CHANNEL = 2
 BASS_CHANNEL = 3
 
-MOTIF_ANT = subsequence.motif([3, 4, 5, 1, None, 6, 5, 4], length=8.0)
+MOTIF_ANT = subsequence.Motif.generate(
+	rhythm=[0.0, 1.0, 2.0, 3.0, 5.0, 6.0, 7.0],
+	length=8.0,
+	scale="major",
+	contour="arch",
+	cadence="open",
+	durations=0.85,
+	seed=42,
+)
 P_MOTIF_OPEN = subsequence.period(MOTIF_ANT, cadence="open", beats_per_bar=4.0)
 P_MOTIF_STRONG = subsequence.period(MOTIF_ANT, cadence="strong", beats_per_bar=4.0)
 
@@ -74,10 +82,7 @@ def period_lead (p):
 
 	if p.section is None:
 		return
-	phrase = PERIODS[p.section.name]
-	offset = p.section.bar * 4.0
-	bar_motif = phrase.flatten().slice(offset, offset + 4.0)
-	p.motif(bar_motif, root=65, velocity=(74, 92), fit=0.0)
+	p.phrase(PERIODS[p.section.name], root=65, velocity=(74, 92), fit=0.0, align="section")
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)

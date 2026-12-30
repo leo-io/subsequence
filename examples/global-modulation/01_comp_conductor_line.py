@@ -60,8 +60,7 @@ def eased_rise_voice (p, chord):
 
 	vel = _vel(p.signal("eased_rise"))
 	tones = chord.tones(root=72, count=3)
-	for i, beat in enumerate((0.5, 1.5, 2.5, 3.5)):
-		p.note(tones[i % len(tones)], beat=beat, duration=0.45, velocity=vel)
+	p.sequence([2, 6, 10, 14], tones, velocities=vel, durations=0.45, grid=16)
 
 
 if __name__ == "__main__":

@@ -14,7 +14,7 @@ import subsequence
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 composition = subsequence.Composition(bpm=108, key="C", scale="major", seed=42)
-composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
+composition.harmony(style="pop_major", cycle_beats=4, key_pull=0.4)
 
 
 @composition.pattern(channel=1, beats=4)
@@ -43,7 +43,7 @@ def pad (p, chord):
 
 	"""Sustain quiet unbent harmony framing the bent pedal tone."""
 
-	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
+	p.strum(chord, root=48, count=3, spacing=0.04, direction="low_to_high", velocity=(46, 58), legato=0.92)
 
 
 @composition.pattern(channel=3, beats=4)
@@ -51,7 +51,7 @@ def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(78, 90))
+	p.repeat(chord.bass_note(48, octave_offset=-1), spacing=2.0, velocity=(78, 90), duration=1.4)
 
 
 if __name__ == "__main__":

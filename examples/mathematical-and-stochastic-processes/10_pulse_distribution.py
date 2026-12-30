@@ -39,9 +39,8 @@ def pulse_demo (p):
 		pulses = (3, 5, 7)[p.cycle // 4]
 		seq = EUCLID[pulses] if p.cycle % 2 == 0 else BRES[pulses]
 		pitch = 36 if p.cycle % 2 == 0 else 38
-		for i, hit in enumerate(seq):
-			if hit:
-				p.note(pitch=pitch, beat=i * 0.25, velocity=(84, 102), duration=0.12)
+		steps = su.sequence_to_indices(seq)
+		p.hit_steps(pitch, steps, velocity=(84, 102), duration=0.12, grid=STEPS)
 	else:
 		assigned = W_UNDER if p.cycle < 14 else W_OVER
 		for i, voice_idx in enumerate(assigned):
@@ -63,9 +62,7 @@ def bass (p, chord):
 
 	pulses = (3, 5, 7)[min(2, p.cycle // 4)]
 	low = chord.bass_note(48, octave_offset=-1)
-	for i, hit in enumerate(EUCLID[pulses]):
-		if hit:
-			p.note(low, beat=i * 0.25, velocity=(78, 92), duration=0.22)
+	p.hit_steps(low, su.sequence_to_indices(EUCLID[pulses]), velocity=(78, 92), duration=0.22, grid=STEPS)
 
 
 if __name__ == "__main__":

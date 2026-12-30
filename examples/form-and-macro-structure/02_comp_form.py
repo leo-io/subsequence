@@ -1,8 +1,8 @@
-"""Didactic example 02 - comp.form end modes and weighted graph forms.
+"""Didactic example 02 - comp.form weighted graph transitions.
 
 Demonstrates ``Composition.form()`` running a weighted transition graph with
 ``start="intro"`` and form-level ``key="D", scale="dorian"`` defaults, paired
-with voice-led chords, bass, and energy-scaled melody.
+with voice-led chords, bass, and a five-note Euclidean melody.
 
 Renders 16 bars to ``02_comp_form.mid``.
 """
@@ -23,21 +23,19 @@ GRAPH = {
 	"chorus": (4, [("verse", 1)]),
 }
 
-MOTIF = subsequence.Motif(
-	[
-		subsequence.MotifEvent(0.0, subsequence.Degree(1), velocity=86, duration=0.75),
-		subsequence.MotifEvent(1.0, subsequence.Degree(3), velocity=78, duration=0.75),
-		subsequence.MotifEvent(2.0, subsequence.Degree(5), velocity=84, duration=0.75),
-		subsequence.MotifEvent(3.0, subsequence.Degree(4), velocity=76, duration=0.75),
-	],
-	length=4.0,
+MOTIF = subsequence.Motif.generate(
+	rhythm=subsequence.Motif.euclidean(5, 8, pitch=1, length=4.0).onsets(),
+	scale="dorian",
+	contour="arch",
+	durations=0.55,
+	seed=42,
 )
 
 composition = subsequence.Composition(bpm=120, key="C", scale="ionian", seed=42)
 composition.form(GRAPH, start="intro", key="D", scale="dorian")
-composition.section_chords("intro", ["i", "VII"])
-composition.section_chords("verse", ["i", "IV", "i", "VII"])
-composition.section_chords("chorus", ["III", "VII", "i", "IV"])
+composition.section_chords("intro", subsequence.Progression.generate(style="dorian_minor", bars=2, seed=41))
+composition.section_chords("verse", subsequence.Progression.generate(style="dorian_minor", bars=4, seed=42))
+composition.section_chords("chorus", subsequence.Progression.generate(style="dorian_minor", bars=4, seed=43))
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
@@ -45,8 +43,7 @@ def lead (p):
 
 	"""Play the motif inside the graph form's D-dorian tonal default."""
 
-	vel = round(64 + 28 * p.energy)
-	p.motif(MOTIF, root=60, velocity=(vel - 6, vel + 6), fit=0.0)
+	p.motif(MOTIF, root=60, velocity=(72, 84), fit=0.0)
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
@@ -60,9 +57,11 @@ def pad (p, chord):
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
 def bass (p, chord):
 
-	"""Anchor each bar with chord.bass_note()."""
+	"""Adapt Euclidean bass density to the active graph node."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
+	pulses_by_section = {"intro": 2, "verse": 3, "chorus": 5}
+	pulses = pulses_by_section.get(p.section.name if p.section else "intro", 2)
+	p.euclidean(chord.bass_note(48, octave_offset=-1), pulses, velocity=(78, 92), duration=0.45)
 
 
 if __name__ == "__main__":

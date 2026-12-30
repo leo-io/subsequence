@@ -19,7 +19,7 @@ LEAD_CHANNEL = 1
 PAD_CHANNEL = 2
 BASS_CHANNEL = 3
 SEED = 7
-PITCHES = [60, 62, 63, 65, 67, 70, 72]
+PITCHES = subsequence.scale_notes("C", "minor", low=60, high=72)
 
 composition = subsequence.Composition(bpm=116, key="C", scale="minor", seed=SEED)
 composition.form([
@@ -50,7 +50,7 @@ def pad (p, chord):
 
 	"""Sustain gentle C-minor harmony behind the Perlin contour."""
 
-	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
+	p.chord(chord, root=48, count=4, velocity=(46, 58), legato=0.92)
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)

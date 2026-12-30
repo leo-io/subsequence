@@ -13,6 +13,7 @@ Renders 16 bars to ``12_p_broken_chord.mid``.
 import pathlib
 
 import subsequence
+from subsequence import sequence_utils as su
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
@@ -42,7 +43,7 @@ def broken_chords (p, chord):
 	name = p.section.name if p.section is not None else "ascending"
 	order = ORDERS[0] if name in ("ascending", "inverted") else ORDERS[1]
 	inversion = 1 if name in ("inverted", "finale") else 0
-	spacing = 0.25 if p.cycle % 2 == 0 else 0.5
+	spacing = su.weighted_choice([(0.25, 2.0), (0.5, 1.0)], p.rng)
 
 	p.broken_chord(
 		chord,

@@ -19,7 +19,7 @@ SPREAD = {"fixed": 0, "subtle": 5, "wide": 24, "grouped": 8}
 
 composition = subsequence.Composition(bpm=112, key="C", scale="major", seed=42)
 composition.form([subsequence.Section(name, bars=4) for name in SPREAD], loop=True)
-composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
+composition.harmony(style="functional_major", cycle_beats=4)
 
 
 @composition.pattern(channel=1, beats=4)
@@ -42,7 +42,7 @@ def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
+	p.bresenham(chord.bass_note(48, octave_offset=-1), pulses=3, velocity=(80, 92), duration=0.45)
 
 
 if __name__ == "__main__":

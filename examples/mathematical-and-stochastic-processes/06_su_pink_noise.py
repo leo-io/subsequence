@@ -19,7 +19,7 @@ LEAD_CHANNEL = 1
 PAD_CHANNEL = 2
 BASS_CHANNEL = 3
 STEPS = 64
-PITCHES = [60, 62, 63, 65, 67, 70, 72]
+PITCHES = subsequence.scale_notes("C", "minor", low=60, high=72)
 
 SEQS: typing.Dict[str, typing.List[float]] = {
 	"shallow_sources": su.pink_noise(steps=STEPS, sources=2, seed=42),
@@ -52,7 +52,7 @@ def pad (p, chord):
 
 	"""Sustain gentle C-minor harmony beneath the 1/f line."""
 
-	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
+	p.strum(chord, root=48, count=3, spacing=0.04, direction="low_to_high", velocity=(46, 58), legato=0.92)
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
@@ -60,7 +60,7 @@ def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
+	p.repeat(chord.bass_note(48, octave_offset=-1), spacing=2.0, velocity=(80, 92), duration=1.2)
 
 
 if __name__ == "__main__":

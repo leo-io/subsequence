@@ -18,7 +18,7 @@ LEAD_CHANNEL = 1
 PAD_CHANNEL = 2
 BASS_CHANNEL = 3
 SEED = 77
-POOL = [60, 62, 63, 65, 67, 68, 70]
+POOL = subsequence.scale_notes("C", "minor", low=60, high=70)
 
 composition = subsequence.Composition(bpm=112, key="C", scale="minor", seed=SEED)
 composition.form([
@@ -64,7 +64,7 @@ def pad (p, chord):
 
 	"""Sustain gentle C-minor harmony beneath the Recaman line."""
 
-	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
+	p.broken_chord(chord, root=48, order=[0, 1, 2], spacing=1.0, velocity=(46, 58), duration=1.2)
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
@@ -72,7 +72,7 @@ def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
+	p.euclidean(chord.bass_note(48, octave_offset=-1), pulses=3, velocity=(80, 92), duration=0.45)
 
 
 if __name__ == "__main__":

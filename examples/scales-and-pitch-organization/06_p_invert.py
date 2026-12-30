@@ -45,7 +45,7 @@ composition.form([
 	subsequence.Section("restored", bars=4),
 	subsequence.Section("mirror_dialogue", bars=4),
 ], loop=True)
-composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
+composition.harmony(progression=["Imaj7", "vi7", "IVmaj7", "V7"], cycle_beats=4)
 
 
 @composition.pattern(channel=PHRASE_CHANNEL, beats=4)

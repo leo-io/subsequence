@@ -48,7 +48,7 @@ def pad (p, chord):
 
 	"""Sustain gentle C-major chords beneath both phrase layers."""
 
-	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
+	p.chord(chord, root=48, count=4, velocity=(46, 58), legato=0.92)
 
 
 if __name__ == "__main__":

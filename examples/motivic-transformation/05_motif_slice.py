@@ -20,12 +20,14 @@ BASS_CHANNEL = 3
 composition = subsequence.Composition(bpm=114, key="E", scale="minor", seed=42)
 composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.25)
 
-SOURCE = subsequence.Motif.degrees(
-	[1, 3, 5, 6, 5, 4, 2],
-	beats=[0.0, 0.75, 1.5, 2.0, 2.5, 3.0, 3.5],
+SOURCE = subsequence.Motif.generate(
+	rhythm=[0.0, 0.75, 1.5, 2.0, 2.5, 3.0, 3.5],
+	length=4.0,
+	scale="minor",
+	contour="arch",
 	velocities=[92, 76, 84, 98, 82, 74, 80],
 	durations=[0.6, 0.5, 0.45, 0.45, 0.4, 0.4, 0.45],
-	length=4.0,
+	seed=42,
 )
 FIRST_HALF = SOURCE.slice(0.0, 2.0)
 SECOND_HALF = SOURCE.slice(2.0, 4.0)
@@ -53,7 +55,7 @@ def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
+	p.bresenham(chord.bass_note(48, octave_offset=-1), pulses=3, velocity=(80, 92), duration=0.45)
 
 
 if __name__ == "__main__":

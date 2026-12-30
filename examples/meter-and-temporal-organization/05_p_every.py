@@ -13,7 +13,7 @@ import subsequence
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 composition = subsequence.Composition(bpm=120, time_signature=(4, 4), key="C", scale="major", seed=42)
-composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
+composition.harmony(style="functional_major", cycle_beats=4)
 
 
 def _place_motif (p: subsequence.PatternBuilder, chord: subsequence.Chord, root: int) -> None:

@@ -40,7 +40,7 @@ composition.form([
 	subsequence.Section("swell", bars=4),
 	subsequence.Section("decay", bars=4),
 ], loop=True)
-composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
+composition.harmony(style="functional_major", cycle_beats=4)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
@@ -63,7 +63,7 @@ def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
+	p.euclidean(chord.bass_note(48, octave_offset=-1), pulses=3, velocity=(80, 92), duration=0.45)
 
 
 if __name__ == "__main__":

@@ -53,17 +53,24 @@ def hats (p):
 	p.hit_steps("hi_hat_closed", range(0, 16, 2), velocity=(60, 76), duration=0.1)
 
 
+FILL_TOMS = ["high_tom", "high_mid_tom", "low_mid_tom", "low_tom"]
+TOM_FILL = subsequence.Motif(
+	[
+		subsequence.MotifEvent(beat, FILL_TOMS[min(len(FILL_TOMS) - 1, i // 2)], velocity=76 + i * 5, duration=dur)
+		for i, (beat, dur) in enumerate([
+			(0.0, 0.2), (0.5, 0.2), (1.0, 0.2), (1.5, 0.15),
+			(2.0, 0.2), (2.25, 0.15), (2.75, 0.2), (3.5, 0.25),
+		])
+	],
+	length=4.0,
+)
+
+
 def tom_fill (p: subsequence.PatternBuilder) -> None:
 
-	"""One-bar descending tom fill entering the drop."""
+	"""One-bar descending tom fill motif entering the drop."""
 
-	p.sequence(
-		steps=[0, 2, 4, 6, 8, 10, 12, 14],
-		pitches=["high_tom", "high_tom", "high_mid_tom", "high_mid_tom", "low_mid_tom", "low_mid_tom", "low_tom", "low_tom"],
-		grid=16,
-		velocities=(82, 104),
-		durations=0.2,
-	)
+	p.motif(TOM_FILL)
 
 
 def cue_sheet (p: object) -> None:

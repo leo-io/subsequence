@@ -40,9 +40,12 @@ def tom_fill (p: subsequence.PatternBuilder) -> None:
 
 	"""Descending one-bar tom fill executed once on the next bar boundary."""
 
+	toms = ["high_tom", "high_mid_tom", "low_mid_tom", "low_tom"]
+	steps = range(0, 16, 2)
+	pitches = [toms[min(len(toms) - 1, i * len(toms) // len(steps))] for i in range(len(steps))]
 	p.sequence(
-		steps=[0, 2, 4, 6, 8, 10, 12, 14],
-		pitches=["high_tom", "high_tom", "high_mid_tom", "high_mid_tom", "low_mid_tom", "low_mid_tom", "low_tom", "low_tom"],
+		steps=steps,
+		pitches=pitches,
 		grid=16,
 		velocities=(82, 104),
 		durations=0.2,

@@ -23,8 +23,8 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 GRID = 16
 SWING_GROOVE = subsequence.Groove.swing(percent=57)
 
-STRAIGHT_STEPS = [0, 4, 8, 12]
-SYNCOPATED_STEPS = [1, 3, 6, 9, 11, 14]
+STRAIGHT_STEPS = su.sequence_to_indices(su.generate_euclidean_sequence(GRID, 4))
+SYNCOPATED_STEPS = su.sequence_to_indices(su.displace(su.generate_bresenham_sequence(GRID, 6), 1))
 
 composition = subsequence.Composition(bpm=118, key="E", scale="minor", seed=42)
 composition.harmony(progression=["Em7", "Cmaj7", "Am7", "B7"], cycle_beats=8)

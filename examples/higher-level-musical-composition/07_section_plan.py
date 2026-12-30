@@ -20,10 +20,10 @@ BASS_CHANNEL = 3
 SEED = 7
 composition = subsequence.Composition(bpm=108, key="C", scale="major", seed=SEED)
 composition.form(subsequence.Form([
-	subsequence.Section("intro", bars=2, energy=0.25),
-	subsequence.Section("theme", bars=4, energy=0.55),
-	subsequence.Section("climax", bars=6, energy=0.95),
-	subsequence.Section("coda", bars=4, energy=0.30),
+	subsequence.Section("intro", bars=2),
+	subsequence.Section("theme", bars=4),
+	subsequence.Section("climax", bars=6),
+	subsequence.Section("coda", bars=4),
 ]))
 composition.conductor.line("intensity_rise", start_val=0.2, end_val=1.0, duration_beats=40.0, start_beat=0.0)
 composition.conductor.line("intensity_fall", start_val=1.0, end_val=0.25, duration_beats=24.0, start_beat=40.0)

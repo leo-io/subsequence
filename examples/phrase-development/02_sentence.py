@@ -28,7 +28,15 @@ LEAD_CHANNEL = 1
 CHORD_CHANNEL = 2
 BASS_CHANNEL = 3
 
-IDEA = subsequence.motif([5, 6, 5, 3, None, 1, 2, 3], beats=[0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5], length=4.0)
+IDEA = subsequence.Motif.generate(
+	rhythm=[0.0, 0.5, 1.0, 1.5, 2.5, 3.0, 3.5],
+	length=4.0,
+	scale="major",
+	contour="arch",
+	pins={1: 5},
+	durations=0.45,
+	seed=11,
+)
 SENT_OPEN_4 = subsequence.sentence(IDEA, bars=4, cadence="open", seed=11, beats_per_bar=4.0)
 SENT_STRONG_4 = subsequence.sentence(IDEA, bars=4, cadence="strong", seed=11, beats_per_bar=4.0)
 SENT_OPEN_8 = subsequence.sentence(IDEA, bars=8, cadence="open", seed=11, beats_per_bar=4.0)
@@ -67,10 +75,7 @@ def sentence_lead (p):
 
 	if p.section is None:
 		return
-	phrase = SENTENCES[p.section.name]
-	offset = p.section.bar * 4.0
-	bar_motif = phrase.flatten().slice(offset, offset + 4.0)
-	p.motif(bar_motif, root=67, velocity=(74, 92), fit=0.0)
+	p.phrase(SENTENCES[p.section.name], root=67, velocity=(74, 92), fit=0.0, align="section")
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)

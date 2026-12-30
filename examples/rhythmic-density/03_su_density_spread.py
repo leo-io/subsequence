@@ -15,7 +15,7 @@ su = subsequence.sequence_utils
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
-VALUES = [0.2, 0.5, 0.8] * 5 + [0.5]
+VALUES = su.perlin_1d_sequence(0.0, 0.35, 16, seed=42)
 AMOUNTS = [0.25, 0.5, 0.75]
 
 composition = subsequence.Composition(bpm=112, key="F", scale="major", seed=42)
@@ -61,7 +61,7 @@ def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
+	p.bresenham(chord.bass_note(48, octave_offset=-1), pulses=3, velocity=(80, 92), duration=0.45)
 
 
 if __name__ == "__main__":

@@ -31,10 +31,10 @@ LEAD_STATE = subsequence.MelodicState(key="C", mode="ionian", low=67, high=84, c
 
 composition = subsequence.Composition(bpm=112, key="C", scale="ionian", seed=42)
 composition.form([
-	subsequence.Section("baseline", bars=4, energy=0.45),
-	subsequence.Section("borrow_iv", bars=4, energy=0.55),
-	subsequence.Section("borrow_iv_vi", bars=4, energy=0.65),
-	subsequence.Section("return_home", bars=4, energy=0.5),
+	subsequence.Section("baseline", bars=4),
+	subsequence.Section("borrow_iv", bars=4),
+	subsequence.Section("borrow_iv_vi", bars=4),
+	subsequence.Section("return_home", bars=4),
 ], loop=True)
 composition.harmony(cycle_beats=4)
 composition.section_chords("baseline", BASELINE)

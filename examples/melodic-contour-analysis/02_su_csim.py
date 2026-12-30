@@ -38,7 +38,7 @@ ONSETS: Tuple[float, ...] = (0.0, 1.0, 2.0)
 DURATIONS: Tuple[float, ...] = (0.85, 0.85, 1.5)
 
 composition = subsequence.Composition(bpm=108, key="C", scale="major", seed=42)
-composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
+composition.harmony(style="functional_major", cycle_beats=4, key_pull=0.3)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
@@ -59,7 +59,7 @@ def pad (p, chord):
 
 	"""Sustain gentle harmony framing each contour comparison."""
 
-	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
+	p.broken_chord(chord, root=48, order=[0, 1, 2], spacing=1.0, velocity=(46, 58), duration=1.2)
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)

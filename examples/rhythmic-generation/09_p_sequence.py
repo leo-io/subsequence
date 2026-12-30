@@ -21,7 +21,7 @@ DURATIONS_4 = [0.08, 0.16, 0.24, 0.4]
 SEED = 42
 
 composition = subsequence.Composition(bpm=118, key="C", scale="minor", seed=SEED)
-composition.harmony(progression=["Cm7", "Abmaj7", "Fm7", "Bb7"], cycle_beats=4)
+composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.45)
 composition.form([
 	subsequence.Section("grid16", bars=4, energy=0.50),
 	subsequence.Section("grid8", bars=4, energy=0.70),
@@ -35,9 +35,8 @@ def pad (p, chord):
 
 	"""Voice-led chords supporting the polymetric sequence."""
 
-	energy = p.section.energy if p.section else 0.6
-	low = int(48 + energy * 12)
-	p.chord(chord, root=48, beat=0.0, duration=3.7, velocity=(low, low + 12), inversion=p.cycle % 2)
+	low = int(48 + p.energy * 12)
+	p.chord(chord, root=48, velocity=(low, low + 12), legato=0.9)
 
 
 @composition.pattern(channel=3, beats=4)

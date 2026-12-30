@@ -8,8 +8,10 @@ Renders 16 bars to ``03_p_branch.mid``.
 """
 
 import pathlib
+import random
 
 import subsequence
+from subsequence import sequence_utils as su
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
@@ -17,7 +19,14 @@ LEAD_CHANNEL = 1
 PAD_CHANNEL = 2
 BASS_CHANNEL = 3
 SEED = 44
-TRUNK = [60, 63, 67, 70, 72, 67, 63, 65]
+SCALE = subsequence.scale_notes("C", "minor", low=60, high=73)
+_WALK_RNG = random.Random(SEED)
+_idx = 0
+TRUNK = [SCALE[_idx]]
+for _ in range(7):
+	_step = su.weighted_choice([(-2, 1.0), (-1, 3.0), (1, 3.0), (2, 1.0)], _WALK_RNG)
+	_idx = max(0, min(len(SCALE) - 1, _idx + _step))
+	TRUNK.append(SCALE[_idx])
 
 composition = subsequence.Composition(bpm=112, key="C", scale="minor", seed=SEED)
 composition.form([
@@ -48,7 +57,7 @@ def pad (p, chord):
 
 	"""Sustain gentle C-minor chords beneath the branching variations."""
 
-	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
+	p.strum(chord, root=48, count=4, spacing=0.06, direction="high_to_low", velocity=(44, 56), legato=0.88)
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
@@ -56,7 +65,7 @@ def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
+	p.bresenham(chord.bass_note(48, octave_offset=-1), pulses=3, velocity=(80, 92), duration=0.45)
 
 
 if __name__ == "__main__":

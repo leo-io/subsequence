@@ -19,12 +19,27 @@ LABEL_CHANNEL = 2
 WALTZ_CHANNEL = 3
 BASS_CHANNEL = 4
 
-CELL = subsequence.motif([1, 2, 3, 5, 3, 2, 1, None], beats=[0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5], length=4.0)
+CELL = subsequence.Motif.generate(
+	rhythm=[0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0],
+	length=4.0,
+	scale="major",
+	contour="arch",
+	pins={1: 1},
+	end_on=1,
+	seed=11,
+)
 CR_4 = subsequence.Phrase.develop(CELL, bars=4, plan="call_response", seed=11)
 CR_8 = subsequence.Phrase.develop(CELL, bars=8, plan="call_response", seed=11)
 AABA = subsequence.Phrase.develop(CELL, bars=4, plan=["a", "a", "b", "a"], seed=11)
 
-WALTZ_CELL = subsequence.motif([5, 3, 1, 2, 3, None], beats=[0.0, 0.5, 1.0, 1.5, 2.0, 2.5], length=3.0)
+WALTZ_CELL = subsequence.Motif.generate(
+	rhythm=[0.0, 0.5, 1.0, 1.5, 2.0],
+	length=3.0,
+	scale="major",
+	contour="valley",
+	pins={1: 5},
+	seed=23,
+)
 WALTZ_PHRASE = subsequence.Phrase.develop(WALTZ_CELL, bars=4, plan=["a", "a", "b", "a"], seed=23, beats_per_bar=3.0)
 
 composition = subsequence.Composition(bpm=116, key="C", scale="major", seed=42)
@@ -65,7 +80,7 @@ def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
+	p.repeat(chord.bass_note(48, octave_offset=-1), spacing=2.0, velocity=(80, 92), duration=1.2)
 
 
 if __name__ == "__main__":

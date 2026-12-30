@@ -70,7 +70,7 @@ def bass (p, chord):
 
 	"""Ground the source and captured replay with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(78, 90))
+	p.repeat(chord.bass_note(48, octave_offset=-1), spacing=1.0, velocity=(76, 88), duration=0.55)
 
 
 if __name__ == "__main__":

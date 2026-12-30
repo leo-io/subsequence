@@ -23,20 +23,17 @@ FORM = subsequence.Form([
 	subsequence.Section("a", 4, energy=0.72, key="G", scale="lydian"),
 ], key="C", scale="ionian")
 
-LEAD_MOTIF = subsequence.Motif(
-	[
-		subsequence.MotifEvent(0.0, subsequence.Degree(1), velocity=84, duration=0.8),
-		subsequence.MotifEvent(1.0, subsequence.Degree(3), velocity=80, duration=0.8),
-		subsequence.MotifEvent(2.0, subsequence.Degree(5), velocity=88, duration=0.8),
-		subsequence.MotifEvent(3.0, subsequence.Degree(6), velocity=82, duration=0.8),
-	],
-	length=4.0,
+LEAD_MOTIF = subsequence.Motif.generate(
+	rhythm=subsequence.Motif.euclidean(5, 8, pitch=1, length=4.0).onsets(),
+	contour="ascending",
+	durations=0.55,
+	seed=101,
 )
 
 composition = subsequence.Composition(bpm=112, key="C", scale="ionian", seed=101)
 composition.form(FORM, at_end="stop")
-composition.section_chords("a", ["I", "vi", "IV", "V"])
-composition.section_chords("b", ["i", "IV", "i", "VII"])
+composition.section_chords("a", subsequence.Progression.generate(style="functional_major", bars=4, cadence="strong", seed=101))
+composition.section_chords("b", subsequence.Progression.generate(style="dorian_minor", bars=4, seed=102))
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
@@ -60,11 +57,14 @@ def pad (p, chord):
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
 def bass (p, chord):
 
-	"""Anchor each section chord with chord.bass_note()."""
+	"""Scale bass density, velocity, and articulation from p.energy."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(78, 90))
+	pulses = 2 if p.energy < 0.5 else (3 if p.energy < 0.8 else 5)
+	vel = round(68 + 28 * p.energy)
+	dur = round(0.85 - 0.35 * p.energy, 2)
+	p.euclidean(chord.bass_note(48, octave_offset=-1), pulses, velocity=(vel - 6, vel + 6), duration=dur)
 
 
 if __name__ == "__main__":
 
-	composition.render(bars=16, filename=OUTPUT_MIDI, split_channels=False)
+	composition.render(bars=FORM.bars, filename=OUTPUT_MIDI, split_channels=False)

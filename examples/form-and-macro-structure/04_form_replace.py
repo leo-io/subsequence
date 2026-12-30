@@ -17,43 +17,42 @@ LEAD_CHANNEL = 1
 CHORD_CHANNEL = 2
 BASS_CHANNEL = 3
 
-F1 = subsequence.Form([
+ORIGINAL_FORM = subsequence.Form([
 	subsequence.Section("intro", 4, energy=0.3),
 	subsequence.Section("verse", 6, energy=0.5),
 	subsequence.Section("chorus", 6, energy=0.8),
 ])
-F4 = (
-	F1
+EDITED_FORM = (
+	ORIGINAL_FORM
 	.replace(2, bars=8)
 	.insert(2, subsequence.Section("break", 2, energy=0.25))
 	.with_energy({"verse": 0.4, "chorus": 0.95})
 )
 
 composition = subsequence.Composition(bpm=118, key="C", scale="ionian", seed=21)
-composition.form(F4, at_end="stop")
-composition.section_chords("intro", ["I", "IV"])
-composition.section_chords("break", ["vi", "IV"])
-composition.section_chords("verse", ["I", "V", "vi", "IV"])
-composition.section_chords("chorus", ["IV", "V", "I", "vi"])
+composition.form(EDITED_FORM, at_end="stop")
+SECTION_BARS = {sec.name: sec.bars for sec in EDITED_FORM.sections}
+composition.section_chords("intro", subsequence.Progression.generate(style="functional_major", bars=SECTION_BARS["intro"], cadence="open", seed=21))
+composition.section_chords("break", subsequence.Progression.generate(style="functional_major", bars=SECTION_BARS["break"], cadence="open", seed=22))
+composition.section_chords("verse", subsequence.Progression.generate(style="functional_major", bars=SECTION_BARS["verse"], cadence="open", seed=23))
+composition.section_chords("chorus", subsequence.Progression.generate(style="functional_major", bars=SECTION_BARS["chorus"], cadence="strong", seed=24))
 
-MOTIF = subsequence.Motif(
-	[
-		subsequence.MotifEvent(0.0, subsequence.Degree(1), velocity=82, duration=0.8),
-		subsequence.MotifEvent(1.0, subsequence.Degree(3), velocity=78, duration=0.8),
-		subsequence.MotifEvent(2.0, subsequence.Degree(5), velocity=86, duration=0.8),
-		subsequence.MotifEvent(3.0, subsequence.Degree(3), velocity=76, duration=0.8),
-	],
-	length=4.0,
+MOTIF = subsequence.Motif.generate(
+	rhythm=subsequence.Motif.euclidean(5, 8, pitch=1, length=4.0).onsets(),
+	scale="ionian",
+	contour="arch",
+	durations=0.55,
+	seed=21,
 )
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
 def lead (p):
 
-	"""Scale velocity from each edited section's energy payload."""
+	"""Scale motif accents from each edited section's energy payload."""
 
-	vel = round(54 + 44 * p.energy)
-	p.motif(MOTIF, root=60, velocity=(vel - 6, vel + 6), fit=0.0)
+	p.motif(MOTIF, root=60, fit=0.0)
+	p.scale_velocities([0.6 + 0.5 * p.energy])
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
@@ -68,11 +67,14 @@ def pad (p, chord):
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
 def bass (p, chord):
 
-	"""Anchor each bar with chord.bass_note()."""
+	"""Adapt bass density and articulation to energy and section progress."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(78, 90))
+	progress = p.section.progress if p.section else 0.0
+	pulses = 2 + round(p.energy * 2 + progress)
+	dur = round(0.9 - 0.4 * p.energy, 2)
+	p.euclidean(chord.bass_note(48, octave_offset=-1), min(pulses, 6), velocity=(76, 92), duration=dur)
 
 
 if __name__ == "__main__":
 
-	composition.render(bars=F4.bars, filename=OUTPUT_MIDI, split_channels=False)
+	composition.render(bars=EDITED_FORM.bars, filename=OUTPUT_MIDI, split_channels=False)

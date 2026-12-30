@@ -17,12 +17,15 @@ ORIGINAL_CHANNEL = 1
 REROLLED_CHANNEL = 2
 CHORD_CHANNEL = 3
 
-CELL = subsequence.motif(
-	[1, 2, 3, 5, 4, 3],
-	beats=[0.0, 0.5, 1.0, 2.0, 2.5, 3.0],
+CELL = subsequence.Motif.generate(
+	rhythm=[0.0, 0.5, 1.0, 2.0, 2.5, 3.0],
+	length=4.0,
+	scale="dorian",
+	contour="arch",
+	pins={1: 1, 4: 5},
 	velocities=[94, 76, 82, 90, 74, 86],
 	durations=[0.4, 0.4, 0.8, 0.4, 0.4, 0.8],
-	length=4.0,
+	seed=11,
 )
 BASE = subsequence.Phrase.develop(CELL, bars=4, plan=["a", "a", "b", "a"], seed=11)
 REROLLED_BAR2 = BASE.reroll(bar=2, seed=99)
@@ -58,7 +61,7 @@ def pad (p, chord):
 
 	"""Sustain gentle D-dorian chords framing the rerolled variants."""
 
-	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
+	p.strum(chord, root=48, count=4, spacing=0.06, direction="high_to_low", velocity=(44, 56), legato=0.88)
 
 
 if __name__ == "__main__":

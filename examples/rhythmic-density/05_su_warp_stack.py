@@ -15,8 +15,8 @@ su = subsequence.sequence_utils
 
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
-BASE_LIST = [0.2, 0.4, 0.6, 0.8] * 4
-ENVELOPE = [0.35, 0.5, 0.65, 0.8] * 4
+BASE_LIST = su.build_metric_weights(grid=16)
+ENVELOPE = su.pink_noise(16, seed=7)
 STACKS = [[0.25, 0.75], [0.75, 0.25], [0.5], []]
 
 composition = subsequence.Composition(bpm=122, key="E", scale="minor", seed=42)
@@ -40,7 +40,7 @@ def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
+	p.broken_chord(chord, root=36, order=[0, 2, 1, 2], spacing=1.0, duration=0.65, velocity=(78, 90))
 
 
 @composition.pattern(channel=10, beats=4)

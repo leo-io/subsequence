@@ -16,17 +16,18 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 LEAD_CHANNEL = 1
 CHORD_CHANNEL = 2
 
-VERSE_DEFAULT = subsequence.Motif([
-	subsequence.MotifEvent(0.0, subsequence.Degree(1), velocity=68, duration=0.8),
-	subsequence.MotifEvent(2.0, subsequence.Degree(3), velocity=64, duration=0.8),
-], length=4.0)
-VERSE_LEAD = subsequence.Motif([
-	subsequence.MotifEvent(0.0, subsequence.Degree(1), velocity=86, duration=0.5),
-	subsequence.MotifEvent(1.0, subsequence.Degree(3), velocity=80, duration=0.5),
-	subsequence.MotifEvent(2.0, subsequence.Degree(5), velocity=88, duration=0.5),
-	subsequence.MotifEvent(3.0, subsequence.Degree(3), velocity=78, duration=0.5),
-], length=4.0)
-CHORUS_PHRASE = VERSE_LEAD.transpose(steps=2) + VERSE_LEAD.transpose(steps=4)
+VERSE_DEFAULT = subsequence.Motif.generate(
+	rhythm=[0, 2], scale="minor",
+	durations=0.8, seed=78,
+)
+VERSE_LEAD = subsequence.Motif.generate(
+	rhythm=subsequence.Motif.euclidean(5, 8, pitch=1, length=4.0).onsets(),
+	scale="minor",
+	contour="arch",
+	durations=0.5,
+	seed=77,
+)
+CHORUS_PHRASE = VERSE_LEAD.vary(notes=2, seed=79) + VERSE_LEAD.answer(to=1)
 
 composition = subsequence.Composition(bpm=118, key="A", scale="minor", seed=77)
 composition.form([
@@ -34,9 +35,9 @@ composition.form([
 	subsequence.Section("chorus", 8, energy=0.85),
 	subsequence.Section("break", 4, energy=0.3),
 ], at_end="stop")
-composition.section_chords("verse", ["i", "VII"])
-composition.section_chords("chorus", ["VI", "VII", "i", "i"])
-composition.section_chords("break", ["iv", "V"])
+composition.section_chords("verse", subsequence.Progression.generate(style="aeolian_minor", bars=4, cadence="open", seed=77))
+composition.section_chords("chorus", subsequence.Progression.generate(style="aeolian_minor", bars=4, cadence="strong", seed=78))
+composition.section_chords("break", subsequence.Progression.generate(style="aeolian_minor", bars=2, cadence="open", seed=79))
 composition.section_motifs("verse", VERSE_DEFAULT)
 composition.section_motifs("verse", VERSE_LEAD, part="lead")
 composition.section_motifs("chorus", CHORUS_PHRASE, part="lead")
@@ -47,26 +48,28 @@ def dispatch_pattern (p):
 
 	"""Read lead and default bindings, resting cleanly during unbound 'break'."""
 
+	vel = round(62 + 32 * p.energy)
 	default = p.section_motif()
 	if default is not None:
-		p.motif(default, root=48, fit=0.0)
+		p.motif(default, root=48, velocity=(vel - 14, vel - 4), fit=0.0)
 
 	m = p.section_motif("lead")
 	if m is None:
 		return
 
 	if isinstance(m, subsequence.Phrase):
-		p.phrase(m, root=60, fit=0.0)
+		p.phrase(m, root=60, velocity=(vel - 6, vel + 6), fit=0.0)
 	else:
-		p.motif(m, root=60, fit=0.0)
+		p.motif(m, root=60, velocity=(vel - 6, vel + 6), fit=0.0)
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4, voice_leading=True)
 def pad (p, chord):
 
-	"""Hold gentle A-minor harmony across all three sections."""
+	"""Hold gentle A-minor harmony scaled by p.energy across all three sections."""
 
-	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
+	vel = round(38 + 26 * p.energy)
+	p.chord(chord, root=48, count=3, velocity=(vel - 6, vel + 6), legato=0.92)
 
 
 if __name__ == "__main__":

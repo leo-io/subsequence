@@ -26,14 +26,12 @@ GRAPH = {
 	"bridge": (4, [("chorus", 1)]),
 }
 
-MOTIF = subsequence.Motif(
-	[
-		subsequence.MotifEvent(0.0, subsequence.Degree(1), velocity=84, duration=0.8),
-		subsequence.MotifEvent(1.0, subsequence.Degree(3), velocity=80, duration=0.8),
-		subsequence.MotifEvent(2.0, subsequence.Degree(5), velocity=88, duration=0.8),
-		subsequence.MotifEvent(3.0, subsequence.Degree(4), velocity=78, duration=0.8),
-	],
-	length=4.0,
+MOTIF = subsequence.Motif.generate(
+	rhythm=subsequence.Motif.euclidean(5, 8, pitch=1, length=4.0).onsets(),
+	scale="minor",
+	contour="arch",
+	durations=0.55,
+	seed=99,
 )
 
 composition = subsequence.Composition(bpm=118, key="A", scale="minor", seed=99)
@@ -41,16 +39,29 @@ composition.form(GRAPH, start="intro")
 
 FROZEN_FORM = composition.form_freeze(sections=4)
 
-composition.section_chords("intro", ["i", "VI"])
-composition.section_chords("verse", ["i", "iv", "VII", "III"])
-composition.section_chords("chorus", ["VI", "VII", "i", "i"])
-composition.section_chords("bridge", ["iv", "V", "iv", "V"])
+SECTION_PROGRESSIONS = {}
+for idx, sec in enumerate(FROZEN_FORM.sections):
+	if sec.name not in SECTION_PROGRESSIONS:
+		cadence = "strong" if sec.name == "chorus" else "open"
+		prog = subsequence.Progression.generate(
+			style="aeolian_minor",
+			bars=sec.bars,
+			cadence=cadence,
+			seed=99 + idx,
+		)
+		SECTION_PROGRESSIONS[sec.name] = prog
+		composition.section_chords(sec.name, prog)
+for idx, (name, (bars, _)) in enumerate(GRAPH.items()):
+	if name not in SECTION_PROGRESSIONS:
+		prog = subsequence.Progression.generate(style="aeolian_minor", bars=bars, cadence="open", seed=150 + idx)
+		SECTION_PROGRESSIONS[name] = prog
+		composition.section_chords(name, prog)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)
 def lead (p):
 
-	"""Play the four-note motif over the current section."""
+	"""Play the five-note Euclidean motif over the current section."""
 
 	p.motif(MOTIF, root=60, velocity=(70, 88), fit=0.0)
 
@@ -66,9 +77,14 @@ def pad (p, chord):
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
 def bass (p, chord):
 
-	"""Anchor each bar with chord.bass_note()."""
+	"""Anchor each bar and anticipate the next chord with an approach note."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
+	root = chord.bass_note(48, octave_offset=-1)
+	p.note(root, beat=0.0, duration=2.4, velocity=(80, 92))
+	next_chord = p.harmony.next_chord if p.harmony is not None and p.harmony.next_chord is not None else chord
+	next_root = next_chord.bass_note(48, octave_offset=-1)
+	approach = next_root - 1 if next_root >= root else next_root + 1
+	p.note(approach, beat=3.5, duration=0.45, velocity=(70, 82))
 
 
 if __name__ == "__main__":

@@ -68,7 +68,7 @@ def lead (p):
 
 	"""Play the cadence's melodic close (fit=0.0 preserves close_degree)."""
 
-	if p.section is not None and p.section.bar == p.section.bars - 1:
+	if p.section is not None and p.section.last_bar:
 		close_info = subsequence.cadences.cadence_formula(p.section.name)
 		vel_boost = 1.0 if close_info.close_degree == 1 else 0.92
 		p.motif(CLOSES[p.section.name], root=72, fit=0.0).scale_velocities([vel_boost])

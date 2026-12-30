@@ -62,7 +62,7 @@ def pad (p, chord):
 
 	"""Sustain gentle D-minor harmony tying both lines together."""
 
-	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
+	p.strum(chord, root=48, count=3, spacing=0.04, direction="low_to_high", velocity=(46, 58), legato=0.92)
 
 
 if __name__ == "__main__":

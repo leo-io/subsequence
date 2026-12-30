@@ -22,7 +22,7 @@ INFERRED_GROOVE = subsequence.Groove.from_agr(AGR_PATH)
 EXPLICIT_GROOVE = subsequence.Groove.from_agr(AGR_PATH, grid=0.25)
 
 composition = subsequence.Composition(bpm=116, key="C", scale="major", seed=42)
-composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
+composition.harmony(style="functional_major", cycle_beats=4)
 
 
 @composition.pattern(channel=DRUM_CHANNEL, beats=4)

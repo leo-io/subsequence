@@ -34,10 +34,25 @@ composition.form([
 	subsequence.Section("second_inv", bars=4),
 ], loop=True)
 composition.harmony(cycle_beats=4)
-composition.section_chords("root_pos", BASE.inversions(0))
-composition.section_chords("first_inv", BASE.inversions(1))
-composition.section_chords("cycling_inv", BASE.inversions([0, 1, 2]))
-composition.section_chords("second_inv", BASE.inversions(2))
+SECTION_PROGS = {
+	"root_pos": BASE.inversions(0),
+	"first_inv": BASE.inversions(1),
+	"cycling_inv": BASE.inversions([0, 1, 2]),
+	"second_inv": BASE.inversions(2),
+}
+for name, prog in SECTION_PROGS.items():
+	composition.section_chords(name, prog)
+
+
+def _current_inversion (p) -> int:
+
+	"""Read the active inversion from the section's resolved progression span."""
+
+	if p.section is None:
+		return 0
+	prog = SECTION_PROGS[p.section.name]
+	span = prog.spans[p.section.bar % len(prog.spans)]
+	return span.inversion if span.inversion is not None else 0
 
 
 @composition.pattern(channel=CHORD_CHANNEL, beats=4)
@@ -45,10 +60,7 @@ def inverted_chords (p, chord):
 
 	"""Play the bound progression chord with dynamic velocity and release."""
 
-	section_name = p.section.name if p.section is not None else "root_pos"
-	inv_map = {"root_pos": 0, "first_inv": 1, "cycling_inv": p.cycle % 3, "second_inv": 2}
-	inv = inv_map[section_name]
-	p.chord(chord, root=60, inversion=inv, velocity=(68, 86), legato=0.86)
+	p.chord(chord, root=60, inversion=_current_inversion(p), velocity=(68, 86), legato=0.86)
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
@@ -56,9 +68,7 @@ def inverted_bass (p, chord):
 
 	"""Sound the lowest tone of the chosen inversion an octave below."""
 
-	section_name = p.section.name if p.section is not None else "root_pos"
-	inv_map = {"root_pos": 0, "first_inv": 1, "cycling_inv": p.cycle % 3, "second_inv": 2}
-	lowest = min(chord.tones(root=48, inversion=inv_map[section_name]))
+	lowest = min(chord.tones(root=48, inversion=_current_inversion(p)))
 	p.note(lowest, beat=0.0, velocity=(86, 98), duration=3.1)
 
 

@@ -18,7 +18,7 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 LEAD_CHANNEL = 1
 PAD_CHANNEL = 2
 BASS_CHANNEL = 3
-POOL = [60, 62, 63, 65, 67, 68, 70, 72]
+POOL = subsequence.scale_notes("C", "minor", low=60, high=72)
 
 composition = subsequence.Composition(bpm=112, key="C", scale="minor", seed=88)
 composition.form([
@@ -70,7 +70,7 @@ def pad (p, chord):
 
 	"""Sustain gentle C-minor harmony beneath the Lorenz line."""
 
-	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
+	p.strum(chord, root=48, count=4, spacing=0.06, direction="high_to_low", velocity=(44, 56), legato=0.88)
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)
@@ -78,7 +78,7 @@ def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
+	p.repeat(chord.bass_note(48, octave_offset=-1), spacing=2.0, velocity=(80, 92), duration=1.2)
 
 
 if __name__ == "__main__":

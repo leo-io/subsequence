@@ -19,8 +19,8 @@ SNARE = 38
 HAT = 42
 SEED = 42
 
-composition = subsequence.Composition(bpm=120, key="C", scale="minor", seed=SEED)
-composition.harmony(progression=["Cm7", "Abmaj7", "Fm7", "G7"], cycle_beats=4)
+composition = subsequence.Composition(bpm=120, key="C", scale="phrygian", seed=SEED)
+composition.harmony(style="phrygian_minor", cycle_beats=4, key_pull=0.45)
 composition.form([
 	subsequence.Section("rule30", bars=4, energy=0.50),
 	subsequence.Section("rule90", bars=4, energy=0.65),
@@ -29,14 +29,13 @@ composition.form([
 ], loop=True)
 
 
-@composition.pattern(channel=1, beats=4)
+@composition.pattern(channel=1, beats=4, voice_leading=True)
 def chords (p, chord):
 
 	"""Voice-led chords tracing the harmonic cycle."""
 
-	energy = p.section.energy if p.section else 0.6
-	low = int(52 + energy * 14)
-	p.chord(chord, root=60, beat=0.0, duration=3.5, velocity=(low, low + 14), inversion=p.cycle % 2)
+	low = int(52 + p.energy * 14)
+	p.chord(chord, root=60, beat=0.0, duration=3.5, velocity=(low, low + 14))
 
 
 @composition.pattern(channel=2, beats=4)

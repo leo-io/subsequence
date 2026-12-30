@@ -20,16 +20,18 @@ CHORD_CHANNEL = 3
 composition = subsequence.Composition(bpm=112, key="C", scale="major", seed=11)
 composition.harmony(style="functional_major", cycle_beats=4, key_pull=0.45)
 composition.form([
-	subsequence.Section("exposition", bars=8, energy=0.55),
-	subsequence.Section("resolution", bars=8, energy=0.75),
+	subsequence.Section("exposition", bars=8),
+	subsequence.Section("resolution", bars=8),
 ])
 
-CALL = subsequence.Motif.degrees(
-	[1, 3, 5, 4],
-	beats=[0.0, 1.0, 2.0, 3.0],
+CALL = subsequence.Motif.generate(
+	rhythm=[0.0, 1.0, 2.0, 3.0],
+	length=4.0,
+	scale="major",
+	contour="arch",
 	velocities=[92, 80, 88, 76],
 	durations=0.75,
-	length=4.0,
+	seed=11,
 )
 OPEN_ANSWER = CALL.answer(to=5)
 CLOSED_ANSWER = CALL.answer(to=1)

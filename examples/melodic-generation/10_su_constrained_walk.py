@@ -33,7 +33,7 @@ composition.form([
 ], loop=True)
 composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.3)
 
-SCALE_PITCHES = [60, 62, 63, 65, 67, 68, 70, 72, 74, 75, 77, 79]
+SCALE_PITCHES = subsequence.scale_notes("C", "minor", low=60, high=79)
 
 
 def _build_graph (pitches: typing.Sequence[int]) -> wg.WeightedGraph[int]:
@@ -122,7 +122,7 @@ def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
+	p.arpeggio(chord, root=36, count=3, spacing=1.0, duration=0.65, velocity=(78, 90), direction="low_to_high")
 
 
 if __name__ == "__main__":

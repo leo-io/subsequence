@@ -31,7 +31,7 @@ composition.form([
 	subsequence.Section("rising_dynamics", bars=8),
 	subsequence.Section("falling_dynamics", bars=8),
 ], loop=True)
-composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
+composition.harmony(style="functional_major", cycle_beats=4, key_pull=0.45)
 
 
 @composition.pattern(channel=LEAD_CHANNEL, beats=4)

@@ -18,7 +18,7 @@ HOCKET_CHANNEL = 1
 COLOUR_CHANNEL = 2
 
 composition = subsequence.Composition(bpm=118, key="A", scale="minor", seed=6)
-composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.35)
+composition.harmony(style="aeolian_minor", cycle_beats=8, key_pull=0.45)
 composition.form([
 	subsequence.Section("sparse", bars=8, energy=0.45),
 	subsequence.Section("full", bars=8, energy=0.85),

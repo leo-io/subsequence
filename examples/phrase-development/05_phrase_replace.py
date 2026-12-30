@@ -16,14 +16,17 @@ ORIGINAL_CHANNEL = 1
 REPLACED_CHANNEL = 2
 BASS_CHANNEL = 3
 
-ORIGINAL = subsequence.Phrase([
-	subsequence.motif([1, 2, 3, 5], length=4.0),
-	subsequence.motif([5, 4, 3, 2], length=4.0),
-	subsequence.motif([3, 5, 6, 5], length=4.0),
-	subsequence.motif([4, 3, 2, 1], length=4.0),
-])
-REP_POS1 = ORIGINAL.replace(1, subsequence.motif([8, 7, 5, 3], length=4.0))
-REP_POS2 = ORIGINAL.replace(2, subsequence.motif([1, 3, 5, 6, 5, 3], length=6.0))
+SEED_CELL = subsequence.Motif.generate(
+	rhythm=[0.0, 1.0, 2.0, 3.0],
+	length=4.0,
+	scale="major",
+	contour="ascending",
+	pins={1: 1},
+	seed=42,
+)
+ORIGINAL = subsequence.Phrase.develop(SEED_CELL, bars=4, plan=["a", "b", "c", "d"], seed=42)
+REP_POS1 = ORIGINAL.replace(1, subsequence.Motif.generate(rhythm=[0.0, 1.0, 2.0, 3.0], length=4.0, scale="major", contour="descending", pins={1: 8}, seed=43))
+REP_POS2 = ORIGINAL.replace(2, subsequence.Motif.generate(rhythm=[0.0, 1.0, 2.0, 3.0, 4.0, 5.0], length=6.0, scale="major", contour="arch", pins={1: 1}, seed=44))
 
 composition = subsequence.Composition(bpm=112, key="C", scale="major", seed=42)
 composition.form([
@@ -55,7 +58,7 @@ def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
+	p.euclidean(chord.bass_note(48, octave_offset=-1), pulses=3, velocity=(80, 92), duration=0.45)
 
 
 if __name__ == "__main__":

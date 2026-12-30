@@ -28,7 +28,7 @@ composition.form([
 	subsequence.Section("diversity_and_center", bars=4),
 	subsequence.Section("custom_factor", bars=4),
 ], loop=True)
-composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.35)
+composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.5)
 
 
 def beat_tonic_factor (state: subsequence.MelodicState, ctx: ms.ScoringContext) -> float:

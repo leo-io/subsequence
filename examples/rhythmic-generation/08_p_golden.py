@@ -16,8 +16,8 @@ OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 SEED = 42
 
-composition = subsequence.Composition(bpm=112, key="C", scale="minor", seed=SEED)
-composition.harmony(progression=["Cm7", "Abmaj7", "Ebmaj7", "Bb7"], cycle_beats=4)
+composition = subsequence.Composition(bpm=112, key="C", scale="dorian", seed=SEED)
+composition.harmony(style="dorian_minor", cycle_beats=8, key_pull=0.25)
 composition.form([
 	subsequence.Section("sparse_root", bars=4, energy=0.45),
 	subsequence.Section("dense_root", bars=4, energy=0.60),
@@ -31,9 +31,8 @@ def pad (p, chord):
 
 	"""Soft voice-led chords below the shimmering golden-ratio figure."""
 
-	energy = p.section.energy if p.section else 0.5
-	low = int(46 + energy * 12)
-	p.chord(chord, root=48, beat=0.0, duration=3.8, velocity=(low, low + 12), inversion=p.cycle % 2)
+	low = int(46 + p.energy * 12)
+	p.chord(chord, root=48, velocity=(low, low + 12), legato=0.9)
 
 
 @composition.pattern(channel=3, beats=4)

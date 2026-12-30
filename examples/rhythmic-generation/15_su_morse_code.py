@@ -24,8 +24,8 @@ MORSE_PATTERNS = {
 	"words": subsequence.sequence_utils.morse_code("A B", dot=DOT, dash=0.75, symbol_gap=0.25, letter_gap=0.75, word_gap=1.75),
 }
 
-composition = subsequence.Composition(bpm=120, key="C", scale="minor", seed=SEED)
-composition.harmony(progression=["Cm7", "Abmaj7", "Ebmaj7", "G7"], cycle_beats=4)
+composition = subsequence.Composition(bpm=120, key="C", scale="phrygian", seed=SEED)
+composition.harmony(style="phrygian_minor", cycle_beats=8, key_pull=0.35)
 composition.form([
 	subsequence.Section("default", bars=4, energy=0.50),
 	subsequence.Section("short_dash", bars=4, energy=0.65),
@@ -39,9 +39,8 @@ def pad (p, chord):
 
 	"""Sustained voice-led chords under the Morse melodic signal."""
 
-	energy = p.section.energy if p.section else 0.6
-	low = int(48 + energy * 12)
-	p.chord(chord, root=48, beat=0.0, duration=3.8, velocity=(low, low + 12), inversion=p.cycle % 2)
+	low = int(48 + p.energy * 12)
+	p.chord(chord, root=48, velocity=(low, low + 12), legato=0.9)
 
 
 @composition.pattern(channel=3, beats=4)

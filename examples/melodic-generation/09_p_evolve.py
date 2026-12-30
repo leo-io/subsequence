@@ -25,7 +25,7 @@ ARP_CHANNEL = 3
 
 composition = subsequence.Composition(bpm=122, key="C", scale="dorian", seed=64)
 
-LEAD_POOL = [60, 62, 63, 67, 65, 63, 62, 60, 70, 72, 74, 75, 77, 79]
+LEAD_POOL = subsequence.scale_notes("C", "dorian", low=60, high=79)
 BASS_CELL = [36, 43, 48]
 CHROMATIC_POOL = list(range(60, 76))
 

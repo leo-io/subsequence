@@ -14,7 +14,7 @@ import subsequence
 OUTPUT_MIDI = str(pathlib.Path(__file__).with_suffix(".mid"))
 
 composition = subsequence.Composition(bpm=120, time_signature=(6, 8), key="C", scale="major", seed=42)
-composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=3)
+composition.harmony(style="functional_major", cycle_beats=3)
 
 
 @composition.pattern(channel=1, bars=1)

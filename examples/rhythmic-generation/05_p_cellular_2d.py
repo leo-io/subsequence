@@ -26,7 +26,7 @@ EXPLICIT_STATE = [
 ]
 
 composition = subsequence.Composition(bpm=120, key="C", scale="minor", seed=SEED)
-composition.harmony(progression=["Cm7", "Ebmaj7", "Abmaj7", "Bb7"], cycle_beats=4)
+composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.55)
 composition.form([
 	subsequence.Section("sparse_random", bars=4, energy=0.45),
 	subsequence.Section("dense_life", bars=4, energy=0.70),
@@ -35,14 +35,13 @@ composition.form([
 ], loop=True)
 
 
-@composition.pattern(channel=1, beats=4)
+@composition.pattern(channel=1, beats=4, voice_leading=True)
 def pad (p, chord):
 
 	"""Sustained voice-led pad balancing the 2D automaton percussion."""
 
-	energy = p.section.energy if p.section else 0.6
-	low = int(52 + energy * 14)
-	p.chord(chord, root=60, beat=0.0, duration=3.8, velocity=(low, low + 14), inversion=p.cycle % 2)
+	low = int(52 + p.energy * 14)
+	p.strum(chord, root=60, count=3 if p.energy < 0.65 else 4, spacing=round(0.08 - 0.04 * p.energy, 3), direction="low_to_high", velocity=(low, low + 14), legato=round(0.75 + 0.2 * p.energy, 2))
 
 
 @composition.pattern(channel=2, beats=4)

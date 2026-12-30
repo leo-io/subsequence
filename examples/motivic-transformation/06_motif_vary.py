@@ -20,12 +20,14 @@ BASS_CHANNEL = 3
 composition = subsequence.Composition(bpm=116, key="C", scale="dorian", seed=42)
 composition.harmony(style="dorian_minor", cycle_beats=4, key_pull=0.25)
 
-SOURCE = subsequence.Motif.degrees(
-	[1, 3, 5, 4, 6, 5, 2, 1],
-	beats=[0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5],
+SOURCE = subsequence.Motif.generate(
+	rhythm=[0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5],
+	length=4.0,
+	scale="dorian",
+	contour="valley",
 	velocities=[92, 76, 86, 74, 90, 82, 72, 84],
 	durations=0.42,
-	length=4.0,
+	seed=42,
 )
 VARIANTS = [
 	SOURCE,
@@ -60,7 +62,7 @@ def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
+	p.arpeggio(chord, root=36, count=3, spacing=1.0, duration=0.65, velocity=(78, 90), direction="low_to_high")
 
 
 if __name__ == "__main__":

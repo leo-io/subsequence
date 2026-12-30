@@ -20,7 +20,7 @@ CHORD_WALK_CHANNEL = 2
 PAD_CHANNEL = 3
 
 composition = subsequence.Composition(bpm=120, key="E", scale="aeolian", seed=77)
-composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.35)
+composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.4)
 
 LEAD_LADDER = subsequence.scale_notes("E", "aeolian", low=64, high=79)
 
@@ -53,7 +53,7 @@ def pad (p, chord):
 
 	"""Whisper quiet E-aeolian chords beneath both walks."""
 
-	p.chord(chord, root=48, count=3, velocity=(46, 58), legato=0.92)
+	p.strum(chord, root=48, count=4, spacing=0.06, direction="high_to_low", velocity=(44, 56), legato=0.88)
 
 
 if __name__ == "__main__":

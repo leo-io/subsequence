@@ -22,7 +22,7 @@ composition.form([
 	subsequence.Section("pentatonic_scale", bars=8, scale="minor_pentatonic"),
 	subsequence.Section("aeolian_scale", bars=8, scale="minor"),
 ], loop=True)
-composition.harmony(style="aeolian_minor", cycle_beats=4, key_pull=0.35)
+composition.harmony(style="aeolian_minor", cycle_beats=8, key_pull=0.25)
 
 SEED_STATE = subsequence.MelodicState(
 	key="C",
@@ -81,10 +81,9 @@ def lead_part (p):
 @composition.pattern(channel=MASK_CHANNEL, beats=4)
 def mask_part (p):
 
-	"""Slice the 8-beat interval-mask motif with harmonic fit=0.7."""
+	"""Play the 8-beat interval-mask motif with harmonic fit=0.7."""
 
-	window = MASK_MOTIF.slice(0.0, 4.0) if p.cycle % 2 == 0 else MASK_MOTIF.slice(4.0, 8.0)
-	p.motif(window, root=72, fit=0.7)
+	p.phrase(MASK_MOTIF, root=72, fit=0.7)
 
 
 @composition.pattern(channel=BASS_CHANNEL, beats=4)

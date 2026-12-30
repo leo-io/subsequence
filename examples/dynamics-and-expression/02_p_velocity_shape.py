@@ -22,7 +22,7 @@ composition.form([
 	subsequence.Section("peak", bars=4, energy=1.0),
 	subsequence.Section("release", bars=4, energy=0.25),
 ], loop=True)
-composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
+composition.harmony(style="functional_major", cycle_beats=4)
 
 
 @composition.pattern(channel=1, beats=4)
@@ -42,7 +42,7 @@ def bass (p, chord):
 
 	"""Anchor each bar with chord.bass_note()."""
 
-	p.note(chord.bass_note(48, octave_offset=-1), beat=0.0, duration=3.0, velocity=(80, 92))
+	p.arpeggio(chord, root=36, count=3, spacing=1.0, duration=0.65, velocity=(78, 90), direction="low_to_high")
 
 
 if __name__ == "__main__":

@@ -27,7 +27,7 @@ EXTREME_PITCHES = [12, 36, 48, 52, 55, 60, 64, 79, 96, 108, 120]
 FOLDED = [su.fold_to_midi_range(pitch, low=LOW, high=HIGH) for pitch in EXTREME_PITCHES]
 
 composition = subsequence.Composition(bpm=108, key="C", scale="ionian", seed=42)
-composition.harmony(progression=["Cmaj7", "Am7", "Fmaj7", "G7"], cycle_beats=4)
+composition.harmony(style="pop_major", cycle_beats=4, key_pull=0.35)
 
 
 @composition.pattern(channel=FOLDED_CHANNEL, beats=4)
