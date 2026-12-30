@@ -302,3 +302,42 @@ def test_scale_snapshot_survives_registration (monkeypatch: pytest.MonkeyPatch) 
 		actual = phrase.extend(9).resolve("D")
 		assert actual == expected
 		assert actual.spans[-1].label() == "G9"
+
+
+def test_active_graph_keeps_registered_degrees (monkeypatch: pytest.MonkeyPatch) -> None:
+
+	monkeypatch.setattr(subsequence.intervals, "SCALE_MODE_MAP", subsequence.intervals.SCALE_MODE_MAP.copy())
+	monkeypatch.setattr(subsequence.intervals, "INTERVAL_DEFINITIONS", subsequence.intervals.INTERVAL_DEFINITIONS.copy())
+	mode = "live_replaceable"
+	subsequence.register_scale(mode, [0, 2, 3, 5, 7, 9, 10])
+	graph = subsequence.ScaleGraph(mode)
+	piece = subsequence.Composition(key="D", seed=4)
+	piece.harmony(style=graph)
+	subsequence.register_scale(mode, [0, 2, 4, 5, 7, 9, 11])
+	piece.pin_chord(3, 3)
+	assert piece._resolve_pin(3).name() == "F"
+	phrase = piece.freeze(8, pins={2: 3}, cadence="soft").extend(7)
+	assert phrase.spans[1].label() == "Fmaj7"
+	assert phrase.spans[-2].label() == "G7"
+	assert phrase.spans[-1].label() == "Dm7"
+	fresh = subsequence.Composition(key="D", seed=4)
+	fresh.harmony(style=graph)
+	assert fresh.freeze(1).spans[0].label() == "D"
+
+
+def test_sixth_does_not_replace_scale_seventh (monkeypatch: pytest.MonkeyPatch) -> None:
+
+	monkeypatch.setattr(subsequence.intervals, "SCALE_MODE_MAP", subsequence.intervals.SCALE_MODE_MAP.copy())
+	monkeypatch.setattr(subsequence.intervals, "INTERVAL_DEFINITIONS", subsequence.intervals.INTERVAL_DEFINITIONS.copy())
+	monkeypatch.setattr(subsequence.chords, "CHORD_INTERVALS", subsequence.chords.CHORD_INTERVALS.copy())
+	subsequence.register_chord_quality("audit_min6", [0, 3, 7, 9])
+	mode = "sixth_override"
+	subsequence.register_scale(mode, [0, 2, 3, 5, 7, 9, 10], qualities=["audit_min6", "diminished_7th"] + ["major"] * 5)
+	for phrase in (
+		subsequence.progression([1, 2]).borrow([1, 2], source=mode),
+		subsequence.Progression.generate(subsequence.ScaleGraph(mode), bars=2, end=2, seed=4),
+	):
+		sevenths = phrase.extend(7).resolve("C").spans
+		assert sevenths[0].decorated_intervals() == [0, 3, 7, 9, 10]
+		assert sevenths[1].decorated_intervals() == [0, 3, 6, 9]
+		assert phrase.extend(9).resolve("C").spans[0].decorated_intervals() == [0, 3, 7, 9, 10, 14]

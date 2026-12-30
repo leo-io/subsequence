@@ -2573,6 +2573,7 @@ class Composition:
 				raise ValueError("Cannot configure harmony without a key - set key in the Composition constructor")
 
 			if isinstance(style, subsequence.chord_graphs.ScaleGraph):
+				style = style._snapshot()
 				for name in set(self._cadence_requests.values()) | set(self._section_cadences.values()):
 					subsequence.progressions._check_scale_cadence(style, name, subsequence.chords.key_name_to_pc(self.key), self.scale or style.scale)
 
@@ -2805,7 +2806,7 @@ class Composition:
 			spec = subsequence.cadences.cadence_formula(name)
 			self._check_scale_cadence(name)
 			return [
-				subsequence.progressions.resolve_constraint(element, key_pc, self._constraint_scale(), f"cadence {name!r}", infer_stack = isinstance(self._last_harmony_style, subsequence.chord_graphs.ScaleGraph))
+				subsequence.progressions.resolve_constraint(element, key_pc, self._constraint_scale(), f"cadence {name!r}", scale_graph = self._last_harmony_style if isinstance(self._last_harmony_style, subsequence.chord_graphs.ScaleGraph) else None)
 				for element in spec.formula
 			]
 
@@ -2963,16 +2964,16 @@ class Composition:
 			pins = subsequence.progressions.cadence_pins(cadence, bars, pins, end)
 			end = None
 
-		infer_stack = isinstance(self._last_harmony_style, subsequence.chord_graphs.ScaleGraph)
+		scale_graph = self._last_harmony_style if isinstance(self._last_harmony_style, subsequence.chord_graphs.ScaleGraph) else None
 		scale = self._constraint_scale()
 		key_pc = subsequence.chords.key_name_to_pc(self.key) if self.key is not None else hs.key_root_pc
 
 		resolved_pins = {
-			position: subsequence.progressions.resolve_constraint(spec, key_pc, scale, f"pins[{position}]", infer_stack = infer_stack)
+			position: subsequence.progressions.resolve_constraint(spec, key_pc, scale, f"pins[{position}]", scale_graph = scale_graph)
 			for position, spec in (pins or {}).items()
 		}
-		resolved_end = subsequence.progressions.resolve_constraint(end, key_pc, scale, "end", infer_stack = infer_stack) if end is not None else None
-		resolved_avoid = [subsequence.progressions.resolve_constraint(spec, key_pc, scale, "avoid", infer_stack = infer_stack) for spec in (avoid or [])]
+		resolved_end = subsequence.progressions.resolve_constraint(end, key_pc, scale, "end", scale_graph = scale_graph) if end is not None else None
+		resolved_avoid = [subsequence.progressions.resolve_constraint(spec, key_pc, scale, "avoid", scale_graph = scale_graph) for spec in (avoid or [])]
 
 		if 1 in resolved_pins and resolved_pins[1] != hs.current_chord:
 			raise ValueError(
@@ -3026,7 +3027,7 @@ class Composition:
 			spans = tuple(
 				subsequence.progressions.ChordSpan(
 					chord = chord, beats = span_beats,
-					graph_context = subsequence.progressions._scale_context(self._last_harmony_style.scale, (chord.root_pc - hs.key_root_pc) % 12) if isinstance(self._last_harmony_style, subsequence.chord_graphs.ScaleGraph) else None,
+					graph_context = subsequence.progressions._scale_context(scale_graph.scale, (chord.root_pc - hs.key_root_pc) % 12, scale_graph._degrees) if scale_graph is not None else None,
 				)
 				for chord in collected
 			),
@@ -3182,7 +3183,7 @@ class Composition:
 		if isinstance(self._last_harmony_style, subsequence.chord_graphs.ScaleGraph):
 			scale = scale or self._last_harmony_style.scale
 			if isinstance(span.chord, subsequence.progressions.RomanChord):
-				span = dataclasses.replace(span, chord = dataclasses.replace(span.chord, infer_stack = True))
+				span = dataclasses.replace(span, chord = dataclasses.replace(span.chord, scale_graph = self._last_harmony_style))
 
 		return span.resolve(subsequence.chords.key_name_to_pc(key), scale or "ionian")
 

@@ -3,6 +3,7 @@ Chord graph builders for different harmonic transition models.
 """
 
 import abc
+import copy
 import typing
 
 import subsequence.chords
@@ -132,12 +133,25 @@ class ScaleGraph (ChordGraph):
 		"""Select the scale whose degrees supply the graph."""
 
 		self.scale = scale
+		self._degrees: typing.Optional[typing.Tuple[subsequence.chords.Chord, ...]] = None
+
+	def _snapshot (self) -> "ScaleGraph":
+
+		"""Bind the live walk to one registration without changing the caller's graph."""
+
+		graph = copy.copy(self)
+		graph._degrees = tuple(self._chords("C"))
+		return graph
 
 	def _chords (self, key_name: str) -> typing.List[subsequence.chords.Chord]:
 
 		"""Resolve every degree before constructing transitions."""
 
-		pcs = subsequence.intervals.scale_pitch_classes(validate_key_name(key_name), self.scale)
+		tonic = validate_key_name(key_name)
+		if self._degrees is not None:
+			return [subsequence.chords.Chord((tonic + chord.root_pc) % 12, chord.quality) for chord in self._degrees]
+
+		pcs = subsequence.intervals.scale_pitch_classes(tonic, self.scale)
 		if len(pcs) < 2:
 			raise ValueError(f"Scale {self.scale!r} needs at least two degrees for a walk")
 

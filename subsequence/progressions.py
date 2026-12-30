@@ -261,7 +261,7 @@ class RomanChord:
 	source_text: str = ""
 	major_relative: bool = False
 	borrow_source: typing.Optional[str] = None
-	infer_stack: bool = False
+	scale_graph: typing.Optional[subsequence.chord_graphs.ScaleGraph] = None
 
 	def __post_init__ (self) -> None:
 
@@ -299,7 +299,11 @@ class RomanChord:
 			target_chord = target.resolve(key_pc, scale)
 			return dataclasses.replace(self, of=None).resolve(target_chord.root_pc, "ionian")
 
-		pcs = subsequence.intervals.scale_pitch_classes(key_pc, mode)
+		degrees = self.scale_graph._degrees if self.scale_graph is not None and mode == self.scale_graph.scale else None
+		if degrees is not None:
+			pcs = [(key_pc + chord.root_pc) % 12 for chord in degrees]
+		else:
+			pcs = subsequence.intervals.scale_pitch_classes(key_pc, mode)
 
 		if self.accidental != 0 or (self.major_relative and not self.borrowed):
 			# Accidental-prefixed degrees read against the major scale — the
@@ -333,7 +337,7 @@ class RomanChord:
 				self.degree in (6, 7)
 				and self.quality in _RAISED_IN_MINOR
 				and not self.borrowed
-				and _is_natural_minor(mode)
+				and pcs == subsequence.intervals.scale_pitch_classes(key_pc, "aeolian")
 			):
 				root_pc = (root_pc + 1) % 12
 
@@ -346,7 +350,10 @@ class RomanChord:
 		# where the parallel minor's sixth is `G#` major (#3008).
 		_, qualities = subsequence.intervals.SCALE_MODE_MAP[mode]
 
-		if self.borrow_source is not None or self.infer_stack:
+		if degrees is not None:
+			return subsequence.chords.Chord(root_pc, degrees[self.degree - 1].quality)
+
+		if self.borrow_source is not None or self.scale_graph is not None:
 			return subsequence.chords.Chord(root_pc, subsequence.intervals._degree_quality(mode, self.degree))
 
 		if qualities is None:
@@ -513,7 +520,7 @@ _ROMAN_QUALITY_TEXT: typing.Dict[str, typing.Tuple[bool, str]] = {
 }
 
 
-def resolve_constraint (spec: typing.Any, key_pc: int, scale: str, what: str, *, infer_stack: bool = False) -> subsequence.chords.Chord:
+def resolve_constraint (spec: typing.Any, key_pc: int, scale: str, what: str, *, scale_graph: typing.Optional[subsequence.chord_graphs.ScaleGraph] = None) -> subsequence.chords.Chord:
 
 	"""Parse one hybrid-constraint spec (pin/end/avoid) into a concrete chord.
 
@@ -528,7 +535,7 @@ def resolve_constraint (spec: typing.Any, key_pc: int, scale: str, what: str, *,
 	if isinstance(parsed, PitchSet):
 		raise ValueError(f"{what}: generation needs rooted chords - a PitchSet cannot constrain the walk")
 	if isinstance(parsed, RomanChord):
-		return dataclasses.replace(parsed, infer_stack = infer_stack).resolve(key_pc, scale)
+		return dataclasses.replace(parsed, scale_graph = scale_graph).resolve(key_pc, scale)
 
 	return typing.cast(subsequence.chords.Chord, parsed)
 
@@ -545,7 +552,7 @@ def _check_scale_cadence (style: typing.Any, name: str, key_pc: int, scale: str)
 		raise ValueError(f"Cadence {name!r} requires seven degrees, got {style.scale!r}")
 
 	for element in subsequence.cadences.cadence_formula(name).formula:
-		chord = resolve_constraint(element, key_pc, scale, "cadence", infer_stack = True)
+		chord = resolve_constraint(element, key_pc, scale, "cadence", scale_graph = style)
 		expected = {"V": (7,), 4: (5,), 6: (8, 9)}.get(element)
 		offset = (chord.root_pc - key_pc) % 12
 		if expected is not None and offset not in expected:
@@ -643,11 +650,11 @@ _TRIAD_SHAPES: typing.Dict[typing.Tuple[int, int], str] = {
 _SPREAD_STYLES: typing.FrozenSet[str] = frozenset({"close", "open", "wide"})
 
 
-def _scale_context (mode: str, offset: int) -> typing.Tuple[str, typing.Tuple[int, ...], int]:
+def _scale_context (mode: str, offset: int, degrees: typing.Optional[typing.Tuple[subsequence.chords.Chord, ...]] = None) -> typing.Tuple[str, typing.Tuple[int, ...], int]:
 
 	"""Capture the scale at generation or binding, before it can be re-registered."""
 
-	pcs = tuple(subsequence.intervals.scale_pitch_classes(0, mode))
+	pcs = tuple(chord.root_pc for chord in degrees) if degrees is not None else tuple(subsequence.intervals.scale_pitch_classes(0, mode))
 	return mode, pcs, pcs.index(offset)
 
 
@@ -712,7 +719,9 @@ class ChordSpan:
 			if len(pcs) != 7:
 				raise ValueError(f"Numeric extensions require seven degrees in {mode!r}")
 			base = subsequence.chords.CHORD_INTERVALS.get(self.chord.quality, [])
-			tones = _stack_extensions(pcs, index, pcs[index], self.extensions, has_seventh = any(i in (9, 10, 11) for i in base))
+			# Nine semitones spell a diminished seventh only over a diminished triad.
+			has_seventh = 10 in base or 11 in base or (9 in base and 3 in base and 6 in base)
+			tones = _stack_extensions(pcs, index, pcs[index], self.extensions, has_seventh = has_seventh)
 			object.__setattr__(self, "extension_intervals", tones)
 
 	@property
@@ -1794,7 +1803,7 @@ class Progression:
 			else:
 				rng = random.Random(seed)
 
-		scale_graph = isinstance(style, subsequence.chord_graphs.ScaleGraph)
+		scale_graph = style if isinstance(style, subsequence.chord_graphs.ScaleGraph) else None
 		inferred_scale = _STYLE_SCALES.get(style if isinstance(style, str) else "", "ionian")
 		if isinstance(style, subsequence.chord_graphs.ScaleGraph):
 			inferred_scale = style.scale
@@ -1817,11 +1826,11 @@ class Progression:
 			_check_scale_cadence(style, cadence, state.key_root_pc, resolved_scale)
 
 		resolved_pins = {
-			position: resolve_constraint(spec, state.key_root_pc, resolved_scale, f"pins[{position}]", infer_stack = scale_graph)
+			position: resolve_constraint(spec, state.key_root_pc, resolved_scale, f"pins[{position}]", scale_graph = scale_graph)
 			for position, spec in (pins or {}).items()
 		}
-		resolved_end = resolve_constraint(end, state.key_root_pc, resolved_scale, "end", infer_stack = scale_graph) if end is not None else None
-		resolved_avoid = [resolve_constraint(spec, state.key_root_pc, resolved_scale, "avoid", infer_stack = scale_graph) for spec in (avoid or [])]
+		resolved_end = resolve_constraint(end, state.key_root_pc, resolved_scale, "end", scale_graph = scale_graph) if end is not None else None
+		resolved_avoid = [resolve_constraint(spec, state.key_root_pc, resolved_scale, "avoid", scale_graph = scale_graph) for spec in (avoid or [])]
 
 		if 1 in resolved_pins:
 			if resolved_pins[1] not in state.graph.nodes():
