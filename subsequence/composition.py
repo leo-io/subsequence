@@ -3024,7 +3024,10 @@ class Composition:
 
 		return Progression(
 			spans = tuple(
-				subsequence.progressions.ChordSpan(chord = chord, beats = span_beats)
+				subsequence.progressions.ChordSpan(
+					chord = chord, beats = span_beats,
+					graph_context = subsequence.progressions._scale_context(self._last_harmony_style.scale, (chord.root_pc - hs.key_root_pc) % 12) if isinstance(self._last_harmony_style, subsequence.chord_graphs.ScaleGraph) else None,
+				)
 				for chord in collected
 			),
 			trailing_history = tuple(hs.history),

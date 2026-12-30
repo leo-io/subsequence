@@ -476,3 +476,31 @@ def get_diatonic_intervals (
 		diatonic_intervals.append(chord)
 
 	return diatonic_intervals
+
+
+def _degree_quality (scale: str, degree: int) -> str:
+
+	"""Read a declared quality or recognise one root-relative stack of thirds."""
+
+	pcs = scale_pitch_classes(0, scale)
+	_, qualities = SCALE_MODE_MAP[scale]
+	if not 1 <= degree <= len(pcs):
+		raise ValueError(f"Scale {scale!r} has no degree {degree}")
+
+	if qualities is not None:
+		quality = qualities[degree - 1]
+		if quality not in subsequence.chords.CHORD_INTERVALS:
+			raise ValueError(f"Scale {scale!r} degree {degree} declares unknown quality {quality!r}")
+		return quality
+
+	stack = get_diatonic_intervals(pcs)[degree - 1]
+	shape = sorted((pitch - stack[0]) % 12 for pitch in stack)
+	matches = [
+		name for name, tones in subsequence.chords.CHORD_INTERVALS.items()
+		if sorted(tone % 12 for tone in tones) == shape
+	]
+
+	if len(set(shape)) != 3 or len(matches) != 1:
+		raise ValueError(f"Scale {scale!r} degree {degree} requires a unique triad for {shape}, found {matches}")
+
+	return matches[0]

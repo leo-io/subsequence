@@ -427,7 +427,7 @@ One chord with a duration and its decoration - the unit of harmonic time.
 
 | Method | Description |
 |---|---|
-| `__init__(chord, beats, extensions, bass, inversion, spread, extension_intervals) -> None` |  |
+| `__init__(chord, beats, extensions, bass, inversion, spread, extension_intervals, graph_context) -> None` |  |
 | `decorated_intervals() -> List[int]` | Semitone offsets of the decorated voicing (before inversion/spread/bass). |
 | `is_concrete *(property)*` | True when the chord (and any pedal bass) needs no key context to sound. |
 | `is_decorated *(property)*` | True when the span carries any decoration beyond the bare chord. |

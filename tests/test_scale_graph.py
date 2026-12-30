@@ -49,7 +49,7 @@ def test_inferred_stacks_match_modal_tables (mode: str, monkeypatch: pytest.Monk
 
 	intervals, declared = subsequence.intervals.SCALE_MODE_MAP[mode]
 	monkeypatch.setitem(subsequence.intervals.SCALE_MODE_MAP, mode, (intervals, None))
-	assert [subsequence.chord_graphs._degree_quality(mode, i) for i in range(1, 8)] == declared
+	assert [subsequence.intervals._degree_quality(mode, i) for i in range(1, 8)] == declared
 
 
 def test_registered_scale_and_override (monkeypatch: pytest.MonkeyPatch) -> None:
@@ -150,3 +150,155 @@ def test_live_graph_pins_and_timing (mode: str) -> None:
 def test_existing_seeded_walk () -> None:
 
 	assert _names(subsequence.Progression.generate(seed=13)) == ["C", "F", "Dm", "G", "Am", "Dm", "G", "C"]
+
+
+@pytest.mark.parametrize("extension", [7, 9, 11, 13])
+def test_nonheptatonic_extensions (extension: int) -> None:
+
+	with pytest.raises(ValueError, match="seven degrees.*whole_tone"):
+		subsequence.progression([1]).borrow(1, source="whole_tone").extend(extension).resolve("C")
+	with pytest.raises(ValueError, match="seven degrees.*whole_tone"):
+		subsequence.Progression.generate(subsequence.ScaleGraph("whole_tone"), seed=1).extend(extension).resolve("C")
+
+
+def test_source_sevenths_and_generated_context () -> None:
+
+	written = subsequence.progression(["IV7"]).borrow(1, source="dorian")
+	assert written.borrow(1) == subsequence.progression(["IV7"])
+	graph = subsequence.ScaleGraph("dorian")
+	piece = subsequence.Composition(key="D", seed=1)
+	piece.harmony(style=graph)
+	for phrase in (
+		written,
+		subsequence.progression([4]).borrow(1, source="dorian").extend(7),
+		subsequence.Progression.generate(graph, end=4, seed=1).extend(7),
+		subsequence.Progression.generate(graph, key="D", end=4, seed=1).extend(7),
+		piece.freeze(4, end=4).extend(7),
+	):
+		span = phrase.resolve("D").spans[-1]
+		assert span.label() == "G7"
+		assert span.decorated_intervals() == [0, 4, 7, 10]
+
+
+def test_altered_dominant_root (monkeypatch: pytest.MonkeyPatch) -> None:
+
+	monkeypatch.setattr(subsequence.intervals, "SCALE_MODE_MAP", subsequence.intervals.SCALE_MODE_MAP.copy())
+	monkeypatch.setattr(subsequence.intervals, "INTERVAL_DEFINITIONS", subsequence.intervals.INTERVAL_DEFINITIONS.copy())
+	subsequence.register_scale("flat_five", [0, 2, 4, 5, 6, 9, 11], qualities=["major"] * 7)
+	graph = subsequence.ScaleGraph("flat_five")
+	with pytest.raises(ValueError, match="incompatible degree V"):
+		subsequence.Progression.generate(graph, seed=1, cadence="strong")
+	piece = subsequence.Composition(key="D")
+	piece.harmony(style=graph)
+	with pytest.raises(ValueError, match="incompatible degree V"):
+		piece.request_cadence("strong", bar=4)
+
+
+@pytest.mark.parametrize("mode", ["dorian", "locrian", "harmonic_minor", "whole_tone"])
+def test_root_gravity_and_pitch_repetition (mode: str) -> None:
+
+	counts = []
+	for pull in (0.0, 1.0):
+		walk = subsequence.Progression.generate(subsequence.ScaleGraph(mode), key="C", bars=512, seed=4, key_pull=pull)
+		roots = [span.chord.root_pc for span in walk.spans]
+		assert all(a != b for a, b in zip(roots, roots[1:]))
+		counts.append(roots.count(0))
+		sets = [{(span.chord.root_pc + n) % 12 for n in span.decorated_intervals()} for span in walk.spans]
+		repeats = sum(a == b for a, b in zip(sets, sets[1:]))
+		if mode == "whole_tone":
+			assert len(set(map(frozenset, sets))) == 2
+			assert 0 < repeats < len(sets) // 2
+		else:
+			assert repeats == 0
+	assert counts[1] > counts[0]
+
+
+def test_scale_clock (tmp_path: typing.Any) -> None:
+
+	piece = subsequence.Composition(key="D", seed=1)
+	piece.harmony(style=subsequence.ScaleGraph("dorian"), cycle_beats=4)
+	piece.pin_chord(2, 4)
+	heard = []
+
+	@piece.pattern(channel=1, beats=4)
+	def capture (p: subsequence.PatternBuilder, chord: subsequence.Chord) -> None:
+
+		heard.append(chord.name())
+		p.note(60, beat=0)
+
+	piece.render(bars=4, filename=str(tmp_path / "clock.mid"))
+	assert heard[:2] == ["Dm", "G"]
+	assert len(heard) >= 4
+
+
+@pytest.mark.parametrize("style, expected", [
+	("functional_major", "C F Dm G Am Dm G C"),
+	("diatonic_major", "C F Dm G Am Dm G C"),
+	("aeolian_minor", "Cm Fm G# G G# A# Cm Fm"),
+	("lydian_major", "C D G Am C D C D"),
+	("dorian_minor", "Cm F Gm F Adim Gm Cm F"),
+	("hooktheory_major", "C G F Dm Bdim C G C"),
+	("pop_major", "C G F Dm Bdim C G C"),
+	("phrygian_minor", "Cm C#m Cm Fm Gm Cm C#m Cm"),
+	("chromatic_mediant", "C D# A E A C D# C"),
+	("suspended", "Csus2 Fsus2 A#sus2 Csus2 A#sus2 Csus2 Fsus2 Fsus4"),
+	("mixolydian", "C A# F A# F C A# C"),
+	("whole_tone", "C+ E+ G#+ A#+ G#+ C+ D+ C+"),
+	("diminished", "Cdim D#dim Adim F#dim G7 C#7 Cdim D#dim"),
+	("turnaround", "C Am D7 G C Am Dm G7"),
+	("turnaround_global", "C Am D7 G C Am Dm G7"),
+])
+def test_predefined_styles (style: str, expected: str) -> None:
+
+	assert _names(subsequence.Progression.generate(style, seed=13)) == expected.split()
+
+
+@pytest.mark.parametrize("roman", ["IV", "IV7"])
+def test_borrowed_extensions_survive_resolution (roman: str) -> None:
+
+	phrase = subsequence.progression([roman]).borrow(1, source="dorian")
+	for value in (
+		phrase.extend(9).resolve("C"),
+		phrase.resolve("C").extend(9),
+		phrase.extend(7).resolve("C").extend(9),
+	):
+		assert value.spans[0].label() == "F9"
+		assert value.spans[0].decorated_intervals() == [0, 4, 7, 10, 14]
+
+
+def test_declared_seventh_takes_priority (monkeypatch: pytest.MonkeyPatch) -> None:
+
+	monkeypatch.setattr(subsequence.intervals, "SCALE_MODE_MAP", subsequence.intervals.SCALE_MODE_MAP.copy())
+	monkeypatch.setattr(subsequence.intervals, "INTERVAL_DEFINITIONS", subsequence.intervals.INTERVAL_DEFINITIONS.copy())
+	mode = "dominant_override"
+	subsequence.register_scale(mode, [0, 2, 4, 5, 7, 9, 11], qualities=["dominant_7th"] * 7)
+	for phrase in (
+		subsequence.progression([1]).borrow(1, source=mode),
+		subsequence.Progression.generate(subsequence.ScaleGraph(mode), seed=4),
+	):
+		span = phrase.extend(9).resolve("C").spans[0]
+		assert span.label() == "C9"
+		assert span.decorated_intervals() == [0, 4, 7, 10, 14]
+
+
+def test_scale_snapshot_survives_registration (monkeypatch: pytest.MonkeyPatch) -> None:
+
+	monkeypatch.setattr(subsequence.intervals, "SCALE_MODE_MAP", subsequence.intervals.SCALE_MODE_MAP.copy())
+	monkeypatch.setattr(subsequence.intervals, "INTERVAL_DEFINITIONS", subsequence.intervals.INTERVAL_DEFINITIONS.copy())
+	mode = "replaceable"
+	subsequence.register_scale(mode, [0, 2, 3, 5, 7, 9, 10])
+	graph = subsequence.ScaleGraph(mode)
+	piece = subsequence.Composition(key="D", seed=4)
+	piece.harmony(style=graph)
+	phrases = (
+		subsequence.Progression.generate(graph, seed=4, pins={2: 7}, end=4),
+		subsequence.Progression.generate(graph, seed=4, key="D", end=4),
+		piece.freeze(8, end=4),
+		subsequence.progression([4]).borrow(1, source=mode).resolve("D"),
+	)
+	before = [phrase.extend(9).resolve("D") for phrase in phrases]
+	subsequence.register_scale(mode, [0, 2, 4, 5, 7, 9, 11])
+	for phrase, expected in zip(phrases, before):
+		actual = phrase.extend(9).resolve("D")
+		assert actual == expected
+		assert actual.spans[-1].label() == "G9"

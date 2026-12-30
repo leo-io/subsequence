@@ -99,33 +99,6 @@ def _major_key_gravity_sets (key_name: str) -> typing.Tuple[typing.Set[subsequen
 
 	return diatonic, function_chords
 
-def _degree_quality (scale: str, degree: int) -> str:
-
-	"""Read a declared quality or recognise one root-relative stack of thirds."""
-
-	pcs = subsequence.intervals.scale_pitch_classes(0, scale)
-	_, qualities = subsequence.intervals.SCALE_MODE_MAP[scale]
-	if not 1 <= degree <= len(pcs):
-		raise ValueError(f"Scale {scale!r} has no degree {degree}")
-
-	if qualities is not None:
-		quality = qualities[degree - 1]
-		if quality not in subsequence.chords.CHORD_INTERVALS:
-			raise ValueError(f"Scale {scale!r} degree {degree} declares unknown quality {quality!r}")
-		return quality
-
-	stack = subsequence.intervals.get_diatonic_intervals(pcs)[degree - 1]
-	shape = sorted((pitch - stack[0]) % 12 for pitch in stack)
-	matches = [
-		name for name, tones in subsequence.chords.CHORD_INTERVALS.items()
-		if sorted(tone % 12 for tone in tones) == shape
-	]
-
-	if len(set(shape)) != 3 or len(matches) != 1:
-		raise ValueError(f"Scale {scale!r} degree {degree} requires a unique triad for {shape}, found {matches}")
-
-	return matches[0]
-
 
 class ScaleGraph (ChordGraph):
 
@@ -137,7 +110,10 @@ class ScaleGraph (ChordGraph):
 	Every distinct pair connects, with weight 4 for adjacent degrees
 	(including wraparound) and 2 for other moves. The tonic starts the walk
 	and receives the key pull. Cadences require seven degrees and every
-	formula chord must belong to the graph.
+	formula chord must belong to the graph. Dominant and subdominant
+	roots must be a perfect fifth and fourth above the tonic respectively.
+	Numeric extensions require seven degrees. Symmetric scales may have
+	distinct roots with identical pitch-class sets.
 
 	Example::
 
@@ -165,7 +141,7 @@ class ScaleGraph (ChordGraph):
 		if len(pcs) < 2:
 			raise ValueError(f"Scale {self.scale!r} needs at least two degrees for a walk")
 
-		return [subsequence.chords.Chord(pc, _degree_quality(self.scale, degree)) for degree, pc in enumerate(pcs, 1)]
+		return [subsequence.chords.Chord(pc, subsequence.intervals._degree_quality(self.scale, degree)) for degree, pc in enumerate(pcs, 1)]
 
 	def build (self, key_name: str) -> typing.Tuple[subsequence.weighted_graph.WeightedGraph[subsequence.chords.Chord], subsequence.chords.Chord]:
 
